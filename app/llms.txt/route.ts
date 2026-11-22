@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { routing } from "@/i18n/routing";
-import { locationsService } from "@/lib/locations-service";
+import { getLocationsData } from "@/lib/locations-service";
 import { packagesService } from "@/lib/packages-service";
 import { pagesContentService } from "@/lib/pages-content-service";
 import { getBaseUrl } from "@/lib/seo-utils";
@@ -23,7 +23,7 @@ export async function GET() {
     await Promise.all([
       settingsService.getSettings(),
       packagesService.getActivePackages(),
-      locationsService.getLocations(),
+      getLocationsData(),
       pagesContentService.getAllPages(),
     ]);
 
@@ -93,7 +93,7 @@ export async function GET() {
   lines.push(`> ${stripMarkdownAndHtml(siteDesc)}`);
   lines.push("");
   lines.push(
-    `${siteName} connects travelers, couples, families, and solo adventurers with professional local portrait photographers across iconic Istanbul locations (such as Ortaköy, Galata Tower, Sultanahmet, Balat, Cappadocia-style rooftops, and Bosphorus waterfronts). All bookings include high-resolution edited digital photos, guided posing, and transparent online pricing in EUR. No credit card or upfront deposit is required to book online — 100% of the payment is made in cash on the photoshoot day.`,
+    `${siteName} connects travelers, couples, families, and solo adventurers with an experienced local Istanbul photographer (shooting since 2011) across iconic Istanbul locations (including private Suleymaniye rooftops overlooking the Bosphorus, Ortakoy, Galata Tower, Sultanahmet, and Balat). All packages include high-resolution edited digital photos delivered within 48 hours, guided posing, and transparent all-inclusive EUR pricing with zero hidden studio fees.`,
   );
   lines.push("");
 

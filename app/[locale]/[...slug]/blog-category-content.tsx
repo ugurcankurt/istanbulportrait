@@ -30,19 +30,17 @@ import type { Locale } from "@/types/blog";
 
 export async function BlogCategoryContent({
   params,
-  searchParams,
   type,
   slug,
 }: {
   params: Promise<{ locale: Locale }>;
-  searchParams: Promise<{ page?: string }>;
+  searchParams?: Promise<{ page?: string }>;
   type: "category" | "tag";
   slug: string;
 }) {
   const { locale } = await params;
-  const { page: pageParam } = await searchParams;
   const t = await getTranslations({ locale, namespace: "blog" });
-  const page = Math.max(1, Number.parseInt(pageParam || "1", 10) || 1);
+  const page = 1;
 
   const [dbPage, settings] = await Promise.all([
     pagesContentService.getPageBySlug("blog"),
@@ -83,7 +81,7 @@ export async function BlogCategoryContent({
 
   const { posts, pagination } = await getPublishedBlogPosts({
     page,
-    limit: 12,
+    limit: 24,
     locale,
     category_id: categoryId,
     tag_id: tagId,

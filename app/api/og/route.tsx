@@ -49,20 +49,37 @@ export async function GET(req: NextRequest) {
     }
 
     let imageSrc: ArrayBuffer;
-    let targetUrl = imageUrl;
+    const isWebp = imageUrl.toLowerCase().includes(".webp");
 
-    // Satori (ImageResponse) .webp formatını desteklemediği için, sadece .webp uzantılı
-    // Supabase görsellerini anında JPG'ye çeviren aracı pipe (wsrv) kullanıyoruz.
-    if (imageUrl.toLowerCase().includes(".webp")) {
-      targetUrl = `https://wsrv.nl/?url=${encodeURIComponent(imageUrl)}&output=jpg&w=1200`;
+    if (isWebp) {
+      // Convert WebP to JPEG natively in-process using sharp (eliminates 3rd-party wsrv.nl dependency)
+      const imgFetch = await fetch(imageUrl);
+      if (!imgFetch.ok) {
+        console.error(
+          `OG Image Fetch Hatası: ${imageUrl} (${imgFetch.status})`,
+        );
+        return new Response("Failed to load OG image source", { status: 404 });
+      }
+      const rawBuffer = Buffer.from(await imgFetch.arrayBuffer());
+      const sharp = (await import("sharp")).default;
+      const jpegBuffer = await sharp(rawBuffer)
+        .resize(1200, 630, { fit: "cover", position: "centre" })
+        .jpeg({ quality: 85 })
+        .toBuffer();
+      imageSrc = jpegBuffer.buffer.slice(
+        jpegBuffer.byteOffset,
+        jpegBuffer.byteOffset + jpegBuffer.byteLength,
+      ) as ArrayBuffer;
+    } else {
+      const imgFetch = await fetch(imageUrl);
+      if (!imgFetch.ok) {
+        console.error(
+          `OG Image Fetch Hatası: ${imageUrl} (${imgFetch.status})`,
+        );
+        return new Response("Failed to load OG image source", { status: 404 });
+      }
+      imageSrc = await imgFetch.arrayBuffer();
     }
-
-    const imgFetch = await fetch(targetUrl);
-    if (!imgFetch.ok) {
-      console.error(`OG Image Fetch Hatası: ${targetUrl} (${imgFetch.status})`);
-      return new Response("Failed to load OG image source", { status: 404 });
-    }
-    imageSrc = await imgFetch.arrayBuffer();
 
     // Load custom font to avoid Satori's default font rendering bugs
     const fontPath = join(
@@ -109,6 +126,10 @@ export async function GET(req: NextRequest) {
       {
         width: 1200,
         height: 630,
+        headers: {
+          "Cache-Control":
+            "public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800",
+        },
         fonts: [
           {
             name: "Inter",

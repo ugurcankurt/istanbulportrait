@@ -144,14 +144,16 @@ export function Navigation({ dynamicNavData = {}, settings }: NavigationProps) {
           className="relative flex items-center w-36 h-10 sm:w-48 sm:h-12 transition-transform hover:opacity-90"
         >
           {settings?.logo_url ? (
-            <Image
+            // biome-ignore lint/performance/noImgElement: Lightweight navbar brand logo avoids competing with Hero LCP preload
+            <img
               src={settings.logo_url}
               alt={`${settings?.site_name || "Istanbul Portrait"} — Istanbul Photographer`}
-              fill
-              loading="eager"
-              sizes="(max-width: 640px) 144px, 192px"
+              width={192}
+              height={48}
+              decoding="async"
+              fetchPriority="low"
               className={cn(
-                "object-contain object-left",
+                "h-full w-full object-contain object-left",
                 settings.logo_dark_url && "dark:hidden",
               )}
             />
@@ -161,13 +163,16 @@ export function Navigation({ dynamicNavData = {}, settings }: NavigationProps) {
             </span>
           )}
           {settings?.logo_dark_url ? (
-            <Image
+            // biome-ignore lint/performance/noImgElement: Hidden dark-mode logo avoids preloading before Hero LCP
+            <img
               src={settings.logo_dark_url}
               alt={`${settings?.site_name || "Istanbul Portrait"} — Istanbul Photographer`}
-              fill
-              loading="eager"
-              sizes="(max-width: 640px) 144px, 192px"
-              className="object-contain object-left hidden dark:block"
+              width={192}
+              height={48}
+              loading="lazy"
+              decoding="async"
+              fetchPriority="low"
+              className="h-full w-full object-contain object-left hidden dark:block"
             />
           ) : (
             !settings?.logo_url && (

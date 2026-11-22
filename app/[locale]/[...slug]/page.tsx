@@ -161,20 +161,9 @@ export async function generateMetadata(props: {
     return {};
   }
 
-  // Only read searchParams for paginated blog listings so all other routes remain ISR-cacheable
-  let pageNum = 1;
-  let pageQuerySuffix = "";
-  if (
-    dbPage.slug === "blog" &&
-    (slugArray.length === 1 || slugArray.length === 3)
-  ) {
-    const searchParams = await props.searchParams;
-    const rawPage = Array.isArray(searchParams?.page)
-      ? searchParams.page[0]
-      : searchParams?.page;
-    pageNum = Math.max(1, Number.parseInt(rawPage || "1", 10) || 1);
-    pageQuerySuffix = pageNum > 1 ? `?page=${pageNum}` : "";
-  }
+  // Keep blog index & category routes 100% ISR-cacheable on Vercel Edge (no searchParams read; up to 24 posts per page)
+  const pageNum = 1;
+  const pageQuerySuffix = "";
 
   const { getBaseUrl } = await import("@/lib/seo-utils");
   const { generateNativeSlug } = await import("@/lib/slug-generator");
@@ -209,7 +198,7 @@ export async function generateMetadata(props: {
       const currentLocaleTotal = blogCountsByLocale[params.locale] || 0;
       const totalPagesForLocale = Math.max(
         1,
-        Math.ceil(currentLocaleTotal / 12),
+        Math.ceil(currentLocaleTotal / 24),
       );
       if (isPaginatedBlog && pageNum > totalPagesForLocale) {
         notFound();
@@ -273,7 +262,7 @@ export async function generateMetadata(props: {
             ...getAlternates((loc) => {
               if (blogCountsByLocale) {
                 const locCount = blogCountsByLocale[loc] || 0;
-                if (locCount === 0 || Math.ceil(locCount / 12) < pageNum) {
+                if (locCount === 0 || Math.ceil(locCount / 24) < pageNum) {
                   return null;
                 }
               }
@@ -368,7 +357,7 @@ export async function generateMetadata(props: {
     const { getPublishedBlogPosts } = await import("@/lib/blog/blog-service");
     const { pagination } = await getPublishedBlogPosts({
       page: pageNum,
-      limit: 12,
+      limit: 24,
       // biome-ignore lint/suspicious/noExplicitAny: Dynamic data
       locale: params.locale as any,
       category_id: categoryId,
@@ -431,7 +420,7 @@ export async function generateMetadata(props: {
             ...getAlternates((loc) => {
               if (categoryCountsByLocale) {
                 const locCount = categoryCountsByLocale[loc] || 0;
-                if (locCount === 0 || Math.ceil(locCount / 12) < pageNum) {
+                if (locCount === 0 || Math.ceil(locCount / 24) < pageNum) {
                   return null;
                 }
               }

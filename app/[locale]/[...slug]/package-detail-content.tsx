@@ -8,6 +8,7 @@ import { PackagesSection } from "@/components/packages-section";
 import { RooftopComparisonTable } from "@/components/rooftop-comparison-table";
 import { SchemaInjector } from "@/components/schema-injector";
 import { addonsService } from "@/lib/addons-service";
+import { getLocationsData } from "@/lib/locations-service";
 import { packagesService } from "@/lib/packages-service";
 import {
   getCachedActiveDiscounts,
@@ -48,6 +49,7 @@ export async function PackageDetailPageContent({
     { pagesContentService },
     { generateNativeSlug },
     allPackages,
+    allLocations,
     t,
   ] = await Promise.all([
     getCachedActiveDiscounts(),
@@ -59,6 +61,7 @@ export async function PackageDetailPageContent({
     import("@/lib/pages-content-service"),
     import("@/lib/slug-generator"),
     getCachedActivePackages(),
+    getLocationsData(),
     getTranslations({ locale, namespace: "packages" }),
   ]);
 
@@ -246,10 +249,25 @@ export async function PackageDetailPageContent({
   const blogSegment = dynamicNavData.blog?.path || "blog";
   const aboutSegment = dynamicNavData.about?.path || "about";
 
+  // Resolve exact localized slugs for internal cross-links (0 internal 308 redirect hops across all 9 locales)
+  const suleymaniyeLoc = allLocations.find(
+    (l) => l.slug === "suleymaniye-rooftop",
+  );
+  const suleymaniyeSeg = suleymaniyeLoc?.title?.[locale]
+    ? generateNativeSlug(suleymaniyeLoc.title[locale]) || suleymaniyeLoc.slug
+    : "suleymaniye-rooftop-terraces";
+
+  const rooftopPkg = allPackages.find(
+    (p) => p.slug === "private-rooftop-photoshoot-with-bosphorus-views",
+  );
+  const rooftopPkgSeg = rooftopPkg?.title?.[locale]
+    ? generateNativeSlug(rooftopPkg.title[locale]) || rooftopPkg.slug
+    : "istanbul-rooftop-photoshoot";
+
   const contextualLinks = isRooftopPackage
     ? [
         {
-          href: `/${locale}/${locationsSegment}/suleymaniye-rooftop-terraces`,
+          href: `/${locale}/${locationsSegment}/${suleymaniyeSeg}`,
           label:
             locale === "tr"
               ? "Süleymaniye Özel Rooftop Teras Konumu"
@@ -295,7 +313,7 @@ export async function PackageDetailPageContent({
               : "Explore 15 Best Photoshoot Locations in Istanbul",
         },
         {
-          href: `/${locale}/${parentSegment}/istanbul-rooftop-photoshoot`,
+          href: `/${locale}/${parentSegment}/${rooftopPkgSeg}`,
           label:
             locale === "tr"
               ? "İstanbul Rooftop Fotoğraf Çekimi Paketleri"

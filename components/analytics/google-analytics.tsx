@@ -51,10 +51,10 @@ export function GoogleAnalytics({
         const {
           data: { session },
         } = await supabase.auth.getSession();
-        const email = session?.user?.email?.toLowerCase();
-        const isAdmin =
-          email === "info@istanbulportrait.com" ||
-          email === "ugurcankurt@gmail.com";
+        const role =
+          session?.user?.app_metadata?.role ||
+          session?.user?.user_metadata?.role;
+        const isAdmin = role === "admin";
         if (session?.user?.id && !isAdmin) {
           effectiveId = session.user.id;
         }
