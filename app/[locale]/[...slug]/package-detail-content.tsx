@@ -1,9 +1,11 @@
+import { ArrowRight } from "lucide-react";
+import NextLink from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { Suspense } from "react";
 import { BreadcrumbNav } from "@/components/breadcrumb-nav";
 import { PackageDetails } from "@/components/package-details";
 import { PackagesSection } from "@/components/packages-section";
+import { RooftopComparisonTable } from "@/components/rooftop-comparison-table";
 import { SchemaInjector } from "@/components/schema-injector";
 import { addonsService } from "@/lib/addons-service";
 import { packagesService } from "@/lib/packages-service";
@@ -61,9 +63,10 @@ export async function PackageDetailPageContent({
   ]);
 
   const { reviews } = reviewsResult;
-  const [settings, packagesPage] = await Promise.all([
+  const [settings, packagesPage, dynamicNavData] = await Promise.all([
     settingsService.getSettings(),
     pagesContentService.getPageBySlug("packages"),
+    pagesContentService.getDynamicCoreNavData(locale),
   ]);
 
   const title = pkg.title?.[locale] || pkg.title?.en || pkg.slug;
@@ -171,7 +174,151 @@ export async function PackageDetailPageContent({
     };
   })();
 
-  const relatedPackages = allPackages.filter((p) => p.id !== pkg.id);
+  // Slim RSC payloads to active locale + en fallback so 8 unused languages are not serialized into HTML
+  const slimPackage = {
+    ...pkg,
+    title: {
+      en: pkg.title?.en || pkg.slug,
+      ...(pkg.title?.[locale] ? { [locale]: pkg.title[locale] } : {}),
+    },
+    description: {
+      en: pkg.description?.en || "",
+      ...(pkg.description?.[locale]
+        ? { [locale]: pkg.description[locale] }
+        : {}),
+    },
+    meta_description: {
+      en: pkg.meta_description?.en || "",
+      ...(pkg.meta_description?.[locale]
+        ? { [locale]: pkg.meta_description[locale] }
+        : {}),
+    },
+    duration: {
+      en: pkg.duration?.en || "",
+      ...(pkg.duration?.[locale] ? { [locale]: pkg.duration[locale] } : {}),
+    },
+    features: {
+      en: pkg.features?.en || [],
+      ...(pkg.features?.[locale] ? { [locale]: pkg.features[locale] } : {}),
+    },
+    meta_keywords: { en: [] as string[] },
+  };
+
+  const slimAddons = (availableAddons || []).map((addon) => ({
+    ...addon,
+    title: {
+      en: addon.title?.en || addon.slug,
+      ...(addon.title?.[locale] ? { [locale]: addon.title[locale] } : {}),
+    },
+    description: {
+      en: addon.description?.en || "",
+      ...(addon.description?.[locale]
+        ? { [locale]: addon.description[locale] }
+        : {}),
+    },
+  }));
+
+  const relatedPackages = allPackages
+    .filter((p) => p.id !== pkg.id)
+    .map((p) => ({
+      ...p,
+      title: {
+        en: p.title?.en || p.slug,
+        ...(p.title?.[locale] ? { [locale]: p.title[locale] } : {}),
+      },
+      description: { en: "" },
+      meta_description: { en: "" },
+      duration: {
+        en: p.duration?.en || "",
+        ...(p.duration?.[locale] ? { [locale]: p.duration[locale] } : {}),
+      },
+      features: {
+        en: p.features?.en || [],
+        ...(p.features?.[locale] ? { [locale]: p.features[locale] } : {}),
+      },
+      meta_keywords: { en: [] as string[] },
+      gallery_images: [] as string[],
+      video_url: null,
+    }));
+
+  const isRooftopPackage = pkg.slug.toLowerCase().includes("rooftop");
+  const locationsSegment = dynamicNavData.locations?.path || "locations";
+  const blogSegment = dynamicNavData.blog?.path || "blog";
+  const aboutSegment = dynamicNavData.about?.path || "about";
+
+  const contextualLinks = isRooftopPackage
+    ? [
+        {
+          href: `/${locale}/${locationsSegment}/suleymaniye-rooftop-terraces`,
+          label:
+            locale === "tr"
+              ? "Süleymaniye Özel Rooftop Teras Konumu"
+              : "Suleymaniye Private Rooftop Terrace Location",
+        },
+        {
+          href:
+            locale === "en"
+              ? `/${locale}/${blogSegment}/istanbul-rooftop-photoshoot-guide`
+              : `/${locale}/${blogSegment}`,
+          label:
+            locale === "tr"
+              ? "İstanbul Rooftop Çekim Rehberi & İpuçları"
+              : "Istanbul Rooftop Photoshoot Guide: Hours & Dress Tips",
+        },
+        {
+          href:
+            locale === "en"
+              ? `/${locale}/${blogSegment}/istanbul-flying-dress-photoshoot`
+              : `/${locale}/${blogSegment}`,
+          label:
+            locale === "tr"
+              ? "Uçan Elbise Çekimi Hazırlık Rehberi"
+              : "Istanbul Flying Dress Photoshoot: What to Expect",
+        },
+        {
+          href:
+            locale === "en"
+              ? `/${locale}/${blogSegment}/istanbul-photographer-prices-guide`
+              : `/${locale}/${parentSegment}`,
+          label:
+            locale === "tr"
+              ? "2026 İstanbul Fotoğraf Çekimi Fiyatları"
+              : "2026 Istanbul Photographer Prices & Cost Guide",
+        },
+      ]
+    : [
+        {
+          href: `/${locale}/${locationsSegment}`,
+          label:
+            locale === "tr"
+              ? "İstanbul'un En İyi 15 Fotoğraf Çekim Mekanı"
+              : "Explore 15 Best Photoshoot Locations in Istanbul",
+        },
+        {
+          href: `/${locale}/${parentSegment}/istanbul-rooftop-photoshoot`,
+          label:
+            locale === "tr"
+              ? "İstanbul Rooftop Fotoğraf Çekimi Paketleri"
+              : "Istanbul Rooftop Photoshoot Packages (From €80)",
+        },
+        {
+          href:
+            locale === "en"
+              ? `/${locale}/${blogSegment}/istanbul-photographer-prices-guide`
+              : `/${locale}/${blogSegment}`,
+          label:
+            locale === "tr"
+              ? "İstanbul Fotoğrafçılık Rehberi & İpuçları"
+              : "Istanbul Photographer Prices & Planning Guide (2026)",
+        },
+        {
+          href: `/${locale}/${aboutSegment}`,
+          label:
+            locale === "tr"
+              ? "İstanbul Fotoğrafçınız Uğur Cankurt Hakkında"
+              : "Meet Your Local Istanbul Photographer (Since 2011)",
+        },
+      ];
 
   return (
     <div>
@@ -188,17 +335,45 @@ export async function PackageDetailPageContent({
         customParentHref={`/${locale}/${parentSegment}`}
         baseUrl={baseUrl}
       />
-      <Suspense fallback={null}>
-        <PackageDetails
-          packageData={pkg}
-          aggregateRating={aggregateRating}
-          reviews={reviews}
+      <PackageDetails
+        packageData={slimPackage}
+        aggregateRating={aggregateRating}
+        reviews={reviews}
+        activeDiscounts={activeDiscounts}
+        timeSurcharges={timeSurcharges}
+        availableAddons={slimAddons}
+        whatsappNumber={settings.whatsapp_number}
+      />
+      {isRooftopPackage && (
+        <RooftopComparisonTable
+          packages={allPackages}
           activeDiscounts={activeDiscounts}
-          timeSurcharges={timeSurcharges}
-          availableAddons={availableAddons}
-          whatsappNumber={settings.whatsapp_number}
+          locale={locale}
+          parentSegment={parentSegment}
+          currentPackageSlug={pkg.slug}
         />
-      </Suspense>
+      )}
+      <section className="py-8 sm:py-10 border-t border-border/40 bg-background">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 className="text-xl sm:text-2xl font-serif font-normal text-foreground tracking-tight mb-4">
+            {locale === "tr"
+              ? "Çekiminizi Planlamak İçin Faydalı Rehberler & Mekanlar"
+              : "Plan Your Istanbul Photoshoot: Locations & Local Guides"}
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            {contextualLinks.map((item) => (
+              <NextLink
+                key={item.href + item.label}
+                href={item.href}
+                className="flex items-center justify-between gap-2 rounded-xl border border-border/60 bg-muted/20 hover:bg-primary/5 hover:border-primary/30 px-4 py-3 text-sm font-medium text-foreground transition-colors"
+              >
+                <span>{item.label}</span>
+                <ArrowRight className="h-4 w-4 text-primary shrink-0 rtl:rotate-180" />
+              </NextLink>
+            ))}
+          </div>
+        </div>
+      </section>
       {relatedPackages.length > 0 && (
         <div className="mt-0 sm:mt-8 border-t border-border/30 bg-muted/10">
           <PackagesSection

@@ -50,8 +50,7 @@ Provide accurate, professional, context-aware translations suitable for a high-e
 `;
 
     // Connect to Google Gemini API
-    const geminiUrl =
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
+    const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${process.env.GEMINI_MODEL || "gemini-3.5-flash-lite"}:generateContent`;
 
     const response = await fetch(geminiUrl, {
       method: "POST",

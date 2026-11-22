@@ -15,31 +15,55 @@ export async function HomeGalleryWrapper({
   header?: React.ReactNode;
   packages?: PackageDB[];
 } = {}) {
-  // Extract all distinct images from active packages for portfolio display
-  // We prioritize cover images and mix in some gallery images dynamically
-  const galleryImages = packages.flatMap((pkg) => {
+  // Keep homepage gallery strictly Istanbul-focused and capped at 12 curated photos on the server
+  // to avoid serializing 100+ unused image objects into the RSC HTML payload.
+  const seen = new Set<string>();
+  const galleryImages: Array<{
+    id: string;
+    src: string;
+    alt: string;
+    category: string;
+  }> = [];
+
+  const istanbulPackages = packages.filter(
+    (pkg) => !pkg.slug.toLowerCase().includes("cappadocia"),
+  );
+
+  // First pass: 1 cover photo per active Istanbul package for broad visual variety
+  for (const pkg of istanbulPackages) {
+    if (galleryImages.length >= 12) break;
     const packageTitle = pkg.title[locale] || pkg.title.en || pkg.slug;
-    const imagesList = [];
-    if (pkg.cover_image) {
-      imagesList.push({
+    if (pkg.cover_image && !seen.has(pkg.cover_image)) {
+      seen.add(pkg.cover_image);
+      galleryImages.push({
         id: `${pkg.slug}-cover`,
         src: pkg.cover_image,
-        alt: `Istanbul Photography ${packageTitle}`,
+        alt: `${packageTitle} — Istanbul Photographer Portfolio`,
         category: pkg.slug,
       });
     }
-    if (pkg.gallery_images && Array.isArray(pkg.gallery_images)) {
-      pkg.gallery_images.forEach((src, idx) => {
-        imagesList.push({
-          id: `${pkg.slug}-gallery-${idx}`,
-          src,
-          alt: `${packageTitle} Portfolio in Istanbul`,
-          category: pkg.slug,
-        });
-      });
+  }
+
+  // Second pass: top up to 12 photos with best gallery highlights (rooftops & landmarks first)
+  for (const pkg of istanbulPackages) {
+    if (galleryImages.length >= 12) break;
+    const packageTitle = pkg.title[locale] || pkg.title.en || pkg.slug;
+    if (Array.isArray(pkg.gallery_images)) {
+      for (const [idx, src] of pkg.gallery_images.entries()) {
+        if (galleryImages.length >= 12) break;
+        if (src && !seen.has(src)) {
+          seen.add(src);
+          galleryImages.push({
+            id: `${pkg.slug}-gallery-${idx}`,
+            src,
+            alt: `${packageTitle} Photoshoot in Istanbul`,
+            category: pkg.slug,
+          });
+          break; // 1 extra per package before cycling
+        }
+      }
     }
-    return imagesList;
-  });
+  }
 
   return <GallerySection header={header} images={galleryImages} />;
 }

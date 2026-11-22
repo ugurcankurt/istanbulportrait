@@ -85,9 +85,26 @@ export const LEGACY_CORE_PAGE_SLUGS: Record<string, string[]> = {
     "باقات",
     "пакеты",
     "套餐",
+    // Indexed legacy long/variant slugs that must 308 redirect instead of 404
+    "istanbul-photoshoot-packages-photography-pricing",
+    "istanbul-photoshoot-packages-pricing",
+    "photoshoot-packages",
+    "photography-packages",
+    "istanbul-fotograf-cekimi-paketleri-ve-fiyatlari",
+    "istanbul-fotograf-cekimi-paketleri",
+    "paquetes-de-sesion-de-fotos-en-estambul-y-precios",
+    "forfaits-seance-photo-istanbul-et-tarifs",
+    "istanbul-fotoshooting-pakete-und-preise",
+    "pachete-sedinte-foto-istanbul-si-preturi",
   ],
   locations: [
     "locations",
+    "destinations",
+    "spots",
+    "photography-locations",
+    "photoshoot-locations",
+    "best-photoshoot-locations-photography-spots-in-istanbul",
+    "best-photoshoot-locations-in-istanbul",
     "mekanlar",
     "amakin",
     "lokatsii",
@@ -102,9 +119,23 @@ export const LEGACY_CORE_PAGE_SLUGS: Record<string, string[]> = {
     "локации",
     "地点",
   ],
-  blog: ["blog", "المدونة", "مدونة", "блог", "博客"],
+  blog: [
+    "blog",
+    "guide",
+    "guides",
+    "istanbul-photography-guide-photoshoot-tips-locations-ideas",
+    "ghid-de-fotografie-in-istanbul-sfaturi-locatii-si-idei",
+    "المدونة",
+    "مدونة",
+    "блог",
+    "博客",
+  ],
   about: [
     "about",
+    "about-me",
+    "about-us",
+    "photographer",
+    "ugur-cankurt",
     "hakkimizda",
     "man-nahnu",
     "o-nas",
@@ -121,6 +152,10 @@ export const LEGACY_CORE_PAGE_SLUGS: Record<string, string[]> = {
   ],
   contact: [
     "contact",
+    "contact-us",
+    "book",
+    "booking",
+    "book-your-istanbul-photoshoot-get-in-touch-with-us",
     "iletisim",
     "ittisal",
     "kontakty",
@@ -135,6 +170,7 @@ export const LEGACY_CORE_PAGE_SLUGS: Record<string, string[]> = {
   ],
   privacy: [
     "privacy",
+    "privacy-policy",
     "gizlilik",
     "khususiya",
     "konfidentsialnost",
@@ -150,6 +186,36 @@ export const LEGACY_CORE_PAGE_SLUGS: Record<string, string[]> = {
     "隐私政策",
     "隐私",
   ],
+};
+
+/**
+ * Legacy package slug aliases -> canonical internal DB slug
+ * Preserves link equity via 308 Permanent Redirect when package titles or slugs change.
+ */
+export const LEGACY_PACKAGE_SLUG_ALIASES: Record<string, string> = {
+  rooftop: "private-rooftop-photoshoot-with-bosphorus-views",
+  "rooftop-photoshoot": "private-rooftop-photoshoot-with-bosphorus-views",
+  "istanbul-rooftop-photoshoot-bosphorus":
+    "private-rooftop-photoshoot-with-bosphorus-views",
+  "romantic-couple-photoshoot-in-ortakoy-istanbul":
+    "romantic-couple-photoshoot-in-ortakoy-istanbul",
+  "family-photoshoot-in-ortakoy-istanbul":
+    "family-photoshoot-in-ortakoy-istanbul-fun-timeless-portraits",
+  "istanbul-fashion-photoshoot":
+    "istanbul-fashion-influencer-photoshoot-street-style-content-creation",
+};
+
+/**
+ * Legacy blog post slug redirects (locale -> oldSlug -> newSlug)
+ * Used when resolving cannibalization between informational blog guides and commercial package pages.
+ */
+export const LEGACY_BLOG_SLUG_REDIRECTS: Record<
+  string,
+  Record<string, string>
+> = {
+  en: {
+    "istanbul-rooftop-photoshoot": "istanbul-rooftop-photoshoot-guide",
+  },
 };
 
 export const BLOG_TAXONOMY_LOCALIZED_SLUGS: Record<

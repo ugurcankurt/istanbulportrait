@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { unstable_cache } from "next/cache";
 import { cache } from "react";
 import { fetchWithRetry } from "@/lib/supabase-fetch";
 
@@ -65,31 +66,41 @@ export const addonsService = {
 
   getActiveAddonsForPackage: cache(
     async (packageId: string): Promise<AddonDB[]> => {
-      const supabase = getSupabaseClient();
+      const fetcher = async () => {
+        const supabase = getSupabaseClient();
 
-      const { data: packageAddons, error: relationError } = await supabase
-        .from("package_addons")
-        .select("addon_id")
-        .eq("package_id", packageId);
+        const { data: packageAddons, error: relationError } = await supabase
+          .from("package_addons")
+          .select("addon_id")
+          .eq("package_id", packageId);
 
-      if (relationError || !packageAddons || packageAddons.length === 0)
-        return [];
+        if (relationError || !packageAddons || packageAddons.length === 0)
+          return [];
 
-      const addonIds = packageAddons.map((pa: any) => pa.addon_id);
+        const addonIds = packageAddons.map((pa: any) => pa.addon_id);
 
-      const { data: addons, error } = await supabase
-        .from("addons")
-        .select("*")
-        .in("id", addonIds)
-        .eq("is_active", true)
-        .order("created_at", { ascending: false });
+        const { data: addons, error } = await supabase
+          .from("addons")
+          .select("*")
+          .in("id", addonIds)
+          .eq("is_active", true)
+          .order("created_at", { ascending: false });
 
-      if (error) {
-        console.error("Error fetching addons for package:", error);
-        return [];
+        if (error) {
+          console.error("Error fetching addons for package:", error);
+          return [];
+        }
+
+        return addons as AddonDB[];
+      };
+
+      if (typeof window === "undefined") {
+        return unstable_cache(fetcher, [`package-addons-${packageId}`], {
+          revalidate: 300,
+          tags: ["addons", "packages"],
+        })();
       }
-
-      return addons as AddonDB[];
+      return fetcher();
     },
   ),
 };

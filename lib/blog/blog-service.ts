@@ -3,6 +3,7 @@
  * Database operations for blog system using Supabase
  */
 
+import { unstable_cache } from "next/cache";
 import { cache } from "react";
 import { toStorageProxyPath } from "@/lib/seo-utils";
 import { generateSlugFromTitle } from "@/lib/slug-generator";
@@ -28,26 +29,27 @@ import { calculateReadingTime } from "./blog-utils";
 // =============================================
 
 /**
- * Get published blog posts (public)
+ * Get published blog posts (public, ISR-cached)
  */
-export const getPublishedBlogPosts = cache(
-  async (params: BlogQueryParams): Promise<BlogPostListResponse> => {
-    const {
-      page = 1,
-      limit = 20,
-      search = "",
-      category_id,
-      tag_id,
-      locale = "en",
-      is_featured,
-      sort_by = "published_at",
-      sort_order = "desc",
-    } = params;
+const fetchPublishedBlogPostsDirect = async (
+  params: BlogQueryParams,
+): Promise<BlogPostListResponse> => {
+  const {
+    page = 1,
+    limit = 20,
+    search = "",
+    category_id,
+    tag_id,
+    locale = "en",
+    is_featured,
+    sort_by = "published_at",
+    sort_order = "desc",
+  } = params;
 
-    let query = supabaseAdmin
-      .from("blog_posts")
-      .select(
-        `
+  let query = supabaseAdmin
+    .from("blog_posts")
+    .select(
+      `
       *,
       translation:blog_post_translations!inner(
         id,
@@ -82,133 +84,153 @@ export const getPublishedBlogPosts = cache(
         social_links
       )
     `,
-        { count: "exact" },
-      )
-      .eq("status", "published")
-      .eq("translation.locale", locale)
-      .not("published_at", "is", null);
+      { count: "exact" },
+    )
+    .eq("status", "published")
+    .eq("translation.locale", locale)
+    .not("published_at", "is", null);
 
-    // Apply filters
-    if (search) {
-      query = query.ilike("translation.title", `%${search}%`);
+  // Apply filters
+  if (search) {
+    query = query.ilike("translation.title", `%${search}%`);
+  }
+
+  if (category_id && category_id !== "all") {
+    const { data: catPosts } = await supabaseAdmin
+      .from("blog_post_categories")
+      .select("post_id")
+      .eq("category_id", category_id);
+    const postIds = catPosts?.map((p: any) => p.post_id) || [];
+    if (postIds.length > 0) {
+      query = query.in("id", postIds);
+    } else {
+      query = query.eq("id", "00000000-0000-0000-0000-000000000000");
     }
+  }
 
-    if (category_id && category_id !== "all") {
-      const { data: catPosts } = await supabaseAdmin
-        .from("blog_post_categories")
-        .select("post_id")
-        .eq("category_id", category_id);
-      const postIds = catPosts?.map((p: any) => p.post_id) || [];
-      if (postIds.length > 0) {
-        query = query.in("id", postIds);
-      } else {
-        query = query.eq("id", "00000000-0000-0000-0000-000000000000");
-      }
+  if (tag_id && tag_id !== "all") {
+    const { data: tagPosts } = await supabaseAdmin
+      .from("blog_post_tags")
+      .select("post_id")
+      .eq("tag_id", tag_id);
+    const postIds = tagPosts?.map((p: any) => p.post_id) || [];
+    if (postIds.length > 0) {
+      query = query.in("id", postIds);
+    } else {
+      query = query.eq("id", "00000000-0000-0000-0000-000000000000");
     }
+  }
 
-    if (tag_id && tag_id !== "all") {
-      const { data: tagPosts } = await supabaseAdmin
-        .from("blog_post_tags")
-        .select("post_id")
-        .eq("tag_id", tag_id);
-      const postIds = tagPosts?.map((p: any) => p.post_id) || [];
-      if (postIds.length > 0) {
-        query = query.in("id", postIds);
-      } else {
-        query = query.eq("id", "00000000-0000-0000-0000-000000000000");
-      }
+  if (typeof is_featured === "boolean") {
+    query = query.eq("is_featured", is_featured);
+  }
+
+  // Sorting
+  query = query.order(sort_by, { ascending: sort_order === "asc" });
+
+  // Pagination
+  const validPage = Math.max(1, Number.isFinite(page) ? Math.floor(page) : 1);
+  const validLimit = Math.max(
+    1,
+    Number.isFinite(limit) ? Math.floor(limit) : 12,
+  );
+  const from = (validPage - 1) * validLimit;
+  const to = from + validLimit - 1;
+  query = query.range(from, to);
+
+  const { data, error, count } = await query;
+
+  if (error) {
+    // If error is PGRST103 (Requested range not satisfiable, e.g. page past last post),
+    // gracefully return empty list with total count instead of crashing with 500
+    if (error.code === "PGRST103") {
+      return {
+        posts: [],
+        pagination: {
+          page: validPage,
+          limit: validLimit,
+          total: count || 0,
+          totalPages: Math.ceil((count || 0) / validLimit),
+        },
+      };
     }
+    console.error("Error fetching blog posts:", error);
+    throw new Error("Failed to fetch blog posts");
+  }
 
-    if (typeof is_featured === "boolean") {
-      query = query.eq("is_featured", is_featured);
-    }
+  // Transform array translations to objects and filter by locale
+  const transformedPosts = (data || []).map((post: any) => ({
+    ...post,
+    featured_image: post.featured_image
+      ? toStorageProxyPath(post.featured_image)
+      : post.featured_image,
+    author: post.author
+      ? {
+          ...post.author,
+          avatar_url: post.author.avatar_url
+            ? toStorageProxyPath(post.author.avatar_url)
+            : post.author.avatar_url,
+        }
+      : post.author,
+    translation: Array.isArray(post.translation)
+      ? post.translation[0]
+      : post.translation,
+    categories: (post.categories || [])
+      .filter((cat: any) => cat.category)
+      .map((cat: any) => ({
+        ...cat,
+        category: {
+          ...cat.category,
+          translation: Array.isArray(cat.category.translations)
+            ? cat.category.translations.find((t: any) => t.locale === locale) ||
+              cat.category.translations[0]
+            : cat.category.translations,
+        },
+      })),
+    tags: (post.tags || [])
+      .filter((tag: any) => tag.tag)
+      .map((tag: any) => ({
+        ...tag,
+        tag: {
+          ...tag.tag,
+          translation: Array.isArray(tag.tag.translations)
+            ? tag.tag.translations.find((t: any) => t.locale === locale) ||
+              tag.tag.translations[0]
+            : tag.tag.translations,
+        },
+      })),
+  }));
 
-    // Sorting
-    query = query.order(sort_by, { ascending: sort_order === "asc" });
+  return {
+    posts: transformedPosts as unknown as BlogPostWithRelations[],
+    pagination: {
+      page,
+      limit,
+      total: count || 0,
+      totalPages: Math.ceil((count || 0) / limit),
+    },
+  };
+};
 
-    // Pagination
-    const validPage = Math.max(1, Number.isFinite(page) ? Math.floor(page) : 1);
-    const validLimit = Math.max(
-      1,
-      Number.isFinite(limit) ? Math.floor(limit) : 12,
-    );
-    const from = (validPage - 1) * validLimit;
-    const to = from + validLimit - 1;
-    query = query.range(from, to);
-
-    const { data, error, count } = await query;
-
-    if (error) {
-      // If error is PGRST103 (Requested range not satisfiable, e.g. page past last post),
-      // gracefully return empty list with total count instead of crashing with 500
-      if (error.code === "PGRST103") {
-        return {
-          posts: [],
-          pagination: {
-            page: validPage,
-            limit: validLimit,
-            total: count || 0,
-            totalPages: Math.ceil((count || 0) / validLimit),
-          },
-        };
-      }
-      console.error("Error fetching blog posts:", error);
-      throw new Error("Failed to fetch blog posts");
-    }
-
-    // Transform array translations to objects and filter by locale
-    const transformedPosts = (data || []).map((post: any) => ({
-      ...post,
-      featured_image: post.featured_image
-        ? toStorageProxyPath(post.featured_image)
-        : post.featured_image,
-      author: post.author
-        ? {
-            ...post.author,
-            avatar_url: post.author.avatar_url
-              ? toStorageProxyPath(post.author.avatar_url)
-              : post.author.avatar_url,
-          }
-        : post.author,
-      translation: Array.isArray(post.translation)
-        ? post.translation[0]
-        : post.translation,
-      categories: (post.categories || [])
-        .filter((cat: any) => cat.category)
-        .map((cat: any) => ({
-          ...cat,
-          category: {
-            ...cat.category,
-            translation: Array.isArray(cat.category.translations)
-              ? cat.category.translations.find(
-                  (t: any) => t.locale === locale,
-                ) || cat.category.translations[0]
-              : cat.category.translations,
-          },
-        })),
-      tags: (post.tags || [])
-        .filter((tag: any) => tag.tag)
-        .map((tag: any) => ({
-          ...tag,
-          tag: {
-            ...tag.tag,
-            translation: Array.isArray(tag.tag.translations)
-              ? tag.tag.translations.find((t: any) => t.locale === locale) ||
-                tag.tag.translations[0]
-              : tag.tag.translations,
-          },
-        })),
-    }));
-
-    return {
-      posts: transformedPosts as unknown as BlogPostWithRelations[],
-      pagination: {
-        page,
-        limit,
-        total: count || 0,
-        totalPages: Math.ceil((count || 0) / limit),
-      },
-    };
+export const getPublishedBlogPosts = cache(
+  async (params: BlogQueryParams): Promise<BlogPostListResponse> => {
+    const cacheKey = [
+      "blog-published-v1",
+      String(params.locale || "en"),
+      String(params.page || 1),
+      String(params.limit || 20),
+      String(params.category_id || "all"),
+      String(params.tag_id || "all"),
+      String(params.search || ""),
+      String(params.is_featured ?? "any"),
+      String(params.sort_by || "published_at"),
+      String(params.sort_order || "desc"),
+    ];
+    return unstable_cache(
+      () => fetchPublishedBlogPostsDirect(params),
+      cacheKey,
+      { revalidate: 120, tags: ["blog"] },
+    )();
   },
 );
 
@@ -377,15 +399,14 @@ export async function getAllBlogPosts(
 /**
  * Get blog post by slug
  */
-export const getBlogPostBySlug = cache(
-  async (
-    slug: string,
-    locale: Locale = "en",
-  ): Promise<BlogPostWithRelations | null> => {
-    let { data, error } = await supabaseAdmin
-      .from("blog_posts")
-      .select(
-        `
+const fetchBlogPostBySlugDirect = async (
+  slug: string,
+  locale: Locale = "en",
+): Promise<BlogPostWithRelations | null> => {
+  let { data, error } = await supabaseAdmin
+    .from("blog_posts")
+    .select(
+      `
       *,
       translation:blog_post_translations!inner(
         id,
@@ -422,31 +443,31 @@ export const getBlogPostBySlug = cache(
         social_links
       )
     `,
-      )
-      .eq("status", "published")
-      .eq("translation.slug", slug)
-      .eq("translation.locale", locale)
+    )
+    .eq("status", "published")
+    .eq("translation.slug", slug)
+    .eq("translation.locale", locale)
+    .maybeSingle();
+
+  if (error) {
+    console.error("Error fetching blog post by slug:", error);
+    return null;
+  }
+
+  if (!data) {
+    // Cross-locale lookup: check if the slug belongs to this post in any other locale
+    const { data: crossTrans } = await supabaseAdmin
+      .from("blog_post_translations")
+      .select("post_id")
+      .eq("slug", slug)
       .maybeSingle();
 
-    if (error) {
-      console.error("Error fetching blog post by slug:", error);
-      return null;
-    }
-
-    if (!data) {
-      // Cross-locale lookup: check if the slug belongs to this post in any other locale
-      const { data: crossTrans } = await supabaseAdmin
-        .from("blog_post_translations")
-        .select("post_id")
-        .eq("slug", slug)
-        .maybeSingle();
-
-      if (crossTrans?.post_id) {
-        // Try fetching the post with the current requested locale first
-        const { data: postInLocale } = await supabaseAdmin
-          .from("blog_posts")
-          .select(
-            `
+    if (crossTrans?.post_id) {
+      // Try fetching the post with the current requested locale first
+      const { data: postInLocale } = await supabaseAdmin
+        .from("blog_posts")
+        .select(
+          `
           *,
           translation:blog_post_translations!inner(
             id,
@@ -483,65 +504,76 @@ export const getBlogPostBySlug = cache(
             social_links
           )
         `,
-          )
-          .eq("id", crossTrans.post_id)
-          .eq("status", "published")
-          .eq("translation.locale", locale)
-          .maybeSingle();
+        )
+        .eq("id", crossTrans.post_id)
+        .eq("status", "published")
+        .eq("translation.locale", locale)
+        .maybeSingle();
 
-        if (postInLocale) {
-          data = postInLocale;
-        }
+      if (postInLocale) {
+        data = postInLocale;
       }
     }
+  }
 
-    if (!data) return null;
+  if (!data) return null;
 
-    // Transform array translations to objects and filter by locale
-    const transformedPost = {
-      ...data,
-      featured_image: data.featured_image
-        ? toStorageProxyPath(data.featured_image)
-        : data.featured_image,
-      author: data.author
-        ? {
-            ...data.author,
-            avatar_url: data.author.avatar_url
-              ? toStorageProxyPath(data.author.avatar_url)
-              : data.author.avatar_url,
-          }
-        : data.author,
-      translation: Array.isArray(data.translation)
-        ? data.translation[0]
-        : data.translation,
-      categories: (data.categories || [])
-        .filter((cat: any) => cat.category)
-        .map((cat: any) => ({
-          ...cat,
-          category: {
-            ...cat.category,
-            translation: Array.isArray(cat.category.translations)
-              ? cat.category.translations.find(
-                  (t: any) => t.locale === locale,
-                ) || cat.category.translations[0]
-              : cat.category.translations,
-          },
-        })),
-      tags: (data.tags || [])
-        .filter((tag: any) => tag.tag)
-        .map((tag: any) => ({
-          ...tag,
-          tag: {
-            ...tag.tag,
-            translation: Array.isArray(tag.tag.translations)
-              ? tag.tag.translations.find((t: any) => t.locale === locale) ||
-                tag.tag.translations[0]
-              : tag.tag.translations,
-          },
-        })),
-    };
+  // Transform array translations to objects and filter by locale
+  const transformedPost = {
+    ...data,
+    featured_image: data.featured_image
+      ? toStorageProxyPath(data.featured_image)
+      : data.featured_image,
+    author: data.author
+      ? {
+          ...data.author,
+          avatar_url: data.author.avatar_url
+            ? toStorageProxyPath(data.author.avatar_url)
+            : data.author.avatar_url,
+        }
+      : data.author,
+    translation: Array.isArray(data.translation)
+      ? data.translation[0]
+      : data.translation,
+    categories: (data.categories || [])
+      .filter((cat: any) => cat.category)
+      .map((cat: any) => ({
+        ...cat,
+        category: {
+          ...cat.category,
+          translation: Array.isArray(cat.category.translations)
+            ? cat.category.translations.find((t: any) => t.locale === locale) ||
+              cat.category.translations[0]
+            : cat.category.translations,
+        },
+      })),
+    tags: (data.tags || [])
+      .filter((tag: any) => tag.tag)
+      .map((tag: any) => ({
+        ...tag,
+        tag: {
+          ...tag.tag,
+          translation: Array.isArray(tag.tag.translations)
+            ? tag.tag.translations.find((t: any) => t.locale === locale) ||
+              tag.tag.translations[0]
+            : tag.tag.translations,
+        },
+      })),
+  };
 
-    return transformedPost as unknown as BlogPostWithRelations;
+  return transformedPost as unknown as BlogPostWithRelations;
+};
+
+export const getBlogPostBySlug = cache(
+  async (
+    slug: string,
+    locale: Locale = "en",
+  ): Promise<BlogPostWithRelations | null> => {
+    return unstable_cache(
+      () => fetchBlogPostBySlugDirect(slug, locale),
+      ["blog-post-slug-v1", locale, slug],
+      { revalidate: 120, tags: ["blog"] },
+    )();
   },
 );
 
@@ -588,42 +620,48 @@ export async function getSalvagedBlogSlug(
  */
 export const getPublishedBlogPostCountsByLocale = cache(
   async (categoryId?: string): Promise<Record<string, number>> => {
-    const counts: Record<string, number> = {};
-    if (!supabaseAdmin) return counts;
+    return unstable_cache(
+      async () => {
+        const counts: Record<string, number> = {};
+        if (!supabaseAdmin) return counts;
 
-    let postIdFilter: string[] | null = null;
-    if (categoryId) {
-      const { data: catPosts } = await supabaseAdmin
-        .from("blog_post_categories")
-        .select("post_id")
-        .eq("category_id", categoryId);
-      const ids = (catPosts || []).map(
-        (row: { post_id: string }) => row.post_id,
-      );
-      if (ids.length === 0) return counts;
-      postIdFilter = ids;
-    }
+        let postIdFilter: string[] | null = null;
+        if (categoryId) {
+          const { data: catPosts } = await supabaseAdmin
+            .from("blog_post_categories")
+            .select("post_id")
+            .eq("category_id", categoryId);
+          const ids = (catPosts || []).map(
+            (row: { post_id: string }) => row.post_id,
+          );
+          if (ids.length === 0) return counts;
+          postIdFilter = ids;
+        }
 
-    let query = supabaseAdmin
-      .from("blog_post_translations")
-      .select("locale, post:blog_posts!inner(status, published_at)")
-      .eq("post.status", "published")
-      .not("post.published_at", "is", null)
-      .limit(5000);
+        let query = supabaseAdmin
+          .from("blog_post_translations")
+          .select("locale, post:blog_posts!inner(status, published_at)")
+          .eq("post.status", "published")
+          .not("post.published_at", "is", null)
+          .limit(5000);
 
-    if (postIdFilter) {
-      query = query.in("post_id", postIdFilter);
-    }
+        if (postIdFilter) {
+          query = query.in("post_id", postIdFilter);
+        }
 
-    const { data, error } = await query;
-    if (error || !data) return counts;
+        const { data, error } = await query;
+        if (error || !data) return counts;
 
-    for (const row of data as Array<{ locale?: string }>) {
-      if (row.locale) {
-        counts[row.locale] = (counts[row.locale] || 0) + 1;
-      }
-    }
-    return counts;
+        for (const row of data as Array<{ locale?: string }>) {
+          if (row.locale) {
+            counts[row.locale] = (counts[row.locale] || 0) + 1;
+          }
+        }
+        return counts;
+      },
+      ["blog-counts-by-locale-v1", categoryId || "all"],
+      { revalidate: 120, tags: ["blog"] },
+    )();
   },
 );
 

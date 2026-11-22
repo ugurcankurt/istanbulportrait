@@ -5,8 +5,65 @@ import { routing } from "./i18n/routing";
 
 const intlMiddleware = createMiddleware(routing);
 
+/**
+ * Safely recovers malformed single-byte Latin-1 / Windows-1254 percent-encoded URLs
+ * (e.g. /en/locations/ortak%F6y, /en/locations/s%FCleymaniye-rooftop-terraces)
+ * that otherwise crash Next.js route param decoding with HTTP 500 ("failed to decode param").
+ */
+const WIN1254_BYTE_MAP: Record<number, string> = {
+  199: "Ç",
+  208: "Ğ",
+  214: "Ö",
+  220: "Ü",
+  221: "İ",
+  222: "Ş",
+  231: "ç",
+  240: "ğ",
+  246: "ö",
+  252: "ü",
+  253: "ı",
+  254: "ş",
+};
+
+function recoverMalformedPathname(rawPath: string): string | null {
+  try {
+    decodeURIComponent(rawPath);
+    return null; // Valid UTF-8 already
+  } catch {
+    const recovered = rawPath.replace(/%([0-9A-Fa-f]{2})/g, (full, hex) => {
+      const code = Number.parseInt(hex, 16);
+      if (WIN1254_BYTE_MAP[code]) {
+        return encodeURIComponent(WIN1254_BYTE_MAP[code]);
+      }
+      if (code >= 0x80) {
+        return encodeURIComponent(String.fromCharCode(code));
+      }
+      return full;
+    });
+    // Strip any remaining dangling invalid % sequences
+    const cleaned = recovered.replace(/%(?![0-9A-Fa-f]{2})/g, "");
+    try {
+      decodeURIComponent(cleaned);
+      return cleaned;
+    } catch {
+      return cleaned.replace(/%[0-9A-Fa-f]{2}/g, "");
+    }
+  }
+}
+
 export default async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  // Recover malformed non-UTF-8 percent-encoded paths before Next.js throws 500 "failed to decode param"
+  const rawPathname = new URL(request.url).pathname;
+  const recoveredPath = recoverMalformedPathname(rawPathname);
+  if (recoveredPath && recoveredPath !== rawPathname) {
+    const redirectUrl = new URL(
+      `${recoveredPath}${request.nextUrl.search}`,
+      request.url,
+    );
+    return NextResponse.redirect(redirectUrl, 308);
+  }
 
   // Handle Supabase auth for all admin routes
   if (pathname.startsWith("/admin")) {

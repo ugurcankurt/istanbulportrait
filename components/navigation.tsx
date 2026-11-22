@@ -148,6 +148,7 @@ export function Navigation({ dynamicNavData = {}, settings }: NavigationProps) {
               src={settings.logo_url}
               alt={`${settings?.site_name || "Istanbul Portrait"} — Istanbul Photographer`}
               fill
+              loading="eager"
               sizes="(max-width: 640px) 144px, 192px"
               className={cn(
                 "object-contain object-left",
@@ -164,6 +165,7 @@ export function Navigation({ dynamicNavData = {}, settings }: NavigationProps) {
               src={settings.logo_dark_url}
               alt={`${settings?.site_name || "Istanbul Portrait"} — Istanbul Photographer`}
               fill
+              loading="eager"
               sizes="(max-width: 640px) 144px, 192px"
               className="object-contain object-left hidden dark:block"
             />

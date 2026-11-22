@@ -14,7 +14,7 @@ import {
   Telescope,
 } from "lucide-react";
 import dynamic from "next/dynamic";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -67,7 +67,6 @@ export function PackageDetails({
   const locale = useLocale();
   const { formatPrice, currency, convertPrice } = useCurrency();
   const router = useRouter();
-  const searchParams = useSearchParams();
   const dateFnsLocale = useDateFnsLocale();
 
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -87,10 +86,13 @@ export function PackageDetails({
   const hasTrackedView = useRef(false);
 
   useEffect(() => {
-    if (searchParams.get("book") === "true") {
-      setIsModalOpen(true);
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("book") === "true") {
+        setIsModalOpen(true);
+      }
     }
-  }, [searchParams]);
+  }, []);
 
   // Calculate surcharge if specific time is selected
   const activeSurcharge = matchActiveSurcharge(selectedTime, timeSurcharges);
@@ -490,10 +492,44 @@ export function PackageDetails({
 
           {/* --- SHARED DESCRIPTION & WHAT TO EXPECT (Left 8 cols) --- */}
           <div className="order-3 lg:col-span-8 space-y-8">
-            <div className="prose prose-slate dark:prose-invert max-w-none">
-              <p className="text-lg sm:text-xl text-muted-foreground leading-relaxed italic border-s-4 border-primary/30 ps-5 sm:ps-6 py-2">
-                {packageDesc}
-              </p>
+            <div className="prose prose-slate dark:prose-invert max-w-none space-y-4">
+              {packageDesc
+                .split(/\n{2,}/)
+                .map((block) => block.trim())
+                .filter(Boolean)
+                .map((block, index) => {
+                  if (index === 0) {
+                    return (
+                      <p
+                        key={index}
+                        className="text-lg sm:text-xl text-muted-foreground leading-relaxed italic border-s-4 border-primary/30 ps-5 sm:ps-6 py-2"
+                      >
+                        {block}
+                      </p>
+                    );
+                  }
+                  const isSectionHeading =
+                    block.length <= 90 &&
+                    (block.endsWith(":") || block.startsWith("## "));
+                  if (isSectionHeading) {
+                    return (
+                      <h3
+                        key={index}
+                        className="text-xl sm:text-2xl font-serif font-normal text-foreground tracking-tight pt-3 mb-1"
+                      >
+                        {block.replace(/^##\s+/, "").replace(/:$/, "")}
+                      </h3>
+                    );
+                  }
+                  return (
+                    <p
+                      key={index}
+                      className="text-base sm:text-lg text-muted-foreground/95 leading-relaxed whitespace-pre-line"
+                    >
+                      {block}
+                    </p>
+                  );
+                })}
             </div>
 
             <div className="space-y-6 border-t pt-8">

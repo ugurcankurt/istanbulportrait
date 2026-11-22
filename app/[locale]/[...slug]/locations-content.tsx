@@ -4,7 +4,7 @@ import { LocationCard } from "@/components/location-card";
 import { PageHeroSection } from "@/components/page-hero-section";
 import { SchemaInjector } from "@/components/schema-injector";
 import { SeoEditorialSection } from "@/components/seo-editorial-section";
-import { locationsService } from "@/lib/locations-service";
+import { getLocationsData } from "@/lib/locations-service";
 import { pagesContentService } from "@/lib/pages-content-service";
 import {
   buildCollectionPageSchema,
@@ -27,7 +27,7 @@ export async function LocationsPageContent({
   const [dbPage, dbLocations, settings, dynamicNavData, tHub] =
     await Promise.all([
       pagesContentService.getPageBySlug("locations"),
-      locationsService.getLocations(),
+      getLocationsData(),
       settingsService.getSettings(),
       pagesContentService.getDynamicCoreNavData(locale),
       getTranslations({ locale, namespace: "seo_hub" }),
@@ -68,16 +68,37 @@ export async function LocationsPageContent({
     }),
   });
 
+  const slimLocations = dbLocations.map((loc) => ({
+    ...loc,
+    title: {
+      en: loc.title?.en || loc.slug,
+      ...(loc.title?.[locale] ? { [locale]: loc.title[locale] } : {}),
+    },
+    description: {
+      en: loc.description?.en || "",
+      ...(loc.description?.[locale]
+        ? { [locale]: loc.description[locale] }
+        : {}),
+    },
+    best_time: {
+      en: loc.best_time?.en || "",
+      ...(loc.best_time?.[locale] ? { [locale]: loc.best_time[locale] } : {}),
+    },
+    gallery_images: [] as string[],
+    photography_tips: {},
+    nearby_locations: [] as string[],
+  }));
+
   return (
     <div>
-      <SchemaInjector schema={collectionSchema} />{" "}
+      <SchemaInjector schema={collectionSchema} />
       <BreadcrumbNav customLastLabel={dynamicTitle || undefined} />
       <PageHeroSection title={dynamicTitle} subtitle={dynamicSubtitle} />
       {/* Locations Grid */}
       <section className="py-8 sm:py-10 section-contain-auto">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5 lg:gap-6">
-            {dbLocations.map((location, index) => (
+            {slimLocations.map((location, index) => (
               <LocationCard
                 key={location.slug}
                 location={location}

@@ -1,5 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
+import { unstable_cache } from "next/cache";
 import { cache } from "react";
+import { LEGACY_PACKAGE_SLUG_ALIASES } from "@/lib/core-page-slugs";
 import { toStorageProxyPath } from "@/lib/seo-utils";
 import { fetchWithRetry } from "@/lib/supabase-fetch";
 
@@ -86,36 +88,49 @@ const getSupabaseClient = () => {
   return serverSupabaseClient;
 };
 
+const fetchActivePackagesDirect = async (): Promise<PackageDB[]> => {
+  const supabase = getSupabaseClient();
+  const { data, error } = await supabase
+    .from("packages")
+    .select("*")
+    .eq("is_active", true)
+    .order("sort_order", { ascending: true });
+
+  if (error) {
+    console.error("Error fetching packages:", error);
+    return [];
+  }
+
+  return (data as PackageDB[]).map((pkg) => ({
+    ...pkg,
+    cover_image: pkg.cover_image
+      ? toStorageProxyPath(pkg.cover_image)
+      : pkg.cover_image,
+    gallery_images: Array.isArray(pkg.gallery_images)
+      ? pkg.gallery_images.map((img) => toStorageProxyPath(img))
+      : pkg.gallery_images,
+    video_url: pkg.video_url
+      ? toStorageProxyPath(pkg.video_url)
+      : pkg.video_url,
+  }));
+};
+
+const fetchActivePackagesCached = unstable_cache(
+  fetchActivePackagesDirect,
+  ["packages-service-active-v1"],
+  { revalidate: 60, tags: ["packages"] },
+);
+
 export const packagesService = {
   /**
-   * Fetch all active packages for public client
+   * Fetch all active packages for public client (ISR-cached on server)
    * Ordered by sort_order
    */
   getActivePackages: cache(async (): Promise<PackageDB[]> => {
-    const supabase = getSupabaseClient();
-    const { data, error } = await supabase
-      .from("packages")
-      .select("*")
-      .eq("is_active", true)
-      .order("sort_order", { ascending: true });
-
-    if (error) {
-      console.error("Error fetching packages:", error);
-      return [];
+    if (typeof window === "undefined") {
+      return fetchActivePackagesCached();
     }
-
-    return (data as PackageDB[]).map((pkg) => ({
-      ...pkg,
-      cover_image: pkg.cover_image
-        ? toStorageProxyPath(pkg.cover_image)
-        : pkg.cover_image,
-      gallery_images: Array.isArray(pkg.gallery_images)
-        ? pkg.gallery_images.map((img) => toStorageProxyPath(img))
-        : pkg.gallery_images,
-      video_url: pkg.video_url
-        ? toStorageProxyPath(pkg.video_url)
-        : pkg.video_url,
-    }));
+    return fetchActivePackagesDirect();
   }),
 
   /**
@@ -161,9 +176,13 @@ export const packagesService = {
 
     const { generateNativeSlug } = await import("@/lib/slug-generator");
     const asciiIncomingSlug = normalizeAsciiPackageSlug(decodedIncomingSlug);
+    const aliasedSlug =
+      LEGACY_PACKAGE_SLUG_ALIASES[decodedIncomingSlug] ||
+      LEGACY_PACKAGE_SLUG_ALIASES[asciiIncomingSlug];
 
     for (const pkg of packages) {
-      // Direct baseline hit
+      // Direct baseline & legacy alias hit
+      if (aliasedSlug && pkg.slug === aliasedSlug) return pkg;
       if (pkg.slug === decodedIncomingSlug) return pkg;
       if (normalizeAsciiPackageSlug(pkg.slug) === asciiIncomingSlug) return pkg;
 

@@ -49,8 +49,8 @@ export async function translateReviewWithAI(
     if (geminiKey) {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 6000);
-      const geminiUrl =
-        "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
+      const geminiModel = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+      const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${geminiModel}:generateContent`;
 
       const res = await fetch(geminiUrl, {
         method: "POST",
@@ -282,17 +282,25 @@ class ReviewsService {
         };
       }
 
-      const response = await fetch(
-        `https://featurable.com/api/v1/widgets/${activeWidgetId}?minRating=3&sortBy=newest&hideEmptyReviews=false`,
-        {
-          method: "GET",
-          headers: {
-            "Content-Type": "application/json",
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 5000);
+      let response: Response;
+      try {
+        response = await fetchWithRetry(
+          `https://featurable.com/api/v1/widgets/${activeWidgetId}?minRating=3&sortBy=newest&hideEmptyReviews=false`,
+          {
+            method: "GET",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            signal: controller.signal,
+            // Cache Featurable response for 7 days to minimize external latency
+            next: { revalidate: 604800, tags: ["reviews"] },
           },
-          // Cache Featurable response for 7 days to minimize external latency
-          next: { revalidate: 604800, tags: ["reviews"] },
-        },
-      );
+        );
+      } finally {
+        clearTimeout(timeoutId);
+      }
 
       if (!response.ok) {
         throw new Error(`Featurable API error: ${response.status}`);

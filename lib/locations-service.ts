@@ -121,7 +121,10 @@ export class LocationsService {
    */
   getLocationBySlug = cache(
     async (slug: string): Promise<LocationDB | null> => {
-      const locations = await this.getLocations();
+      const locations =
+        typeof window === "undefined"
+          ? await getLocationsData()
+          : await this.getLocations();
 
       // Normalize incoming slug
       let decodedIncomingSlug = slug;

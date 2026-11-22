@@ -174,11 +174,11 @@ export function enrichSeoDescription(
     },
     packages: {
       en: "Explore our Istanbul photoshoot packages and transparent EUR pricing. Rooftop sessions, flying dress, couples, families, and solo traveler shoots with 48h delivery.",
-      tr: "İstanbul profesyonel fotoğraf çekimi paketleri ve güncel fiyatları. Çatı terası, uçan elbise, çift, aile ve evlilik teklifi çekimlerinde aynı gün teslim.",
+      tr: "İstanbul profesyonel fotoğraf çekimi paketleri ve güncel EUR fiyatları. Çatı terası, uçan elbise, çift, aile ve evlilik teklifi çekimlerinde 48 saatte teslim.",
       ar: "استكشف باقات جلسات التصوير الاحترافية في إسطنبول بأسعار شفافة. جلسات أسطح المنازل، الفستان الطائر، والأزواج مع تسليم سريع للصور.",
       ru: "Пакеты профессиональных фотосессий в Стамбуле: фотосессии на крыше, в летящем платье, для пар и семей. Прозрачные цены и быстрая передача фото.",
       es: "Descubre nuestros paquetes de sesiones de fotos en Estambul con precios transparentes. Sesiones en terrazas, vestido volador, parejas y familias.",
-      zh: "探索伊斯坦布尔专业摄影套餐与透明价格。天台写真、飞天裙拍摄、情侣与家庭写真，支持当天交付底片。",
+      zh: "探索伊斯坦布尔专业摄影套餐与透明欧元价格。天台写真、飞天裙拍摄、情侣与家庭写真，48小时快速交付精修大片。",
       fr: "Découvrez nos forfaits de séances photo à Istanbul. Séances sur les toits, robe volante, couples et familles avec livraison rapide des photos.",
       de: "Entdecken Sie professionelle Fotoshooting-Pakete in Istanbul mit transparenten Preisen. Rooftop-Shootings, Flying Dress, Paare und Familien.",
       ro: "Descoperiți pachetele noastre de ședințe foto în Istanbul cu prețuri transparente. Ședințe pe acoperiș, flying dress, cupluri și familii.",
@@ -217,8 +217,8 @@ export function enrichSeoDescription(
       ro: "Contactați Istanbul Portrait pentru a rezerva data ședinței foto în Istanbul. Răspuns rapid pe WhatsApp și pachete personalizate.",
     },
     about: {
-      en: "Meet your local Istanbul portrait photographer. Over 10 years of experience capturing couples, proposals, families, and solo travelers in Istanbul.",
-      tr: "İstanbul'daki yerel profesyonel fotoğrafçınız ile tanışın. 10 yılı aşkın deneyimle çift, evlilik teklifi, aile ve solo seyahat fotoğraf çekimleri.",
+      en: "Meet Uğur Cankurt, your local Istanbul portrait photographer since 2011. 15 years of experience capturing rooftop, flying dress, couple, proposal & solo shoots.",
+      tr: "2011'den beri İstanbul'daki yerel profesyonel fotoğrafçınız Uğur Cankurt ile tanışın. 15 yıllık deneyimle rooftop, çift, evlilik teklifi ve portre çekimleri.",
       ar: "تعرف على مصورك المحلي المحترف في إسطنبول. أكثر من 10 سنوات من الخبرة في توثيق لحظات الأزواج والعائلات والمسافرين المنفردين.",
       ru: "Познакомьтесь с вашим фотографом в Стамбуле. Более 10 лет опыта съемок для пар, предложений руки и сердца, семей и путешественников.",
       es: "Conoce a tu fotógrafo local en Estambul. Más de 10 años de experiencia capturando parejas, pedidas de mano, familias y viajeros solos.",
@@ -419,10 +419,12 @@ export function buildLocalBusinessSchema(
   const orgId = `${baseUrl}/#organization`;
   const priceValidUntil = `${new Date().getFullYear()}-12-31`;
 
+  const studioLat = settings.latitude || 41.01565;
+  const studioLng = settings.longitude || 28.96395;
+
   const schema: any = {
     "@context": "https://schema.org",
     "@type": ["LocalBusiness", "ProfessionalService"],
-    additionalType: "https://en.wikipedia.org/wiki/Photographer",
     name: orgName,
     description:
       (locale && settings.site_description?.[locale]) ||
@@ -444,10 +446,11 @@ export function buildLocalBusinessSchema(
       name: orgName,
     },
     url: `${baseUrl}${locale ? `/${locale}` : ""}`,
+    hasMap: `https://www.google.com/maps/search/?api=1&query=${studioLat},${studioLng}`,
     email: settings.contact_email || undefined,
     telephone: settings.contact_phone || settings.whatsapp_number,
     priceRange: priceRange || undefined,
-    paymentAccepted: "Cash",
+    paymentAccepted: "Cash, Credit Card",
     currenciesAccepted: "EUR, USD, TRY",
     knowsLanguage: [
       "English",
@@ -480,8 +483,8 @@ export function buildLocalBusinessSchema(
     },
     geo: {
       "@type": "GeoCoordinates",
-      latitude: settings.latitude || 41.0082,
-      longitude: settings.longitude || 28.9784,
+      latitude: studioLat,
+      longitude: studioLng,
     },
     openingHoursSpecification: {
       "@type": "OpeningHoursSpecification",

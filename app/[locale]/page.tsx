@@ -40,7 +40,6 @@ import {
 } from "@/lib/public-cache";
 import { reviewsService } from "@/lib/reviews-service";
 import {
-  buildFAQSchema,
   buildImageGallerySchema,
   buildLocalBusinessSchema,
   constructOpenGraph,
@@ -342,9 +341,13 @@ export default async function HomePage({
         schema={{
           "@context": "https://schema.org",
           "@type": "WebSite",
-          "@id": `${baseUrl}/${locale}/#website`,
+          "@id": `${baseUrl}/#website`,
           name: settings.site_name || "Istanbul Portrait",
-          url: `${baseUrl}/${locale}`,
+          alternateName: [
+            "Istanbul Portrait Photography",
+            "istanbulportrait.com",
+          ],
+          url: `${baseUrl}/`,
           inLanguage: locale,
           publisher: {
             "@type": "Organization",
@@ -367,9 +370,6 @@ export default async function HomePage({
           activeDiscountPct,
         )}
       />
-      {dynamicFaqs && dynamicFaqs.length > 0 && (
-        <SchemaInjector schema={buildFAQSchema(dynamicFaqs)} />
-      )}
       {istanbulPackages && istanbulPackages.length > 0 && (
         <SchemaInjector
           schema={buildImageGallerySchema({
@@ -561,7 +561,7 @@ export default async function HomePage({
         <div className="section-contain-auto">
           <HomeGalleryWrapper
             locale={locale}
-            packages={activePackages}
+            packages={istanbulPackages}
             header={
               <div key="gallery-header" className="text-left mb-6 sm:mb-8">
                 <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif font-normal tracking-tight leading-tight mb-2 sm:mb-3">

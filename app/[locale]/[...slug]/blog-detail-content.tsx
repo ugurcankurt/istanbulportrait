@@ -25,9 +25,11 @@ import {
   getLocalizedTagSlug,
 } from "@/lib/blog/blog-utils";
 import { getBlogTaxonomySegment } from "@/lib/core-page-slugs";
-import { discountService } from "@/lib/discount-service";
-import { packagesService } from "@/lib/packages-service";
 import { pagesContentService } from "@/lib/pages-content-service";
+import {
+  getCachedActiveDiscounts,
+  getCachedActivePackages,
+} from "@/lib/public-cache";
 import { reviewsService } from "@/lib/reviews-service";
 import {
   buildArticleSchema,
@@ -88,8 +90,8 @@ export async function BlogDetailPageContent({
       sort_order: "desc",
     }),
     pagesContentService.getPageBySlug("packages"),
-    packagesService.getActivePackages(),
-    discountService.getActiveDiscounts(),
+    getCachedActivePackages(),
+    getCachedActiveDiscounts(),
     reviewsService.getAggregateRating(),
     getTranslations({ locale, namespace: "packages" }),
   ]);

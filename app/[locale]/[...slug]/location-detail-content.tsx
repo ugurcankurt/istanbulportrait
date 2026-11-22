@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Link } from "@/i18n/routing";
-import { locationsService } from "@/lib/locations-service";
+import { getLocationsData, locationsService } from "@/lib/locations-service";
 import {
   getCachedActiveDiscounts,
   getCachedActivePackages,
@@ -31,8 +31,10 @@ export async function LocationDetailPageContent({
   parentSlug: string;
   locale: string;
 }) {
-  const location = await locationsService.getLocationBySlug(slug);
-  const allLocations = await locationsService.getLocations();
+  const [location, allLocations] = await Promise.all([
+    locationsService.getLocationBySlug(slug),
+    getLocationsData(),
+  ]);
 
   if (!location) {
     notFound();
@@ -360,7 +362,32 @@ export async function LocationDetailPageContent({
                             className="pointer-events-auto h-[250px] sm:h-[300px]"
                           >
                             <LocationCard
-                              location={nearbyLoc}
+                              location={{
+                                ...nearbyLoc,
+                                title: {
+                                  en: nearbyLoc.title?.en || nearbyLoc.slug,
+                                  ...(nearbyLoc.title?.[locale]
+                                    ? { [locale]: nearbyLoc.title[locale] }
+                                    : {}),
+                                },
+                                description: {
+                                  en: nearbyLoc.description?.en || "",
+                                  ...(nearbyLoc.description?.[locale]
+                                    ? {
+                                        [locale]: nearbyLoc.description[locale],
+                                      }
+                                    : {}),
+                                },
+                                best_time: {
+                                  en: nearbyLoc.best_time?.en || "",
+                                  ...(nearbyLoc.best_time?.[locale]
+                                    ? { [locale]: nearbyLoc.best_time[locale] }
+                                    : {}),
+                                },
+                                gallery_images: [],
+                                photography_tips: {},
+                                nearby_locations: [],
+                              }}
                               index={idx}
                               parentSlug={parentSegment}
                               priority={false}

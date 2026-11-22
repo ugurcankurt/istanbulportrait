@@ -7,6 +7,7 @@ export const dynamicParams = true;
 
 export async function generateStaticParams() {
   const { CORE_PAGE_LOCALIZED_SLUGS } = await import("@/lib/core-page-slugs");
+  const { generateNativeSlug } = await import("@/lib/slug-generator");
   const prebuildLocales = ["en", "tr"] as const;
   const coreKeys = [
     "packages",
@@ -17,12 +18,79 @@ export async function generateStaticParams() {
     "privacy",
   ] as const;
 
-  return prebuildLocales.flatMap((locale) =>
-    coreKeys.map((key) => ({
-      locale,
-      slug: [CORE_PAGE_LOCALIZED_SLUGS[key]?.[locale] || key],
-    })),
-  );
+  const paramsList: Array<{ locale: string; slug: string[] }> =
+    prebuildLocales.flatMap((locale) =>
+      coreKeys.map((key) => ({
+        locale,
+        slug: [CORE_PAGE_LOCALIZED_SLUGS[key]?.[locale] || key],
+      })),
+    );
+
+  // Prebuild Level-2 package, location, and published blog detail routes for primary locales
+  // so Vercel serves them from Edge ISR cache (HIT/STALE) instead of uncached dynamic SSR.
+  try {
+    const [
+      { getLocationsData },
+      { getCachedActivePackages },
+      { supabaseAdmin },
+    ] = await Promise.all([
+      import("@/lib/locations-service"),
+      import("@/lib/public-cache"),
+      import("@/lib/supabase"),
+    ]);
+
+    const [activePackages, activeLocations] = await Promise.all([
+      getCachedActivePackages().catch(() => []),
+      getLocationsData().catch(() => []),
+    ]);
+
+    for (const locale of prebuildLocales) {
+      const pkgParent =
+        CORE_PAGE_LOCALIZED_SLUGS.packages?.[locale] || "packages";
+      for (const pkg of activePackages) {
+        const localTitle = pkg.title?.[locale];
+        const seg = localTitle
+          ? generateNativeSlug(localTitle) || pkg.slug
+          : pkg.slug;
+        paramsList.push({ locale, slug: [pkgParent, seg] });
+      }
+
+      const locParent =
+        CORE_PAGE_LOCALIZED_SLUGS.locations?.[locale] || "locations";
+      for (const loc of activeLocations) {
+        const localTitle = loc.title?.[locale];
+        const seg = localTitle
+          ? generateNativeSlug(localTitle) || loc.slug
+          : loc.slug;
+        paramsList.push({ locale, slug: [locParent, seg] });
+      }
+    }
+
+    if (supabaseAdmin) {
+      const { data: blogRows } = await supabaseAdmin
+        .from("blog_post_translations")
+        .select("locale, slug, post:blog_posts!inner(status, published_at)")
+        .in("locale", [...prebuildLocales])
+        .eq("post.status", "published")
+        .not("post.published_at", "is", null)
+        .limit(500);
+
+      for (const row of (blogRows || []) as Array<{
+        locale?: string;
+        slug?: string;
+      }>) {
+        if (row.locale && row.slug) {
+          const blogParent =
+            CORE_PAGE_LOCALIZED_SLUGS.blog?.[row.locale] || "blog";
+          paramsList.push({ locale: row.locale, slug: [blogParent, row.slug] });
+        }
+      }
+    }
+  } catch (err) {
+    console.warn("generateStaticParams detail prebuild fallback:", err);
+  }
+
+  return paramsList;
 }
 
 import type { Metadata } from "next";
@@ -38,6 +106,7 @@ import {
 } from "@/lib/blog/blog-utils";
 import {
   getBlogTaxonomySegment,
+  LEGACY_BLOG_SLUG_REDIRECTS,
   resolveBlogTaxonomyType,
 } from "@/lib/core-page-slugs";
 import { locationsService } from "@/lib/locations-service";
@@ -500,8 +569,14 @@ export async function generateMetadata(props: {
     } else if (dbPage.slug === "blog") {
       const { getBlogPostBySlug, getBlogPostByIdWithAllTranslations } =
         await import("@/lib/blog/blog-service");
+      const aliasedBlogSlug =
+        LEGACY_BLOG_SLUG_REDIRECTS[params.locale]?.[childSlug.toLowerCase()] ||
+        childSlug;
       // biome-ignore lint/suspicious/noExplicitAny: Dynamic data
-      const post = await getBlogPostBySlug(childSlug, params.locale as any);
+      const post = await getBlogPostBySlug(
+        aliasedBlogSlug,
+        params.locale as any,
+      );
       if (post && post.translation?.locale === params.locale) {
         dynamicTitle = post.translation.title;
         dynamicDesc =
@@ -648,16 +723,22 @@ export default async function GenericCorePage(props: {
           resolvable = false;
         }
       } else if (dbPage.slug === "blog") {
-        const { getBlogPostBySlug } = await import("@/lib/blog/blog-service");
-        const post = await getBlogPostBySlug(
-          slugArray[1],
-          // biome-ignore lint/suspicious/noExplicitAny: Dynamic data
-          params.locale as any,
-        );
-        if (post?.translation?.slug) {
-          expectedChild = post.translation.slug;
+        const legacyBlogTarget =
+          LEGACY_BLOG_SLUG_REDIRECTS[params.locale]?.[normalize(slugArray[1])];
+        if (legacyBlogTarget) {
+          expectedChild = legacyBlogTarget;
         } else {
-          resolvable = false;
+          const { getBlogPostBySlug } = await import("@/lib/blog/blog-service");
+          const post = await getBlogPostBySlug(
+            slugArray[1],
+            // biome-ignore lint/suspicious/noExplicitAny: Dynamic data
+            params.locale as any,
+          );
+          if (post?.translation?.slug) {
+            expectedChild = post.translation.slug;
+          } else {
+            resolvable = false;
+          }
         }
       } else {
         resolvable = false;

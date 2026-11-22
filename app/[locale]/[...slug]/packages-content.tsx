@@ -2,6 +2,7 @@ import dynamic from "next/dynamic";
 import { getTranslations } from "next-intl/server";
 import { BreadcrumbNav } from "@/components/breadcrumb-nav";
 import { PageHeroSection } from "@/components/page-hero-section";
+import { RooftopComparisonTable } from "@/components/rooftop-comparison-table";
 import { SeoEditorialSection } from "@/components/seo-editorial-section";
 
 const PackagesSection = dynamic(() =>
@@ -82,21 +83,49 @@ export async function PackagesPageContent({
     }),
   });
 
+  // Slim packages to current locale + en fallback to cut ~140 KB of unused 9-locale JSON from RSC HTML
+  const slimPackages = dbPackages.map((pkg) => ({
+    ...pkg,
+    title: {
+      en: pkg.title?.en || pkg.slug,
+      ...(pkg.title?.[locale] ? { [locale]: pkg.title[locale] } : {}),
+    },
+    description: { en: "" },
+    meta_description: { en: "" },
+    duration: {
+      en: pkg.duration?.en || "",
+      ...(pkg.duration?.[locale] ? { [locale]: pkg.duration[locale] } : {}),
+    },
+    features: {
+      en: pkg.features?.en || [],
+      ...(pkg.features?.[locale] ? { [locale]: pkg.features[locale] } : {}),
+    },
+    meta_keywords: { en: [] as string[] },
+    gallery_images: [] as string[],
+    video_url: null,
+  }));
+
   return (
     <div>
       <SchemaInjector schema={collectionSchema} />
       <BreadcrumbNav customLastLabel={dynamicTitle || undefined} />
       <PageHeroSection title={dynamicTitle} subtitle={dynamicSubtitle} />
       <div className="section-contain-auto">
-        {/* Pass the purely dynamic packages object to Section along with parentSlug */}
+        {/* Pass slimmed localized packages to Section along with parentSlug */}
         <PackagesSection
           aggregateRating={aggregateRating}
-          dbPackages={dbPackages}
+          dbPackages={slimPackages}
           parentSlug={parentSegment}
           activeDiscounts={activeDiscounts}
           cardHeadingLevel="h2"
         />
       </div>
+      <RooftopComparisonTable
+        packages={dbPackages}
+        activeDiscounts={activeDiscounts}
+        locale={locale}
+        parentSegment={parentSegment}
+      />
       <SeoEditorialSection
         id="istanbul-photoshoot-guide"
         title={tHub("packages.title")}

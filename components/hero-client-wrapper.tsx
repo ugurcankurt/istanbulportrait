@@ -8,7 +8,6 @@ import type { LastVisited } from "@/components/resume-viewing-card";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/routing";
 import type { DiscountDB } from "@/lib/discount-service";
-import { cn } from "@/lib/utils";
 
 const ResumeViewingCard = dynamic(
   () =>
@@ -73,14 +72,8 @@ export function HeroClientWrapper({
   }, []);
 
   return (
-    <div
-      className={cn(
-        "flex flex-col items-start w-full",
-        hasVisited &&
-        "lg:grid lg:grid-cols-12 lg:gap-8 xl:gap-12 lg:items-center",
-      )}
-    >
-      <div className={cn("w-full", hasVisited ? "lg:col-span-7" : "max-w-3xl")}>
+    <div className="flex flex-col lg:grid lg:grid-cols-12 lg:gap-8 xl:gap-12 lg:items-center w-full">
+      <div className="w-full lg:col-span-7 max-w-3xl">
         {children}
 
         {/* CTA Buttons - Client side tracking and layout adjustment */}
@@ -127,8 +120,9 @@ export function HeroClientWrapper({
         </div>
       </div>
 
-      {hasVisited && (
-        <div className="w-full lg:col-span-5 mt-6 lg:mt-0">
+      {/* Reserved desktop grid column prevents CLS when returning visitors hydrate ResumeViewingCard */}
+      <div className="hidden lg:block lg:col-span-5">
+        {hasVisited && (
           <ResumeViewingCard
             visitedPackages={visitedPackages}
             showTitle={true}
@@ -137,8 +131,8 @@ export function HeroClientWrapper({
             activeDiscounts={activeDiscounts}
             packagesHref={resolvedPackagesHref}
           />
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }
