@@ -2,7 +2,6 @@ import dynamic from "next/dynamic";
 import { getTranslations } from "next-intl/server";
 import { BreadcrumbNav } from "@/components/breadcrumb-nav";
 import { PageHeroSection } from "@/components/page-hero-section";
-import { RooftopComparisonTable } from "@/components/rooftop-comparison-table";
 import { SeoEditorialSection } from "@/components/seo-editorial-section";
 
 const PackagesSection = dynamic(() =>
@@ -120,12 +119,6 @@ export async function PackagesPageContent({
           cardHeadingLevel="h2"
         />
       </div>
-      <RooftopComparisonTable
-        packages={dbPackages}
-        activeDiscounts={activeDiscounts}
-        locale={locale}
-        parentSegment={parentSegment}
-      />
       <SeoEditorialSection
         id="istanbul-photoshoot-guide"
         title={tHub("packages.title")}

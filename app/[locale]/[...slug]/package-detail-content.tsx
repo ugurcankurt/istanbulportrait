@@ -5,7 +5,6 @@ import { getTranslations } from "next-intl/server";
 import { BreadcrumbNav } from "@/components/breadcrumb-nav";
 import { PackageDetails } from "@/components/package-details";
 import { PackagesSection } from "@/components/packages-section";
-import { RooftopComparisonTable } from "@/components/rooftop-comparison-table";
 import { SchemaInjector } from "@/components/schema-injector";
 import { addonsService } from "@/lib/addons-service";
 import { getLocationsData } from "@/lib/locations-service";
@@ -317,7 +316,7 @@ export async function PackageDetailPageContent({
           label:
             locale === "tr"
               ? "İstanbul Rooftop Fotoğraf Çekimi Paketleri"
-              : "Istanbul Rooftop Photoshoot Packages (From €80)",
+              : "Istanbul Rooftop Photoshoot Packages",
         },
         {
           href:
@@ -362,15 +361,6 @@ export async function PackageDetailPageContent({
         availableAddons={slimAddons}
         whatsappNumber={settings.whatsapp_number}
       />
-      {isRooftopPackage && (
-        <RooftopComparisonTable
-          packages={allPackages}
-          activeDiscounts={activeDiscounts}
-          locale={locale}
-          parentSegment={parentSegment}
-          currentPackageSlug={pkg.slug}
-        />
-      )}
       <section className="py-8 sm:py-10 border-t border-border/40 bg-background">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-xl sm:text-2xl font-serif font-normal text-foreground tracking-tight mb-4">
