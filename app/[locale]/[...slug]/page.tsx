@@ -488,9 +488,10 @@ export async function generateMetadata(props: {
         pkg.description?.en ||
         "";
       ogImage =
-        pkg.gallery_images && pkg.gallery_images.length > 0
+        pkg.cover_image ||
+        (pkg.gallery_images && pkg.gallery_images.length > 0
           ? pkg.gallery_images[0]
-          : pkg.cover_image || ogImage;
+          : ogImage);
       keywords =
         pkg.meta_keywords?.[params.locale] ||
         pkg.meta_keywords?.en ||

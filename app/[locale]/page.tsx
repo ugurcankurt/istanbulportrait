@@ -344,6 +344,7 @@ export default async function HomePage({
           "@id": `${baseUrl}/#website`,
           name: settings.site_name || "Istanbul Portrait",
           alternateName: [
+            "istanbulportrait",
             "Istanbul Portrait Photography",
             "istanbulportrait.com",
           ],
@@ -608,7 +609,7 @@ export default async function HomePage({
                   }
                   return (
                     <a
-                      href={`https://instagram.com/${encodeURIComponent(igHandle)}`}
+                      href={`https://www.instagram.com/${encodeURIComponent(igHandle)}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-base sm:text-lg lg:text-xl text-muted-foreground font-light hover:text-primary transition-colors max-w-4xl"

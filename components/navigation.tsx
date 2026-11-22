@@ -2,6 +2,7 @@
 
 import {
   RiFacebookCircleLine as Facebook,
+  RiGoogleLine as Google,
   RiInstagramLine as Instagram,
 } from "@remixicon/react";
 import { Globe, Menu, MessageCircle, User } from "lucide-react";
@@ -31,6 +32,12 @@ import {
 } from "@/components/ui/sheet";
 import { useCurrency } from "@/contexts/currency-context";
 import { usePathname, useRouter } from "@/i18n/routing";
+import {
+  CANONICAL_FACEBOOK_URL,
+  CANONICAL_INSTAGRAM_URL,
+  GOOGLE_BUSINESS_PROFILE_URL,
+  normalizeSocialUrl,
+} from "@/lib/seo-utils";
 import { cn } from "@/lib/utils";
 
 const locales = [
@@ -127,6 +134,19 @@ export function Navigation({ dynamicNavData = {}, settings }: NavigationProps) {
 
   const [isLangOpen, setIsLangOpen] = useState(false);
 
+  const brandRoleByLocale: Record<string, string> = {
+    en: "Istanbul Photographer",
+    tr: "İstanbul Fotoğrafçısı",
+    de: "Fotograf in Istanbul",
+    fr: "Photographe à Istanbul",
+    es: "Fotógrafo en Estambul",
+    ru: "Фотограф в Стамбуле",
+    ar: "مصور في إسطنبول",
+    ro: "Fotograf în Istanbul",
+    zh: "伊斯坦布尔摄影师",
+  };
+  const logoAlt = `${settings?.site_name || "Istanbul Portrait"} — ${brandRoleByLocale[locale] || brandRoleByLocale.en}`;
+
   if (pathname.startsWith("/account")) {
     return null;
   }
@@ -147,7 +167,7 @@ export function Navigation({ dynamicNavData = {}, settings }: NavigationProps) {
             // biome-ignore lint/performance/noImgElement: Lightweight navbar brand logo avoids competing with Hero LCP preload
             <img
               src={settings.logo_url}
-              alt={`${settings?.site_name || "Istanbul Portrait"} — Istanbul Photographer`}
+              alt={logoAlt}
               width={192}
               height={48}
               decoding="async"
@@ -166,7 +186,7 @@ export function Navigation({ dynamicNavData = {}, settings }: NavigationProps) {
             // biome-ignore lint/performance/noImgElement: Hidden dark-mode logo avoids preloading before Hero LCP
             <img
               src={settings.logo_dark_url}
-              alt={`${settings?.site_name || "Istanbul Portrait"} — Istanbul Photographer`}
+              alt={logoAlt}
               width={192}
               height={48}
               loading="lazy"
@@ -457,28 +477,39 @@ export function Navigation({ dynamicNavData = {}, settings }: NavigationProps) {
                   className="animate-slide-in-right mt-auto pt-6 flex justify-center space-x-6 rtl:space-x-reverse border-t border-border/50"
                   style={{ animationDelay: `${(navItems.length + 1) * 100}ms` }}
                 >
-                  {settings?.instagram_url && (
-                    <a
-                      href={settings.instagram_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-muted-foreground hover:text-foreground hover:scale-110 transition-all"
-                      aria-label="Instagram"
-                    >
-                      <Instagram className="h-6 w-6" />
-                    </a>
-                  )}
-                  {settings?.facebook_url && (
-                    <a
-                      href={settings.facebook_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-muted-foreground hover:text-foreground hover:scale-110 transition-all"
-                      aria-label="Facebook"
-                    >
-                      <Facebook className="h-6 w-6" />
-                    </a>
-                  )}
+                  <a
+                    href={
+                      normalizeSocialUrl(settings?.instagram_url) ||
+                      CANONICAL_INSTAGRAM_URL
+                    }
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-muted-foreground hover:text-foreground hover:scale-110 transition-all"
+                    aria-label="Instagram (@istanbulportrait)"
+                  >
+                    <Instagram className="h-6 w-6" />
+                  </a>
+                  <a
+                    href={
+                      normalizeSocialUrl(settings?.facebook_url) ||
+                      CANONICAL_FACEBOOK_URL
+                    }
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-muted-foreground hover:text-foreground hover:scale-110 transition-all"
+                    aria-label="Facebook (istanbulportrait)"
+                  >
+                    <Facebook className="h-6 w-6" />
+                  </a>
+                  <a
+                    href={GOOGLE_BUSINESS_PROFILE_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-muted-foreground hover:text-foreground hover:scale-110 transition-all"
+                    aria-label="Google Business Profile (Istanbul Portrait)"
+                  >
+                    <Google className="h-6 w-6" />
+                  </a>
                   {settings?.whatsapp_number && (
                     <a
                       href={`https://wa.me/${settings.whatsapp_number.replace(/[^\d]/g, "")}`}

@@ -175,6 +175,18 @@ export function PackageGallery({
 
   const locale = useLocale();
   const direction = getTextDirection(locale);
+  const photoWordByLocale: Record<string, string> = {
+    en: "Photo",
+    tr: "Fotoğraf",
+    de: "Foto",
+    fr: "Photo",
+    es: "Foto",
+    ru: "Фото",
+    ar: "صورة",
+    ro: "Fotografie",
+    zh: "照片",
+  };
+  const photoWord = photoWordByLocale[locale] || "Photo";
 
   const [emblaRef, emblaApi] = useEmblaCarousel({
     loop: true,
@@ -233,7 +245,7 @@ export function PackageGallery({
               >
                 <Image
                   src={src}
-                  alt={`${alt} - Photo ${index + 1}`}
+                  alt={`${alt} - ${photoWord} ${index + 1}`}
                   fill
                   className="object-cover"
                   style={{
@@ -381,7 +393,7 @@ export function PackageGallery({
               >
                 <Image
                   src={src}
-                  alt={`${alt} - Istanbul photoshoot photo ${index + 2}`}
+                  alt={`${alt} - ${photoWord} ${index + 2}`}
                   fill
                   className="object-cover hover:brightness-90 transition-all duration-700 hover:scale-105"
                   quality={75}
@@ -448,7 +460,7 @@ export function PackageGallery({
                       <div className="relative w-full h-full flex items-center justify-center">
                         <Image
                           src={src}
-                          alt={`${alt} - Photo ${index + 1}`}
+                          alt={`${alt} - ${photoWord} ${index + 1}`}
                           fill
                           className="object-contain"
                           sizes="100vw"

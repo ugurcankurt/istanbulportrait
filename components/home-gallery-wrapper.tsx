@@ -29,6 +29,49 @@ export async function HomeGalleryWrapper({
     (pkg) => !pkg.slug.toLowerCase().includes("cappadocia"),
   );
 
+  const altCopyByLocale: Record<
+    string,
+    { portfolio: string; photoshoot: string }
+  > = {
+    en: {
+      portfolio: "Istanbul Photographer Portfolio",
+      photoshoot: "Photoshoot in Istanbul",
+    },
+    tr: {
+      portfolio: "İstanbul Fotoğrafçısı Portföyü",
+      photoshoot: "İstanbul Fotoğraf Çekimi",
+    },
+    de: {
+      portfolio: "Istanbul Fotograf Portfolio",
+      photoshoot: "Fotoshooting in Istanbul",
+    },
+    fr: {
+      portfolio: "Portfolio Photographe à Istanbul",
+      photoshoot: "Séance Photo à Istanbul",
+    },
+    es: {
+      portfolio: "Portafolio Fotógrafo en Estambul",
+      photoshoot: "Sesión de Fotos en Estambul",
+    },
+    ru: {
+      portfolio: "Портфолио фотографа в Стамбуле",
+      photoshoot: "Фотосессия в Стамбуле",
+    },
+    ar: {
+      portfolio: "معرض مصور في إسطنبول",
+      photoshoot: "جلسة تصوير في إسطنبول",
+    },
+    ro: {
+      portfolio: "Portofoliu Fotograf Istanbul",
+      photoshoot: "Ședință Foto în Istanbul",
+    },
+    zh: {
+      portfolio: "伊斯坦布尔摄影师作品集",
+      photoshoot: "伊斯坦布尔旅拍写真",
+    },
+  };
+  const altCopy = altCopyByLocale[locale] || altCopyByLocale.en;
+
   // First pass: 1 cover photo per active Istanbul package for broad visual variety
   for (const pkg of istanbulPackages) {
     if (galleryImages.length >= 12) break;
@@ -38,7 +81,7 @@ export async function HomeGalleryWrapper({
       galleryImages.push({
         id: `${pkg.slug}-cover`,
         src: pkg.cover_image,
-        alt: `${packageTitle} — Istanbul Photographer Portfolio`,
+        alt: `${packageTitle} — ${altCopy.portfolio}`,
         category: pkg.slug,
       });
     }
@@ -56,7 +99,7 @@ export async function HomeGalleryWrapper({
           galleryImages.push({
             id: `${pkg.slug}-gallery-${idx}`,
             src,
-            alt: `${packageTitle} Photoshoot in Istanbul`,
+            alt: `${packageTitle} — ${altCopy.photoshoot}`,
             category: pkg.slug,
           });
           break; // 1 extra per package before cycling

@@ -31,7 +31,7 @@
     "sectionTitle": "Get In Touch",
     "sectionDescription": "Ready to book your Istanbul photoshoot? Let's discuss your photography needs and create something beautiful together",
     "cta_description": "Ready to capture your memories in Istanbul? Browse our packages and book your session directly online.",
-    "experience_description": "10+ years of experience capturing Istanbul's beauty",
+    "experience_description": "15+ years of experience capturing Istanbul's beauty since 2011",
     "premium_locations": "Premium Locations",
     "locations_description": "Rooftops, historic landmarks, and hidden gems",
     "professional_quality": "Professional Quality",
@@ -372,7 +372,7 @@
     "sessions": "Sessions Completed",
     "clients": "Happy Clients",
     "satisfaction": "Client Satisfaction",
-    "description": "I am a local Istanbul portrait photographer with 10+ years of experience capturing couples, solo travelers, families, and surprise proposals in natural light."
+    "description": "I am a local Istanbul portrait photographer shooting since 2011 with 15+ years of experience capturing rooftop sessions, couples, solo travelers, families, and surprise proposals in natural light."
   },
   "api_errors": {
     "rate_limit": "Too many requests. Please try again later.",
@@ -552,7 +552,7 @@
     "author": {
       "about_title": "About the Author",
       "name": "Istanbul Photographer",
-      "bio": "Professional photographer specializing in portrait, couple, and lifestyle photography in Istanbul. With over 10 years of experience, capturing timeless memories against the city's most iconic backdrops.",
+      "bio": "Founder & lead Istanbul photographer since 2011. With 15 years of local experience across Süleymaniye rooftops, Sultanahmet, Galata, and the Bosphorus, crafting editorial portraits for travelers, couples, and proposals.",
       "follow": "Follow on Instagram",
       "profile_link": "Meet the Photographer"
     },

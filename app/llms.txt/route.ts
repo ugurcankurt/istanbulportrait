@@ -3,7 +3,16 @@ import { routing } from "@/i18n/routing";
 import { getLocationsData } from "@/lib/locations-service";
 import { packagesService } from "@/lib/packages-service";
 import { pagesContentService } from "@/lib/pages-content-service";
-import { getBaseUrl } from "@/lib/seo-utils";
+import { calculateDiscountedPrice } from "@/lib/pricing";
+import { getCachedActiveDiscounts } from "@/lib/public-cache";
+import {
+  CANONICAL_FACEBOOK_URL,
+  CANONICAL_INSTAGRAM_URL,
+  GOOGLE_BUSINESS_PROFILE_URL,
+  GOOGLE_BUSINESS_REVIEW_URL,
+  getBaseUrl,
+  normalizeSocialUrl,
+} from "@/lib/seo-utils";
 import { settingsService } from "@/lib/settings-service";
 import { generateNativeSlug } from "@/lib/slug-generator";
 import { supabaseAdmin } from "@/lib/supabase";
@@ -19,13 +28,19 @@ function stripMarkdownAndHtml(text?: string | null): string {
 }
 
 export async function GET() {
-  const [settings, activePackages, activeLocations, corePages] =
-    await Promise.all([
-      settingsService.getSettings(),
-      packagesService.getActivePackages(),
-      getLocationsData(),
-      pagesContentService.getAllPages(),
-    ]);
+  const [
+    settings,
+    activePackages,
+    activeLocations,
+    corePages,
+    activeDiscounts,
+  ] = await Promise.all([
+    settingsService.getSettings(),
+    packagesService.getActivePackages(),
+    getLocationsData(),
+    pagesContentService.getAllPages(),
+    getCachedActiveDiscounts(),
+  ]);
 
   const baseUrl = (settings.app_base_url || getBaseUrl()).replace(/\/+$/, "");
   const siteName = settings.site_name || "Istanbul Portrait";
@@ -132,7 +147,7 @@ export async function GET() {
 
   // 3. Photography Packages (Dynamic from Supabase)
   if (activePackages.length > 0) {
-    lines.push("## Photography Packages & Pricing");
+    lines.push("## Photography Packages & Live Rates");
     lines.push("");
     for (const pkg of activePackages) {
       const title = pkg.title?.en || pkg.slug;
@@ -140,7 +155,13 @@ export async function GET() {
         ? generateNativeSlug(pkg.title.en) || pkg.slug
         : pkg.slug;
       const duration = pkg.duration?.en || "1 Hour";
-      const priceLabel = `€${pkg.price}${pkg.is_per_person ? " per person" : ""}`;
+      const discounted = calculateDiscountedPrice(pkg.price, activeDiscounts);
+      const effectivePrice = discounted.isDiscounted
+        ? Number(discounted.price.toFixed(2))
+        : pkg.price;
+      const priceLabel = discounted.isDiscounted
+        ? `€${effectivePrice} (discounted from €${pkg.price}${pkg.is_per_person ? " per person" : ""})`
+        : `€${pkg.price}${pkg.is_per_person ? " per person" : ""}`;
       const desc = stripMarkdownAndHtml(
         pkg.meta_description?.en || pkg.description?.en,
       );
@@ -199,9 +220,19 @@ export async function GET() {
   );
   lines.push("");
 
-  // 7. Contact & Support
-  lines.push("## Contact & Support");
+  // 7. Official Brand Profiles & Contact
+  lines.push("## Official Profiles & Contact");
   lines.push("");
+  lines.push(
+    `- Instagram (@istanbulportrait): ${normalizeSocialUrl(settings.instagram_url) || CANONICAL_INSTAGRAM_URL}`,
+  );
+  lines.push(
+    `- Facebook (istanbulportrait): ${normalizeSocialUrl(settings.facebook_url) || CANONICAL_FACEBOOK_URL}`,
+  );
+  lines.push(
+    `- Google Business Profile (Istanbul Portrait on Google Maps): ${GOOGLE_BUSINESS_PROFILE_URL}`,
+  );
+  lines.push(`- Google Customer Reviews: ${GOOGLE_BUSINESS_REVIEW_URL}`);
   if (settings.contact_email) {
     lines.push(`- Email: ${settings.contact_email}`);
   }
@@ -213,6 +244,9 @@ export async function GET() {
       `- WhatsApp: https://wa.me/${settings.whatsapp_number.replace(/[^0-9]/g, "")}`,
     );
   }
+  lines.push(
+    `- Studio Address: ${settings.address?.en || "Süleymaniye, Siyavuşpaşa Sok. No:24 D:2, 34116 Fatih/İstanbul"}`,
+  );
   lines.push(
     `- Supported Languages: ${routing.locales.map((l) => `[${l.toUpperCase()}](${baseUrl}/${l})`).join(", ")}`,
   );

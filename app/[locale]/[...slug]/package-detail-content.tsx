@@ -117,10 +117,26 @@ export async function PackageDetailPageContent({
   ).slice(0, 5);
 
   const baseUrl = getBaseUrl(settings.app_base_url);
+  const isRooftopPackage = pkg.slug.toLowerCase().includes("rooftop");
+
+  const serviceType = isRooftopPackage
+    ? "Istanbul Rooftop & Portrait Photography"
+    : pkg.slug.toLowerCase().includes("proposal")
+      ? "Marriage Proposal & Engagement Photography"
+      : pkg.slug.toLowerCase().includes("couple")
+        ? "Couple & Honeymoon Portrait Photography"
+        : pkg.slug.toLowerCase().includes("family")
+          ? "Family Portrait Photography"
+          : pkg.slug.toLowerCase().includes("fashion")
+            ? "Fashion & Street Style Photography"
+            : pkg.slug.toLowerCase().includes("event")
+              ? "Event & Corporate Photography"
+              : "Portrait Photography";
 
   const serviceSchema = buildServiceSchema({
     name: title,
     sku: pkg.slug,
+    serviceType,
     description: generateSeoDescription(desc, 155, locale),
     image:
       packageSchemaImages.length > 0
@@ -243,7 +259,6 @@ export async function PackageDetailPageContent({
       video_url: null,
     }));
 
-  const isRooftopPackage = pkg.slug.toLowerCase().includes("rooftop");
   const locationsSegment = dynamicNavData.locations?.path || "locations";
   const blogSegment = dynamicNavData.blog?.path || "blog";
   const aboutSegment = dynamicNavData.about?.path || "about";
@@ -263,77 +278,169 @@ export async function PackageDetailPageContent({
     ? generateNativeSlug(rooftopPkg.title[locale]) || rooftopPkg.slug
     : "istanbul-rooftop-photoshoot";
 
+  const guideCopyByLocale: Record<
+    string,
+    {
+      heading: string;
+      suleymaniye: string;
+      rooftopGuide: string;
+      flyingDressGuide: string;
+      pricesGuide: string;
+      exploreLocations: string;
+      rooftopPackages: string;
+      planningGuide: string;
+      meetPhotographer: string;
+    }
+  > = {
+    en: {
+      heading: "Plan Your Istanbul Photoshoot: Locations & Local Guides",
+      suleymaniye: "Suleymaniye Private Rooftop Terrace Location",
+      rooftopGuide: "Istanbul Rooftop Photoshoot Guide: Hours & Dress Tips",
+      flyingDressGuide: "Istanbul Flying Dress Photoshoot: What to Expect",
+      pricesGuide: "2026 Istanbul Photographer Prices & Cost Guide",
+      exploreLocations: "Explore 15 Best Photoshoot Locations in Istanbul",
+      rooftopPackages: "Istanbul Rooftop Photoshoot Packages",
+      planningGuide: "Istanbul Photographer Prices & Planning Guide (2026)",
+      meetPhotographer: "Meet Your Local Istanbul Photographer (Since 2011)",
+    },
+    tr: {
+      heading: "Çekiminizi Planlamak İçin Faydalı Rehberler & Mekanlar",
+      suleymaniye: "Süleymaniye Özel Rooftop Teras Konumu",
+      rooftopGuide: "İstanbul Rooftop Çekim Rehberi & İpuçları",
+      flyingDressGuide: "Uçan Elbise Çekimi Hazırlık Rehberi",
+      pricesGuide: "İstanbul Fotoğraf Çekimi Paketleri & Seçenekler",
+      exploreLocations: "İstanbul'un En İyi 15 Fotoğraf Çekim Mekanı",
+      rooftopPackages: "İstanbul Rooftop Fotoğraf Çekimi Paketleri",
+      planningGuide: "İstanbul Fotoğrafçılık Rehberi & İpuçları",
+      meetPhotographer: "İstanbul Fotoğrafçınız Uğur Cankurt Hakkında",
+    },
+    de: {
+      heading: "Planen Sie Ihr Istanbul-Fotoshooting: Locations & Guides",
+      suleymaniye: "Süleymaniye Private Dachterrasse Location",
+      rooftopGuide: "Istanbul Fotoshooting-Blog & Tipps",
+      flyingDressGuide: "Flying-Dress-Tipps & Vorbereitung",
+      pricesGuide: "Alle Istanbul Fotoshooting-Pakete entdecken",
+      exploreLocations: "Die 15 besten Fotospots in Istanbul entdecken",
+      rooftopPackages: "Istanbul Rooftop-Fotoshooting Pakete",
+      planningGuide: "Istanbul Fotografie-Guide & Lokale Tipps",
+      meetPhotographer: "Ihr lokaler Fotograf in Istanbul (seit 2011)",
+    },
+    fr: {
+      heading: "Préparez Votre Séance Photo à Istanbul : Lieux & Guides",
+      suleymaniye: "Terrasse Rooftop Privée de Süleymaniye",
+      rooftopGuide: "Guide & Conseils Photo à Istanbul",
+      flyingDressGuide: "Conseils pour Séance Photo Robe Volante",
+      pricesGuide: "Voir Tous les Forfaits Photo à Istanbul",
+      exploreLocations: "Découvrir les 15 Meilleurs Lieux Photo à Istanbul",
+      rooftopPackages: "Forfaits Séance Photo Rooftop à Istanbul",
+      planningGuide: "Guide Photographe & Conseils à Istanbul",
+      meetPhotographer: "Votre Photographe Local à Istanbul (Depuis 2011)",
+    },
+    es: {
+      heading: "Planifica Tu Sesión de Fotos en Estambul: Lugares y Guías",
+      suleymaniye: "Terraza Privada de Süleymaniye en Estambul",
+      rooftopGuide: "Guía y Consejos de Fotografía en Estambul",
+      flyingDressGuide: "Consejos para Sesión de Vestido Volador",
+      pricesGuide: "Explorar Todos los Paquetes de Fotos en Estambul",
+      exploreLocations: "Explorar los 15 Mejores Lugares para Fotos",
+      rooftopPackages: "Paquetes de Sesión de Fotos en Azotea",
+      planningGuide: "Blog de Fotografía y Consejos en Estambul",
+      meetPhotographer: "Conoce a Tu Fotógrafo Local en Estambul (Desde 2011)",
+    },
+    ru: {
+      heading: "Спланируйте фотосессию в Стамбуле: локации и советы",
+      suleymaniye: "Частная терраса Сулеймание с видом на Босфор",
+      rooftopGuide: "Гид по фотосессиям в Стамбуле",
+      flyingDressGuide: "Советы по съёмке в летящем платье",
+      pricesGuide: "Все пакеты фотосессий в Стамбуле",
+      exploreLocations: "15 лучших локаций для фотосессий в Стамбуле",
+      rooftopPackages: "Фотосессии на крыше в Стамбуле",
+      planningGuide: "Блог и советы фотографа в Стамбуле",
+      meetPhotographer: "Ваш фотограф в Стамбуле (с 2011 года)",
+    },
+    ar: {
+      heading: "خطط لجلسة التصوير في إسطنبول: الأماكن والأدلة المحلية",
+      suleymaniye: "موقع التراس الخاص في السليمانية",
+      rooftopGuide: "دليل جلسات التصوير والنصائح في إسطنبول",
+      flyingDressGuide: "نصائح التحضير لجلسة الفستان الطائر",
+      pricesGuide: "استكشف جميع باقات التصوير في إسطنبول",
+      exploreLocations: "استكشف أفضل 15 موقعاً للتصوير في إسطنبول",
+      rooftopPackages: "باقات جلسات التصوير على أسطح إسطنبول",
+      planningGuide: "مدونة التصوير وأدلة السفر في إسطنبول",
+      meetPhotographer: "تعرف على مصورك المحلي في إسطنبول (منذ 2011)",
+    },
+    zh: {
+      heading: "规划您的伊斯坦布尔旅拍：精选机位与当地攻略",
+      suleymaniye: "苏莱曼尼耶私人天台取景地",
+      rooftopGuide: "伊斯坦布尔摄影攻略与拍摄贴士",
+      flyingDressGuide: "飞天裙天台拍摄准备指南",
+      pricesGuide: "浏览全部伊斯坦布尔摄影套餐",
+      exploreLocations: "探索伊斯坦布尔 15 大绝美旅拍地标",
+      rooftopPackages: "伊斯坦布尔私人天台摄影套餐",
+      planningGuide: "伊斯坦布尔旅拍指南与穿搭建议",
+      meetPhotographer: "认识自2011年起的伊斯坦布尔本地摄影师",
+    },
+    ro: {
+      heading: "Planifică Ședința Foto în Istanbul: Locații & Ghiduri",
+      suleymaniye: "Terasă Privată Süleymaniye din Istanbul",
+      rooftopGuide: "Ghid & Sfaturi pentru Ședințe Foto în Istanbul",
+      flyingDressGuide: "Sfaturi pentru Ședința Foto Flying Dress",
+      pricesGuide: "Vezi Toate Pachetele Foto din Istanbul",
+      exploreLocations: "Descoperă 15 Locații de Top pentru Foto în Istanbul",
+      rooftopPackages: "Pachete Ședință Foto pe Acoperiș în Istanbul",
+      planningGuide: "Blog de Fotografie și Ghid Local Istanbul",
+      meetPhotographer: "Fotograful Tău Local din Istanbul (Din 2011)",
+    },
+  };
+  const copy = guideCopyByLocale[locale] || guideCopyByLocale.en;
+
   const contextualLinks = isRooftopPackage
     ? [
         {
           href: `/${locale}/${locationsSegment}/${suleymaniyeSeg}`,
-          label:
-            locale === "tr"
-              ? "Süleymaniye Özel Rooftop Teras Konumu"
-              : "Suleymaniye Private Rooftop Terrace Location",
+          label: copy.suleymaniye,
         },
         {
           href:
             locale === "en"
               ? `/${locale}/${blogSegment}/istanbul-rooftop-photoshoot-guide`
               : `/${locale}/${blogSegment}`,
-          label:
-            locale === "tr"
-              ? "İstanbul Rooftop Çekim Rehberi & İpuçları"
-              : "Istanbul Rooftop Photoshoot Guide: Hours & Dress Tips",
+          label: copy.rooftopGuide,
         },
         {
           href:
             locale === "en"
               ? `/${locale}/${blogSegment}/istanbul-flying-dress-photoshoot`
               : `/${locale}/${blogSegment}`,
-          label:
-            locale === "tr"
-              ? "Uçan Elbise Çekimi Hazırlık Rehberi"
-              : "Istanbul Flying Dress Photoshoot: What to Expect",
+          label: copy.flyingDressGuide,
         },
         {
           href:
             locale === "en"
               ? `/${locale}/${blogSegment}/istanbul-photographer-prices-guide`
               : `/${locale}/${parentSegment}`,
-          label:
-            locale === "tr"
-              ? "2026 İstanbul Fotoğraf Çekimi Fiyatları"
-              : "2026 Istanbul Photographer Prices & Cost Guide",
+          label: copy.pricesGuide,
         },
       ]
     : [
         {
           href: `/${locale}/${locationsSegment}`,
-          label:
-            locale === "tr"
-              ? "İstanbul'un En İyi 15 Fotoğraf Çekim Mekanı"
-              : "Explore 15 Best Photoshoot Locations in Istanbul",
+          label: copy.exploreLocations,
         },
         {
           href: `/${locale}/${parentSegment}/${rooftopPkgSeg}`,
-          label:
-            locale === "tr"
-              ? "İstanbul Rooftop Fotoğraf Çekimi Paketleri"
-              : "Istanbul Rooftop Photoshoot Packages",
+          label: copy.rooftopPackages,
         },
         {
           href:
             locale === "en"
               ? `/${locale}/${blogSegment}/istanbul-photographer-prices-guide`
               : `/${locale}/${blogSegment}`,
-          label:
-            locale === "tr"
-              ? "İstanbul Fotoğrafçılık Rehberi & İpuçları"
-              : "Istanbul Photographer Prices & Planning Guide (2026)",
+          label: copy.planningGuide,
         },
         {
           href: `/${locale}/${aboutSegment}`,
-          label:
-            locale === "tr"
-              ? "İstanbul Fotoğrafçınız Uğur Cankurt Hakkında"
-              : "Meet Your Local Istanbul Photographer (Since 2011)",
+          label: copy.meetPhotographer,
         },
       ];
 
@@ -364,9 +471,7 @@ export async function PackageDetailPageContent({
       <section className="py-8 sm:py-10 border-t border-border/40 bg-background">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-xl sm:text-2xl font-serif font-normal text-foreground tracking-tight mb-4">
-            {locale === "tr"
-              ? "Çekiminizi Planlamak İçin Faydalı Rehberler & Mekanlar"
-              : "Plan Your Istanbul Photoshoot: Locations & Local Guides"}
+            {copy.heading}
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             {contextualLinks.map((item) => (

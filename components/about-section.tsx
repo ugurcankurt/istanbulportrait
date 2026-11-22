@@ -76,7 +76,7 @@ export function AboutSection({
   const stats = [
     {
       icon: Camera,
-      number: dynAbout?.stats?.[0]?.number || "8+",
+      number: dynAbout?.stats?.[0]?.number || "15+",
       label: dynAbout?.stats?.[0]?.label?.[locale] || tabout("experience"),
     },
     {

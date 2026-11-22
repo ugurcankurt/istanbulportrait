@@ -312,7 +312,7 @@ export async function GET(request: Request) {
       xml += `\n      <video>\n        <url>${escapeXml(videoUrl)}</url>\n      </video>`;
     }
 
-    xml += `\n      <g:brand>IstanbulPortrait</g:brand>
+    xml += `\n      <g:brand>Istanbul Portrait</g:brand>
       <g:custom_label_0>${pkg.is_popular ? "Popular" : "Standard"}</g:custom_label_0>
     </item>\n`;
   });

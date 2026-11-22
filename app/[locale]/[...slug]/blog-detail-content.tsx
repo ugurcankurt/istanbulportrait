@@ -35,7 +35,9 @@ import {
   buildArticleSchema,
   generateSeoDescription,
   getBaseUrl,
+  getBrandSocialProfiles,
   normalizeSchemaUrl,
+  normalizeSocialUrl,
   toStorageProxyPath,
 } from "@/lib/seo-utils";
 import { settingsService } from "@/lib/settings-service";
@@ -157,18 +159,15 @@ export async function BlogDetailPageContent({
             undefined,
           authorUrls: (() => {
             const authorLinks = post.author?.social_links
-              ? (Object.values(post.author.social_links).filter(
-                  Boolean,
-                ) as string[])
+              ? (Object.values(post.author.social_links)
+                  .map((v) =>
+                    normalizeSocialUrl(typeof v === "string" ? v : ""),
+                  )
+                  .filter(Boolean) as string[])
               : [];
-            return authorLinks.length > 0
-              ? authorLinks
-              : ([
-                  settings.instagram_url,
-                  settings.facebook_url,
-                  settings.youtube_url,
-                  settings.tiktok_url,
-                ].filter(Boolean) as string[]);
+            return Array.from(
+              new Set([...authorLinks, ...getBrandSocialProfiles(settings)]),
+            );
           })(),
           publisherName:
             settings.organization_name || settings.site_name || undefined,

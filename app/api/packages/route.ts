@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import { pagesContentService } from "@/lib/pages-content-service";
-import { getCachedActivePackages } from "@/lib/public-cache";
+import { calculateDiscountedPrice } from "@/lib/pricing";
+import {
+  getCachedActiveDiscounts,
+  getCachedActivePackages,
+} from "@/lib/public-cache";
 import { getBaseUrl } from "@/lib/seo-utils";
 import { settingsService } from "@/lib/settings-service";
 import { generateNativeSlug } from "@/lib/slug-generator";
@@ -14,10 +18,11 @@ export async function GET(request: Request) {
   const maxPriceParam = searchParams.get("maxPrice");
   const maxPrice = maxPriceParam ? Number(maxPriceParam) : null;
 
-  const [packages, corePages, settings] = await Promise.all([
+  const [packages, corePages, settings, activeDiscounts] = await Promise.all([
     getCachedActivePackages(),
     pagesContentService.getAllPages(),
     settingsService.getSettings(),
+    getCachedActiveDiscounts(),
   ]);
 
   const baseUrl = getBaseUrl(settings.app_base_url);
@@ -43,14 +48,22 @@ export async function GET(request: Request) {
       const localizedSlug = localizedTitle
         ? generateNativeSlug(localizedTitle) || pkg.slug
         : pkg.slug;
+      const discounted = calculateDiscountedPrice(pkg.price, activeDiscounts);
+      const effectivePrice = discounted.isDiscounted
+        ? Number(discounted.price.toFixed(2))
+        : pkg.price;
 
       return {
         id: pkg.id,
         slug: pkg.slug,
         title,
         description,
-        price: pkg.price,
-        originalPrice: pkg.original_price,
+        price: effectivePrice,
+        basePrice: pkg.price,
+        originalPrice: discounted.isDiscounted ? pkg.price : pkg.original_price,
+        activeDiscountName: discounted.isDiscounted
+          ? discounted.discountName
+          : null,
         currency: "EUR",
         isPerPerson: pkg.is_per_person,
         isPopular: pkg.is_popular,

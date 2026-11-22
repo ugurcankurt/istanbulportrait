@@ -31,7 +31,7 @@
     "sectionTitle": "İletişime Geçin",
     "sectionDescription": "İstanbul fotoğraf çekiminizi ayırtmaya hazır mısınız? Fotoğrafçılık ihtiyaçlarınızı konuşalım ve birlikte güzel bir şeyler yaratalım",
     "cta_description": "Anılarınızı İstanbul'da ölümsüzleştirmeye hazır mısınız? Paketlerimizi inceleyin ve çekiminizi doğrudan çevrimiçi olarak rezerve edin.",
-    "experience_description": "İstanbul'un güzelliğini yakalamada 8+ yıllık deneyim",
+    "experience_description": "2011'den beri İstanbul'un güzelliğini yakalamada 15+ yıllık deneyim",
     "premium_locations": "Premium Konumlar",
     "locations_description": "Teraslar, tarihi simge yapılar ve gizli mücevherler",
     "professional_quality": "Profesyonel Kalite",
@@ -372,7 +372,7 @@
     "sessions": "Tamamlanan Çekim",
     "clients": "Mutlu Müşteri",
     "satisfaction": "Müşteri Memnuniyeti",
-    "description": "10 yılı aşkın deneyime sahip yerel bir İstanbul fotoğrafçısı olarak doğal ışıkta çift, solo gezgin, aile ve sürpriz evlilik teklifi çekimleri gerçekleştiriyorum."
+    "description": "2011'den beri 15+ yıllık deneyime sahip yerel bir İstanbul fotoğrafçısı olarak doğal ışıkta rooftop, uçan elbise, çift, solo gezgin, aile ve sürpriz evlilik teklifi çekimleri gerçekleştiriyorum."
   },
   "api_errors": {
     "rate_limit": "Çok fazla istek gönderildi. Lütfen daha sonra tekrar deneyin.",
@@ -552,7 +552,7 @@
     "author": {
       "about_title": "Yazar Hakkında",
       "name": "İstanbul Fotoğrafçısı",
-      "bio": "İstanbul'da portre, çift ve yaşam tarzı fotoğrafçılığı konusunda uzmanlaşmış profesyonel fotoğrafçı. 8 yılı aşkın deneyimiyle, şehrin en ikonik manzaralarında zamanın ötesinde anıları yakalıyor.",
+      "bio": "2011'den beri İstanbul'da faaliyet gösteren kurucu ve baş fotoğrafçı. Süleymaniye çatı terasları, Sultanahmet, Galata ve Boğaz genelinde 15 yıllık yerel deneyimle gezginler, çiftler ve evlilik teklifleri için doğal ve editoryal portreler üretiyor.",
       "follow": "Instagram'da Takip Et",
       "profile_link": "Fotoğrafçı Profilini İncele"
     },
@@ -731,7 +731,7 @@
     "blog_subtitle": "İstanbul fotoğrafçılarımızdan en iyi çekim saatleri, kıyafet önerileri, teras kuralları ve gizli çekim noktaları hakkında rehberler.",
     "blog_cta": "Tüm Fotoğrafçılık Rehberlerini Oku",
     "editorial_title": "Neden Yerel Bir İstanbul Fotoğrafçısı ile Çalışmalısınız?",
-    "editorial_subtitle": "Kusursuz bir İstanbul fotoğraf çekimi doğru ışık, zamanlama ve yerel mekan bilgisiyle başlar. 10 yılı aşkın deneyimimizle çekim süreciniz nasıl işler:",
+    "editorial_subtitle": "Kusursuz bir İstanbul fotoğraf çekimi doğru ışık, zamanlama ve yerel mekan bilgisiyle başlar. 2011'den beri 15 yıllık yerel deneyimimizle çekim süreciniz nasıl işler:",
     "step1_title": "1. Gün Doğumu ve Kalabalıksız Rota Planı",
     "step1_desc": "Sultanahmet, Galata Kulesi, Ortaköy Camii, Balat ve Boğaz hattında her çekimi en yumuşak gün ışığı ve sakin saatlere göre planlıyoruz.",
     "step2_title": "2. Özel Teraslar ve Uçan Elbise Konsepti",

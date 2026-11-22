@@ -1,6 +1,8 @@
 "use client";
 
 import {
+  RiFacebookCircleLine as Facebook,
+  RiGoogleLine as Google,
   RiInstagramLine as Instagram,
   RiLinkedinBoxLine as Linkedin,
   RiTwitterXLine as Twitter,
@@ -13,6 +15,12 @@ import { useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
+import {
+  CANONICAL_FACEBOOK_URL,
+  CANONICAL_INSTAGRAM_URL,
+  GOOGLE_BUSINESS_PROFILE_URL,
+  normalizeSocialUrl,
+} from "@/lib/seo-utils";
 import type { PublicSiteSettings, SiteSettings } from "@/lib/settings-service";
 import type { BlogAuthor as BlogAuthorType, Locale } from "@/types/blog";
 
@@ -50,7 +58,17 @@ export function BlogAuthor({
 
   const socialLinks = {
     ...author?.social_links,
-    instagram: author?.social_links?.instagram || siteSettings?.instagram_url,
+    instagram:
+      normalizeSocialUrl(author?.social_links?.instagram) ||
+      normalizeSocialUrl(siteSettings?.instagram_url) ||
+      CANONICAL_INSTAGRAM_URL,
+    facebook:
+      normalizeSocialUrl(
+        (author?.social_links as Record<string, string | undefined>)?.facebook,
+      ) ||
+      normalizeSocialUrl(siteSettings?.facebook_url) ||
+      CANONICAL_FACEBOOK_URL,
+    googleBusiness: GOOGLE_BUSINESS_PROFILE_URL,
     twitter: author?.social_links?.twitter,
     linkedin: author?.social_links?.linkedin,
     website: author?.social_links?.website || siteSettings?.app_base_url,
@@ -135,6 +153,42 @@ export function BlogAuthor({
               >
                 <Instagram className="w-4 h-4" />
                 Instagram
+              </Button>
+            )}
+            {socialLinks.facebook && (
+              <Button
+                nativeButton={false}
+                render={
+                  <a
+                    href={socialLinks.facebook}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  />
+                }
+                variant="outline"
+                size="sm"
+                className="gap-2"
+              >
+                <Facebook className="w-4 h-4" />
+                Facebook
+              </Button>
+            )}
+            {socialLinks.googleBusiness && (
+              <Button
+                nativeButton={false}
+                render={
+                  <a
+                    href={socialLinks.googleBusiness}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  />
+                }
+                variant="outline"
+                size="sm"
+                className="gap-2"
+              >
+                <Google className="w-4 h-4" />
+                Google Business
               </Button>
             )}
             {socialLinks.twitter && (

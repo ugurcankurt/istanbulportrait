@@ -2,6 +2,7 @@
 
 import {
   RiFacebookCircleLine as Facebook,
+  RiGoogleLine as Google,
   RiInstagramLine as Instagram,
   RiLinkedinBoxLine as Linkedin,
   RiYoutubeLine as Youtube,
@@ -15,6 +16,12 @@ import { AspectRatio } from "@/components/ui/aspect-ratio";
 import { useConsent } from "@/contexts/consent-context";
 import { Link, usePathname } from "@/i18n/routing";
 import { type PackageDB, packagesService } from "@/lib/packages-service";
+import {
+  CANONICAL_FACEBOOK_URL,
+  CANONICAL_INSTAGRAM_URL,
+  GOOGLE_BUSINESS_PROFILE_URL,
+  normalizeSocialUrl,
+} from "@/lib/seo-utils";
 import { generateNativeSlug } from "@/lib/slug-generator";
 
 type FooterPackageItem = Pick<PackageDB, "id" | "slug" | "title">;
@@ -57,24 +64,38 @@ export function Footer({
     }
   }, [packages]);
 
+  const instagramUrl =
+    normalizeSocialUrl(settings?.instagram_url) || CANONICAL_INSTAGRAM_URL;
+  const facebookUrl =
+    normalizeSocialUrl(settings?.facebook_url) || CANONICAL_FACEBOOK_URL;
+
   const socialLinks = [
     {
-      icon: Linkedin,
-      href: "https://www.linkedin.com/company/istanbulportrait",
-      label: "LinkedIn",
+      icon: Instagram,
+      href: instagramUrl,
+      label: "Instagram (@istanbulportrait)",
     },
-    ...(settings?.instagram_url
-      ? [{ icon: Instagram, href: settings.instagram_url, label: "Instagram" }]
-      : []),
-    ...(settings?.facebook_url
-      ? [{ icon: Facebook, href: settings.facebook_url, label: "Facebook" }]
-      : []),
+    {
+      icon: Facebook,
+      href: facebookUrl,
+      label: "Facebook (istanbulportrait)",
+    },
+    {
+      icon: Google,
+      href: GOOGLE_BUSINESS_PROFILE_URL,
+      label: "Google Business Profile (Istanbul Portrait)",
+    },
     ...(settings?.youtube_url
       ? [{ icon: Youtube, href: settings.youtube_url, label: "YouTube" }]
       : []),
     ...(settings?.tiktok_url
       ? [{ icon: Video, href: settings.tiktok_url, label: "TikTok" }]
       : []),
+    {
+      icon: Linkedin,
+      href: "https://www.linkedin.com/company/istanbulportrait",
+      label: "LinkedIn",
+    },
     ...(settings?.whatsapp_number
       ? [
           {
@@ -236,7 +257,14 @@ export function Footer({
             <div className="space-y-3 text-sm text-muted-foreground">
               <div className="flex items-start space-x-2 rtl:space-x-reverse">
                 <MapPin className="h-5 w-5 shrink-0" />
-                <span>{settings?.address?.[locale] || "Istanbul, Turkey"}</span>
+                <a
+                  href={GOOGLE_BUSINESS_PROFILE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-foreground transition-colors"
+                >
+                  {settings?.address?.[locale] || "Istanbul, Turkey"}
+                </a>
               </div>
               <div className="flex items-center space-x-2 rtl:space-x-reverse">
                 <Mail className="h-5 w-5 shrink-0" />

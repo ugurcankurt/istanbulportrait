@@ -178,7 +178,13 @@ export function InstagramFeed({ header, instagramUrl }: InstagramFeedProps) {
             className="px-8"
             render={
               <a
-                href={instagramUrl || `https://instagram.com/${username}`}
+                href={
+                  instagramUrl?.replace(
+                    /^https?:\/\/instagram\.com\//i,
+                    "https://www.instagram.com/",
+                  ) ||
+                  `https://www.instagram.com/${username || "istanbulportrait"}`
+                }
                 target="_blank"
                 rel="noopener noreferrer"
               />

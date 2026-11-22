@@ -4,6 +4,61 @@ import { generateNativeSlug } from "./slug-generator";
 const SUPABASE_PUBLIC_STORAGE_PREFIX =
   "https://xfntnamwfnqjgqmyxwfz.supabase.co/storage/v1/object/public";
 
+export const CANONICAL_INSTAGRAM_URL =
+  "https://www.instagram.com/istanbulportrait";
+export const CANONICAL_FACEBOOK_URL =
+  "https://www.facebook.com/istanbulportrait";
+export const GOOGLE_BUSINESS_PROFILE_URL =
+  "https://maps.app.goo.gl/Q2v1FDMw5LJHBBCA9";
+export const GOOGLE_BUSINESS_SHORT_URL = "https://g.page/r/CQbrbmj8_EInEBM";
+export const GOOGLE_BUSINESS_REVIEW_URL =
+  "https://g.page/r/CQbrbmj8_EInEBM/review";
+
+/**
+ * Normalizes Instagram & Facebook URLs to their canonical `www.` HTTPS form
+ * so schema `sameAs` and UI links avoid 301 redirect hops.
+ */
+export function normalizeSocialUrl(url?: string | null): string {
+  if (!url?.trim()) return "";
+  const trimmed = url.trim().replace(/\/+$/, "");
+  if (/^https?:\/\/instagram\.com\//i.test(trimmed)) {
+    return trimmed.replace(
+      /^https?:\/\/instagram\.com\//i,
+      "https://www.instagram.com/",
+    );
+  }
+  if (/^https?:\/\/facebook\.com\//i.test(trimmed)) {
+    return trimmed.replace(
+      /^https?:\/\/facebook\.com\//i,
+      "https://www.facebook.com/",
+    );
+  }
+  return trimmed;
+}
+
+/**
+ * Single source of truth for Istanbul Portrait's verified brand entity profiles
+ * (Instagram, Facebook, Google Business Profile, YouTube, TikTok, LinkedIn, Trustpilot).
+ */
+export function getBrandSocialProfiles(
+  settings?: Partial<SiteSettings> | null,
+): string[] {
+  return Array.from(
+    new Set(
+      [
+        normalizeSocialUrl(settings?.instagram_url) || CANONICAL_INSTAGRAM_URL,
+        normalizeSocialUrl(settings?.facebook_url) || CANONICAL_FACEBOOK_URL,
+        GOOGLE_BUSINESS_PROFILE_URL,
+        GOOGLE_BUSINESS_SHORT_URL,
+        normalizeSocialUrl(settings?.youtube_url),
+        normalizeSocialUrl(settings?.tiktok_url),
+        "https://www.linkedin.com/company/istanbulportrait",
+        "https://www.trustpilot.com/review/istanbulportrait.com",
+      ].filter(Boolean),
+    ),
+  );
+}
+
 /**
  * Normalizes a Supabase public storage URL into our first-party `/storage/...` proxy path.
  * Leaves already-relative paths and unrelated external URLs untouched.
@@ -219,13 +274,13 @@ export function enrichSeoDescription(
     about: {
       en: "Meet Uğur Cankurt, your local Istanbul portrait photographer since 2011. 15 years of experience capturing rooftop, flying dress, couple, proposal & solo shoots.",
       tr: "2011'den beri İstanbul'daki yerel profesyonel fotoğrafçınız Uğur Cankurt ile tanışın. 15 yıllık deneyimle rooftop, çift, evlilik teklifi ve portre çekimleri.",
-      ar: "تعرف على مصورك المحلي المحترف في إسطنبول. أكثر من 10 سنوات من الخبرة في توثيق لحظات الأزواج والعائلات والمسافرين المنفردين.",
-      ru: "Познакомьтесь с вашим фотографом в Стамбуле. Более 10 лет опыта съемок для пар, предложений руки и сердца, семей и путешественников.",
-      es: "Conoce a tu fotógrafo local en Estambul. Más de 10 años de experiencia capturando parejas, pedidas de mano, familias y viajeros solos.",
-      zh: "认识您在伊斯坦布尔的本地专属摄影师。拥有超过10年肖像摄影经验，专注情侣写真、浪漫求婚、家庭及个人旅拍记录。",
-      fr: "Rencontrez votre photographe local à Istanbul. Plus de 10 ans d'expérience au service des couples, demandes en mariage et familles.",
-      de: "Lernen Sie Ihren lokalen Fotografen in Istanbul kennen. Über 10 Jahre Erfahrung mit Porträts, Heiratsanträgen, Paaren und Familien.",
-      ro: "Faceți cunoștință cu fotograful dvs. local din Istanbul. Peste 10 ani de experiență în capturarea cuplurilor, cererilor în căsătorie și familiilor.",
+      ar: "تعرف على أوغور جانكورت، مصورك المحلي المحترف في إسطنبول منذ عام 2011. 15 عاماً من الخبرة في جلسات الأسطح، الفستان الطائر، الأزواج، العائلات والمنفردين.",
+      ru: "Познакомьтесь с Угуром Джанкурт — местным фотографом в Стамбуле с 2011 года. 15 лет опыта съёмок на крышах, в летящем платье, для пар, предложений и семей.",
+      es: "Conoce a Uğur Cankurt, tu fotógrafo local en Estambul desde 2011. 15 años de experiencia capturando azoteas, vestido volador, parejas, pedidas y familias.",
+      zh: "认识自2011年起深耕伊斯坦布尔的本地摄影师 Uğur Cankurt。15年人像摄影经验，专注私人天台、飞天裙、情侣、求婚及个人旅拍。",
+      fr: "Rencontrez Uğur Cankurt, votre photographe local à Istanbul depuis 2011. 15 ans d'expérience en séances rooftop, robe volante, couples, demandes en mariage et familles.",
+      de: "Lernen Sie Uğur Cankurt kennen, Ihren lokalen Fotografen in Istanbul seit 2011. 15 Jahre Erfahrung mit Rooftop-, Flying-Dress-, Paar-, Antrags- und Familien-Shootings.",
+      ro: "Faceți cunoștință cu Uğur Cankurt, fotograful dvs. local din Istanbul din 2011. 15 ani de experiență în ședințe pe acoperiș, flying dress, cupluri și cereri în căsătorie.",
     },
     privacy: {
       en: "Istanbul Portrait Privacy Policy. Learn how we securely collect, use, and protect your personal information and booking details in full privacy compliance.",
@@ -426,6 +481,7 @@ export function buildLocalBusinessSchema(
     "@context": "https://schema.org",
     "@type": ["LocalBusiness", "ProfessionalService"],
     name: orgName,
+    alternateName: ["istanbulportrait", "Istanbul Portrait Photography"],
     description:
       (locale && settings.site_description?.[locale]) ||
       settings.site_description?.en ||
@@ -446,12 +502,12 @@ export function buildLocalBusinessSchema(
       name: orgName,
     },
     url: `${baseUrl}${locale ? `/${locale}` : ""}`,
-    hasMap: `https://www.google.com/maps/search/?api=1&query=${studioLat},${studioLng}`,
+    hasMap: GOOGLE_BUSINESS_PROFILE_URL,
     email: settings.contact_email || undefined,
     telephone: settings.contact_phone || settings.whatsapp_number,
     priceRange: priceRange || undefined,
     paymentAccepted: "Cash, Credit Card",
-    currenciesAccepted: "EUR, USD, TRY",
+    currenciesAccepted: "EUR, USD, GBP, TRY, AED, CHF, CNY, RUB",
     knowsLanguage: [
       "English",
       "Turkish",
@@ -497,21 +553,27 @@ export function buildLocalBusinessSchema(
         "Saturday",
         "Sunday",
       ],
-      opens: settings.opening_time || "06:00",
-      closes: settings.closing_time || "22:00",
+      opens: settings.opening_time || "06:30",
+      closes: settings.closing_time || "21:00",
     },
-    sameAs: Array.from(
-      new Set(
-        [
-          settings.instagram_url,
-          settings.facebook_url,
-          settings.youtube_url,
-          settings.tiktok_url,
-          "https://www.linkedin.com/company/istanbulportrait",
-          "https://www.trustpilot.com/review/istanbulportrait.com",
-        ].filter(Boolean),
-      ),
-    ),
+    potentialAction: {
+      "@type": "ReserveAction",
+      target: {
+        "@type": "EntryPoint",
+        urlTemplate: encodeURI(
+          `${baseUrl}/${locale || "en"}/${packagesParentSlug || "packages"}`,
+        ),
+        actionPlatform: [
+          "https://schema.org/DesktopWebPlatform",
+          "https://schema.org/MobileWebPlatform",
+        ],
+      },
+      result: {
+        "@type": "Reservation",
+        name: "Istanbul Photoshoot Reservation",
+      },
+    },
+    sameAs: getBrandSocialProfiles(settings),
   };
 
   // Note: Per Google Search Central's self-serving review snippet policy,
@@ -617,6 +679,11 @@ export function buildOrganizationSchema(settings: SiteSettings) {
     "@context": "https://schema.org",
     "@type": "Organization",
     name: orgName,
+    alternateName: [
+      "istanbulportrait",
+      "Istanbul Portrait Photography",
+      "istanbulportrait.com",
+    ],
     "@id": orgId,
     url: baseUrl,
     logo: imageUrl
@@ -635,6 +702,7 @@ export function buildOrganizationSchema(settings: SiteSettings) {
           "@id": `${baseUrl}/#founder`,
           name: settings.founder_name,
           url: `${baseUrl}/en/about`,
+          sameAs: getBrandSocialProfiles(settings),
           ...(settings.founder_image_url
             ? {
                 image: resolveSchemaImage(settings.founder_image_url),
@@ -660,24 +728,14 @@ export function buildOrganizationSchema(settings: SiteSettings) {
         "Romanian",
       ],
     },
-    sameAs: Array.from(
-      new Set(
-        [
-          settings.instagram_url,
-          settings.facebook_url,
-          settings.youtube_url,
-          settings.tiktok_url,
-          "https://www.linkedin.com/company/istanbulportrait",
-          "https://www.trustpilot.com/review/istanbulportrait.com",
-        ].filter(Boolean),
-      ),
-    ),
+    sameAs: getBrandSocialProfiles(settings),
   };
 }
 
 export function buildServiceSchema({
   name,
   sku,
+  serviceType = "Portrait Photography",
   description,
   image,
   price,
@@ -693,6 +751,7 @@ export function buildServiceSchema({
 }: {
   name: string;
   sku?: string;
+  serviceType?: string;
   description: string | null;
   image: string | string[];
   price: number;
@@ -730,7 +789,12 @@ export function buildServiceSchema({
     "@context": "https://schema.org",
     "@type": "Service",
     ...(sku ? { identifier: sku } : {}),
-    serviceType: "Portrait Photography",
+    serviceType,
+    brand: {
+      "@type": "Brand",
+      name: orgName,
+      url: baseUrl,
+    },
     inLanguage: locale || "en",
     mainEntityOfPage: canonicalUrl
       ? {
@@ -1054,6 +1118,7 @@ export function buildContactPageSchema({
   url?: string;
 }) {
   const canonicalUrl = url ? normalizeSchemaUrl(url) : undefined;
+  const baseUrl = getBaseUrl();
   return {
     "@context": "https://schema.org",
     "@type": "ContactPage",
@@ -1065,7 +1130,11 @@ export function buildContactPageSchema({
       : undefined,
     name,
     description: description || undefined,
-    url: canonicalUrl || getBaseUrl(),
+    url: canonicalUrl || baseUrl,
+    mainEntity: {
+      "@type": ["LocalBusiness", "ProfessionalService"],
+      "@id": `${baseUrl}/#localbusiness`,
+    },
   };
 }
 

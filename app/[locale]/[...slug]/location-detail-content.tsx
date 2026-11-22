@@ -194,6 +194,20 @@ export async function LocationDetailPageContent({
       gallery_images: [] as string[],
     }));
 
+  const galleryPhotoSuffixByLocale: Record<string, string> = {
+    en: "Istanbul photoshoot portfolio — photo",
+    tr: "İstanbul fotoğraf çekimi portföyü — fotoğraf",
+    de: "Istanbul Fotoshooting-Portfolio — Foto",
+    fr: "Portfolio séance photo à Istanbul — photo",
+    es: "Portafolio sesión de fotos en Estambul — foto",
+    ru: "Портфолио фотосессии в Стамбуле — фото",
+    ar: "معرض جلسة تصوير في إسطنبول — صورة",
+    ro: "Portofoliu ședință foto Istanbul — foto",
+    zh: "伊斯坦布尔旅拍作品 — 照片",
+  };
+  const galleryPhotoSuffix =
+    galleryPhotoSuffixByLocale[locale] || galleryPhotoSuffixByLocale.en;
+
   const touristAttractionSchema = buildTouristAttractionSchema({
     name: dynamicTitle,
     description: generateSeoDescription(dynamicDesc, 155, locale),
@@ -328,7 +342,7 @@ export async function LocationDetailPageContent({
                       >
                         <Image
                           src={img}
-                          alt={`${dynamicTitle} Istanbul photoshoot portfolio — photo ${index + 1}`}
+                          alt={`${dynamicTitle} ${galleryPhotoSuffix} ${index + 1}`}
                           fill
                           className="object-cover group-hover:scale-110 transition-transform duration-700"
                           sizes="(max-width: 768px) 50vw, 33vw"

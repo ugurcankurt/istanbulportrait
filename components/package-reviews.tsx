@@ -1,8 +1,16 @@
-import { CheckCircle, ChevronDown, Info, Star, X } from "lucide-react";
+import {
+  CheckCircle,
+  ChevronDown,
+  ExternalLink,
+  Info,
+  Star,
+  X,
+} from "lucide-react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { GOOGLE_BUSINESS_PROFILE_URL } from "@/lib/seo-utils";
 import { cn } from "@/lib/utils";
 import type { AggregateRating, GoogleReview } from "@/types/reviews";
 
@@ -77,10 +85,6 @@ export function PackageReviews({
     return reviews.filter((review) => review.rating === filterRating);
   }, [reviews, filterRating]);
 
-  const _handleHelpfulClick = () => {
-    window.open("https://maps.app.goo.gl/Q2v1FDMw5LJHBBCA9", "_blank");
-  };
-
   const handleShowMore = () => {
     setVisibleCount((prev) => prev + 10);
   };
@@ -110,6 +114,15 @@ export function PackageReviews({
             <p className="text-sm font-medium text-muted-foreground">
               {t("based_on", { count: aggregateRating.count })}
             </p>
+            <a
+              href={GOOGLE_BUSINESS_PROFILE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline underline-offset-4"
+            >
+              <span>{t("view_all")}</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
           </div>
 
           <div className="space-y-6 pt-6 border-t border-border">

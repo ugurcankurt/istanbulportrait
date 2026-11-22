@@ -31,7 +31,7 @@
     "sectionTitle": "Entrez en contact",
     "sectionDescription": "Prêt à réserver votre séance photo à Istanbul ? Discutons de vos besoins en photographie et créons ensemble quelque chose de beau.",
     "cta_description": "Prêt à capturer vos souvenirs à Istanbul ? Parcourez nos forfaits et réservez votre séance directement en ligne.",
-    "experience_description": "Plus de 8 ans d'expérience dans la capture de la beauté d'Istanbul",
+    "experience_description": "Plus de 15 ans d'expérience à capturer la beauté d'Istanbul depuis 2011",
     "premium_locations": "Emplacements premium",
     "locations_description": "Toits, monuments historiques et trésors cachés",
     "professional_quality": "Qualité professionnelle",
@@ -372,7 +372,7 @@
     "sessions": "Séances réalisées",
     "clients": "Clients satisfaits",
     "satisfaction": "Satisfaction des clients",
-    "description": "Photographe portraitiste local à Istanbul avec plus de 10 ans d'expérience auprès des couples, voyageurs solo, familles et demandes en mariage en lumière naturelle."
+    "description": "Photographe portraitiste local à Istanbul depuis 2011 avec plus de 15 ans d'expérience en séances rooftop, robe volante, couples, voyageurs solo, familles et demandes en mariage en lumière naturelle."
   },
   "api_errors": {
     "rate_limit": "Trop de demandes. Veuillez réessayer plus tard.",
@@ -552,7 +552,7 @@
     "author": {
       "about_title": "À propos de l'auteur",
       "name": "Photographe à Istanbul",
-      "bio": "Photographe professionnel spécialisé dans la photographie de portraits, de couples et de style de vie à Istanbul. Avec plus de 8 ans d'expérience, capturant des souvenirs intemporels dans les décors les plus emblématiques de la ville.",
+      "bio": "Fondateur et photographe local principal à Istanbul depuis 2011. Fort de 15 ans d'expérience sur les toits de Süleymaniye, à Sultanahmet, Galata et au bord du Bosphore, il réalise des portraits naturels et éditoriaux.",
       "follow": "Suivre sur Instagram",
       "profile_link": "Découvrir le photographe"
     },
@@ -731,7 +731,7 @@
     "blog_subtitle": "Les conseils de nos photographes à Istanbul sur les meilleurs horaires, tenues et spots secrets.",
     "blog_cta": "Lire Tous les Guides",
     "editorial_title": "Pourquoi réserver un photographe local à Istanbul",
-    "editorial_subtitle": "Un shooting photo réussi à Istanbul repose sur la lumière, le timing et la connaissance du terrain. Forts de plus de 10 ans d’expérience locale, voici notre approche :",
+    "editorial_subtitle": "Un shooting photo réussi à Istanbul repose sur la lumière, le timing et la connaissance du terrain. Forts de 15 ans d'expérience locale (depuis 2011), voici notre approche :",
     "step1_title": "1. Itinéraires au lever du soleil sans foule",
     "step1_desc": "Nous planifions chaque séance à l’heure dorée entre Sultanahmet, la tour de Galata, Ortaköy, Balat et le Bosphore.",
     "step2_title": "2. Rooftops privés et robe volante",

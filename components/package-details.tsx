@@ -513,12 +513,12 @@ export function PackageDetails({
                     (block.endsWith(":") || block.startsWith("## "));
                   if (isSectionHeading) {
                     return (
-                      <h3
+                      <h2
                         key={index}
                         className="text-xl sm:text-2xl font-serif font-normal text-foreground tracking-tight pt-3 mb-1"
                       >
                         {block.replace(/^##\s+/, "").replace(/:$/, "")}
-                      </h3>
+                      </h2>
                     );
                   }
                   return (
