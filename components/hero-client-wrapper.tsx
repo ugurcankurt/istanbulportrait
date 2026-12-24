@@ -87,7 +87,7 @@ export function HeroClientWrapper({
             prefetch={true}
             className={cn(
               buttonVariants({ size: "lg" }),
-              "flex items-center justify-center gap-2 w-auto min-w-[140px] sm:min-w-[160px] h-11 sm:h-13 px-6 sm:px-8 rounded-full font-semibold text-sm sm:text-base",
+              "flex items-center justify-center gap-2 w-auto min-w-[140px] sm:min-w-[160px] h-11 sm:h-13 px-6 sm:px-8 rounded-full font-semibold text-sm sm:text-base focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black/70",
             )}
             onClick={() => {
               if (typeof window !== "undefined" && window.gtag) {
@@ -107,7 +107,7 @@ export function HeroClientWrapper({
             prefetch={true}
             className={cn(
               buttonVariants({ size: "lg" }),
-              "w-auto min-w-[140px] sm:min-w-[160px] h-11 sm:h-13 px-6 sm:px-8 rounded-full border-[0.5px] border-white/40 bg-white/5 backdrop-blur-sm hover:bg-white/10 text-white font-semibold text-sm sm:text-base",
+              "w-auto min-w-[140px] sm:min-w-[160px] h-11 sm:h-13 px-6 sm:px-8 rounded-full border-[0.5px] border-white/40 bg-white/5 backdrop-blur-sm hover:bg-white/10 text-white font-semibold text-sm sm:text-base focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black/70",
             )}
             onClick={() => {
               if (typeof window !== "undefined" && window.gtag) {

@@ -178,7 +178,7 @@ export function ResumeViewingCard({
                     prefetch={false}
                     className="group block w-full"
                   >
-                    <Card className="relative flex flex-row overflow-hidden p-2 gap-4 border-[0.5px] border-border/50 bg-white text-black transition-all duration-500 shadow-lg hover:shadow-xl rounded-[2rem] h-[120px] sm:h-[140px]">
+                    <Card className="relative flex flex-row overflow-hidden p-2.5 gap-4 border-[0.5px] border-border/50 bg-white text-black transition-shadow duration-300 shadow-lg hover:shadow-xl rounded-[2rem] min-h-[136px] sm:min-h-[154px]">
                       {/* History Badge - Absolute Top Left */}
                       <div className="absolute top-3 start-3 flex items-center gap-1 text-[9px] font-bold uppercase tracking-widest bg-black/60 text-white backdrop-blur-md px-3 py-1.5 rounded-full z-10 border border-white/20">
                         <History className="w-3 h-3" />
@@ -202,19 +202,19 @@ export function ResumeViewingCard({
                           </div>
                         )}
                       </div>
-                      <CardHeader className="flex-1 flex flex-col justify-between p-0 py-1 pe-2 uppercase-none">
+                      <CardHeader className="flex-1 flex flex-col justify-between p-0 py-1.5 pe-2 uppercase-none">
                         <div className="space-y-1">
-                          <div className="font-serif text-base sm:text-lg leading-tight group-hover:text-primary transition-colors line-clamp-2 text-slate-900">
+                          <div className="font-serif text-base sm:text-lg leading-tight group-hover:text-amber-800 transition-colors line-clamp-2 text-slate-900">
                             {locName}
                           </div>
 
-                          <div className="flex items-center gap-2 text-[10px] sm:text-xs text-slate-500 font-medium">
+                          <div className="flex items-center gap-2 text-[10px] sm:text-xs text-slate-600 font-medium">
                             <div className="flex items-center gap-1">
-                              <Clock className="w-3 h-3" />
+                              <Clock className="w-3 h-3" aria-hidden="true" />
                               <span>{locDuration}</span>
                             </div>
                             <div className="flex items-center gap-1">
-                              <Images className="w-3 h-3" />
+                              <Images className="w-3 h-3" aria-hidden="true" />
                               <span>
                                 {locPhotos} {tui("photos")}
                               </span>
@@ -222,20 +222,20 @@ export function ResumeViewingCard({
                           </div>
                         </div>
 
-                        <div className="flex items-center flex-wrap gap-2 mt-1">
+                        <div className="flex items-center flex-wrap gap-2 mt-1.5 pb-0.5">
                           <div className="flex items-baseline gap-1.5">
                             <span className="text-lg sm:text-xl font-bold text-slate-900">
                               {formatPrice(pricing.price)}
                             </span>
                             {pricing.isDiscounted && (
-                              <span className="text-xs text-slate-400 line-through">
+                              <span className="text-xs text-slate-600 line-through">
                                 {formatPrice(basePrice)}
                               </span>
                             )}
                           </div>
                           {pricing.isDiscounted &&
                             pricing.discountPercentage > 0 && (
-                              <Badge className="bg-red-600 backdrop-blur-md border border-red-500 text-white px-2 py-0.5 text-[10px] shadow-sm ml-2 whitespace-nowrap">
+                              <Badge className="bg-red-700 border border-red-600 text-white px-2 py-0.5 text-[10px] shadow-sm whitespace-nowrap">
                                 {pricing.discountName}
                               </Badge>
                             )}

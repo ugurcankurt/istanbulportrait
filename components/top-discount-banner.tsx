@@ -21,13 +21,20 @@ export function TopDiscountBanner({
       <div className="flex animate-marquee w-max">
         {/* Duplicate marquee items (4x = 2 halves) for seamless -50% CSS loop with minimal DOM */}
         {[...Array(4)].map((_, i) => (
-          <div key={i} className="flex items-center">
+          <div
+            key={i}
+            aria-hidden={i > 0 ? "true" : undefined}
+            className="flex items-center"
+          >
             {discounts.map((d) => (
               <span
                 key={`${i}-${d.id}`}
                 className="flex items-center mx-8 drop-shadow-sm uppercase tracking-wide"
               >
-                <TicketPercent className="w-4 h-4 mr-2 opacity-80 christmas:text-[#f3d37a] christmas:opacity-100" />
+                <TicketPercent
+                  aria-hidden="true"
+                  className="w-4 h-4 mr-2 opacity-80 christmas:text-[#f3d37a] christmas:opacity-100"
+                />
                 {t("newsletter_badge")}:{" "}
                 <span className="normal-case mx-1">{d.name}</span> / -
                 {Math.round(d.discount_percentage * 100)}%

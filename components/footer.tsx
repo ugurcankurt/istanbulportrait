@@ -178,17 +178,17 @@ export function Footer({
               </AspectRatio>
             </div>
             <p className="text-muted-foreground text-sm">{t("description")}</p>
-            <div className="flex flex-wrap gap-4">
+            <div className="flex flex-wrap gap-1 -ml-2.5">
               {socialLinks.map((social, index) => (
                 <a
                   key={index}
                   href={social.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-muted-foreground hover:text-foreground transition-colors"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
                   aria-label={social.label}
                 >
-                  <social.icon className="h-5 w-5" />
+                  <social.icon className="h-5 w-5" aria-hidden="true" />
                 </a>
               ))}
             </div>
@@ -295,10 +295,10 @@ export function Footer({
             <p className="text-sm text-muted-foreground text-center md:text-left">
               {t("copyright")}
             </p>
-            <div className="flex flex-wrap gap-4 mt-4 md:mt-0 justify-center">
+            <div className="flex flex-wrap gap-x-4 gap-y-1 mt-4 md:mt-0 justify-center">
               <Link
                 href={`/${dynamicNavData.privacy?.path || "privacy"}` as any}
-                className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+                className="inline-flex min-h-11 items-center px-1 text-sm text-muted-foreground hover:text-foreground transition-colors"
               >
                 {dynamicNavData.privacy?.title || t("privacy_policy")}
               </Link>
@@ -306,7 +306,7 @@ export function Footer({
                 href={
                   `/${dynamicNavData.privacy?.path || "privacy"}#terms` as any
                 }
-                className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+                className="inline-flex min-h-11 items-center px-1 text-sm text-muted-foreground hover:text-foreground transition-colors"
               >
                 {t("terms_of_service")}
               </Link>
@@ -315,7 +315,7 @@ export function Footer({
                 onClick={() => {
                   setConsent(null);
                 }}
-                className="text-sm text-muted-foreground hover:text-foreground transition-colors underline-offset-4 hover:underline"
+                className="inline-flex min-h-11 items-center px-1 text-sm text-muted-foreground hover:text-foreground transition-colors underline-offset-4 hover:underline"
               >
                 {tui("cookie_settings")}
               </button>

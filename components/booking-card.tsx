@@ -286,8 +286,9 @@ export function BookingCard({
         <div className="space-y-4">
           <div className="flex flex-wrap items-center gap-2 mb-2">
             {isPerPerson && (
-              <Badge className="bg-primary/10 text-primary border-primary/20 shadow-none font-bold uppercase tracking-widest text-[10px]">
-                👤 {t("per_person")}
+              <Badge className="inline-flex items-center gap-1 bg-primary/10 text-primary border-primary/20 shadow-none font-bold uppercase tracking-widest text-[10px]">
+                <User2 className="w-3 h-3" aria-hidden="true" />
+                {t("per_person")}
               </Badge>
             )}
           </div>
@@ -377,13 +378,17 @@ export function BookingCard({
                         <Button
                           variant="outline"
                           size="icon"
-                          className="h-8 w-8 rounded-md border-border text-primary hover:border-primary/50 hover:bg-primary/5 disabled:opacity-30"
+                          aria-label="Decrease guests"
+                          className="h-11 w-11 rounded-md border-border text-primary hover:border-primary/50 hover:bg-primary/5 disabled:opacity-30"
                           onClick={() =>
                             setPeopleCount(Math.max(1, peopleCount - 1))
                           }
                           disabled={peopleCount <= 1}
                         >
-                          <MinusCircle className="h-6 w-6 stroke-[1.5]" />
+                          <MinusCircle
+                            className="h-6 w-6 stroke-[1.5]"
+                            aria-hidden="true"
+                          />
                         </Button>
                         <span className="w-6 text-center text-lg font-bold text-foreground">
                           {peopleCount}
@@ -391,13 +396,17 @@ export function BookingCard({
                         <Button
                           variant="outline"
                           size="icon"
-                          className="h-8 w-8 rounded-md border-border text-primary hover:border-primary/50 hover:bg-primary/5 disabled:opacity-30"
+                          aria-label="Increase guests"
+                          className="h-11 w-11 rounded-md border-border text-primary hover:border-primary/50 hover:bg-primary/5 disabled:opacity-30"
                           onClick={() =>
                             setPeopleCount(Math.min(10, peopleCount + 1))
                           }
                           disabled={peopleCount >= 10}
                         >
-                          <PlusCircle className="h-6 w-6 stroke-[1.5]" />
+                          <PlusCircle
+                            className="h-6 w-6 stroke-[1.5]"
+                            aria-hidden="true"
+                          />
                         </Button>
                       </div>
                     </div>
@@ -761,8 +770,12 @@ export function BookingCard({
         {/* Total Price Summary for Per Person Packages — shown directly above CTA */}
         {isPerPerson && peopleCount > 0 && (
           <div className="flex items-center justify-between p-3 bg-primary/5 rounded-lg border border-primary/10">
-            <span className="text-sm font-medium text-foreground">
-              {t("total_price") || "Total Price"} ({peopleCount} 👤)
+            <span className="inline-flex items-center gap-1.5 text-sm font-medium text-foreground">
+              <span>{t("total_price") || "Total Price"}</span>
+              <span className="inline-flex items-center gap-0.5 text-muted-foreground">
+                ({peopleCount}
+                <User2 className="w-3.5 h-3.5" aria-hidden="true" />)
+              </span>
             </span>
             <span className="text-lg font-bold text-primary">
               {formatPrice(displayPrice * peopleCount)}
@@ -837,6 +850,7 @@ export function BookingCard({
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 448 512"
+                aria-hidden="true"
                 className="w-5 h-5 mr-2 fill-current"
               >
                 <path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zM223.9 411.9c-31.5 0-62.5-8.4-89.6-24.5l-6.4-3.8-66.5 17.4 17.7-64.8-4.2-6.7c-17.7-28-27.1-60-27.1-92.4 0-97 79-176 176.1-176 47.1 0 91.4 18.4 124.7 51.7s51.7 77.6 51.7 124.7c0 97-79 176-176.1 176zM320.6 288.5c-5.3-2.7-31.3-15.5-36.2-17.2-4.9-1.7-8.4-2.7-12 2.7-3.6 5.3-13.8 17.2-16.9 20.7-3.1 3.6-6.2 4-11.5 1.3-5.3-2.7-22.4-8.3-42.6-26.3-15.7-14-26.3-31.3-29.4-36.6-3.1-5.3-.3-8.2 2.4-10.8 2.4-2.4 5.3-6.2 8-9.3 2.7-3.1 3.6-5.3 5.3-8.9 1.7-3.6 .9-6.7-.4-9.3-1.3-2.7-12-28.9-16.4-39.6-4.3-10.5-8.7-9.1-12-9.3-3.1-.2-6.7-.2-10.2-.2-3.6 0-9.3 1.3-14.2 6.7-4.9 5.3-18.6 18.2-18.6 44.4s19.1 51.5 21.8 55.1c2.7 3.6 37.6 57.4 91.1 80.5 12.7 5.5 22.6 8.7 30.4 11.2 12.7 4 24.3 3.4 33.4 2.1 10.2-1.5 31.3-12.8 35.7-25.2 4.4-12.4 4.4-23.1 3.1-25.2-1.3-2.1-4.9-3.4-10.2-6.1z" />

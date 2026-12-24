@@ -66,7 +66,7 @@ export function ThemeToggle() {
             variant="ghost"
             size="sm"
             aria-label={labels.toggle}
-            className="h-9 w-9 px-0 hover:bg-muted/50 hover:scale-105 active:scale-95 transition-all duration-200 border border-transparent hover:border-border/50"
+            className="h-11 w-11 px-0 hover:bg-muted/50 hover:scale-105 active:scale-95 transition-transform duration-200 border border-transparent hover:border-border/50"
           />
         }
       >

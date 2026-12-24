@@ -105,21 +105,30 @@ export async function HeroSection({
             locationsHref={locationsHref}
           >
             {/* First-screen trust proof bar (mobile & desktop above the fold) */}
-            <div className="inline-flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-full border border-white/25 bg-black/40 backdrop-blur-md px-3.5 py-1.5 text-xs sm:text-sm text-white/95 mb-4 sm:mb-5">
+            <div className="inline-flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl sm:rounded-full border border-white/25 bg-black/45 backdrop-blur-md px-3.5 py-1.5 text-xs sm:text-sm text-white/95 mb-4 sm:mb-5">
               {aggregateRating && aggregateRating.count > 0 && (
                 <>
                   <span className="inline-flex items-center gap-1 font-medium">
-                    <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                    <Star
+                      aria-hidden="true"
+                      className="w-3.5 h-3.5 fill-amber-400 text-amber-400"
+                    />
                     {aggregateRating.average.toFixed(1)} (
                     {aggregateRating.count} {trust.reviews})
                   </span>
-                  <span aria-hidden="true" className="text-white/40">
+                  <span
+                    aria-hidden="true"
+                    className="hidden sm:inline text-white/40"
+                  >
                     ·
                   </span>
                 </>
               )}
               <span>{trust.since}</span>
-              <span aria-hidden="true" className="text-white/40">
+              <span
+                aria-hidden="true"
+                className="hidden sm:inline text-white/40"
+              >
                 ·
               </span>
               <span>{trust.deposit}</span>

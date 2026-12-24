@@ -213,7 +213,7 @@ export function Navigation({ dynamicNavData = {}, settings }: NavigationProps) {
         </Link>
 
         {/* Desktop Navigation */}
-        <nav className="hidden md:flex items-center space-x-4 lg:space-x-6 text-sm font-medium">
+        <nav className="hidden lg:flex items-center space-x-5 xl:space-x-6 text-sm font-medium">
           {navItems.map((item, index) => (
             <div
               key={item.href}
@@ -239,7 +239,7 @@ export function Navigation({ dynamicNavData = {}, settings }: NavigationProps) {
           ))}
         </nav>
 
-        <div className="flex items-center space-x-2">
+        <div className="flex items-center space-x-1 sm:space-x-2">
           {/* Customer Portal Login */}
           <Link
             href={`/${locale}/account/login`}
@@ -247,7 +247,7 @@ export function Navigation({ dynamicNavData = {}, settings }: NavigationProps) {
             aria-label={t("myAccount") || "My Account"}
             className={cn(
               buttonVariants({ variant: "ghost", size: "sm" }),
-              "hidden md:inline-flex h-9 w-9 p-0 hover:bg-muted/50 hover:scale-105 active:scale-95 transition-all duration-200 border border-transparent hover:border-border/50",
+              "hidden lg:inline-flex h-11 w-11 p-0 hover:bg-muted/50 hover:scale-105 active:scale-95 transition-transform duration-200 border border-transparent hover:border-border/50",
             )}
           >
             <User className="h-4 w-4" />
@@ -261,7 +261,7 @@ export function Navigation({ dynamicNavData = {}, settings }: NavigationProps) {
             <DialogTrigger
               className={cn(
                 buttonVariants({ variant: "ghost", size: "sm" }),
-                "h-9 px-3 hover:bg-muted/50 hover:scale-105 active:scale-95 transition-all duration-200 gap-2 border border-transparent hover:border-border/50",
+                "h-11 px-3 hover:bg-muted/50 hover:scale-105 active:scale-95 transition-transform duration-200 gap-2 border border-transparent hover:border-border/50",
               )}
               aria-label={`${locale.toUpperCase()} / ${currency} — ${t("selectLanguage")}`}
             >
@@ -383,7 +383,7 @@ export function Navigation({ dynamicNavData = {}, settings }: NavigationProps) {
             <SheetTrigger
               className={cn(
                 buttonVariants({ variant: "ghost", size: "sm" }),
-                "md:hidden h-8 w-8 px-0 relative hover:scale-110 transition-transform duration-200",
+                "lg:hidden h-11 w-11 px-0 relative hover:scale-105 transition-transform duration-200",
               )}
               aria-label={openMenuLabel}
             >

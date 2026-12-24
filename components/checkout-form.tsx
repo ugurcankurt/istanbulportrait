@@ -216,11 +216,12 @@ function Step1Summary({
 
         {/* Promo code */}
         <div className="rounded-2xl border-[0.5px] border-border/50 bg-background overflow-hidden p-4 space-y-3 mt-4">
-          <label className="text-sm font-semibold">
+          <label htmlFor="promo-code-input" className="text-sm font-semibold">
             {t("promo_code") || "Promo Code"}
           </label>
           <div className="flex gap-2">
             <Input
+              id="promo-code-input"
               name="promoCode"
               toolparamdescription="Optional discount promo code (for example SPRING20)"
               value={promoCodeInput}

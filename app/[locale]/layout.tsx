@@ -367,6 +367,12 @@ export default async function LocaleLayout({
               <CurrencyProvider rates={rates} currency={defaultCurrency}>
                 <TooltipProvider>
                   <div className="flex min-h-[100dvh] flex-col">
+                    <a
+                      href="#main-content"
+                      className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-primary-foreground focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                    >
+                      Skip to main content
+                    </a>
                     {/* Critical Analytics — mounted before <main> so their useEffect hooks (cookies, PageView) execute before child page effects (ViewContent, Purchase) */}
                     <GclidTracker />
                     <WebMCPProvider />
@@ -384,7 +390,9 @@ export default async function LocaleLayout({
                       dynamicNavData={dynamicNavData}
                       settings={publicSettings}
                     />
-                    <main className="flex-1">{children}</main>
+                    <main id="main-content" className="flex-1">
+                      {children}
+                    </main>
 
                     {/* Non-critical Analytics — deferred until first interaction and gated by user consent */}
                     <InteractionLoader>
