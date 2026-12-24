@@ -85,14 +85,14 @@ export function DraftCountdown({
   return (
     <div
       className={cn(
-        "flex items-center gap-3 px-4 py-3 rounded-xl border transition-colors duration-500",
-        "bg-[#FFF0F3] border-[#FFE4E4] text-[#1B1B1B]",
+        "flex items-center gap-3 px-4 py-3 rounded-xl border transition-colors duration-300",
+        "bg-destructive/10 border-destructive/20 text-foreground",
         className,
       )}
     >
       <div className="flex items-center gap-2.5">
-        <div className="w-8 h-8 rounded-full bg-white/80 flex items-center justify-center shadow-sm">
-          <Timer className="w-5 h-5 text-[#E11D48]" />
+        <div className="w-8 h-8 rounded-full bg-background/80 flex items-center justify-center shadow-sm">
+          <Timer className="w-5 h-5 text-destructive" aria-hidden="true" />
         </div>
         <span className="text-sm font-medium leading-tight">
           {renderLabel()}
