@@ -23,6 +23,8 @@ A first-time visitor compares packages, picks a date and time on a package detai
 
 ## 6. Learned constraints
 *(Append-only — records standing design corrections as they occur.)*
+- **2026-12-24:** Inner page heroes (`PageHeroSection`) display only `title` and `subtitle` — never add a bottom metadata/stats rail (`4.6 (80) · 12 Packages · €56 – €350 · €0 Deposit · 48h`) to inner page headers.
+- **2026-12-24:** Blog detail pages must match the full `container` width of the rest of the site (left-aligned header, full-width cover, 8/4 desktop grid with sticky TOC sidebar) rather than a narrow centered single column.
 
 ## 7. Fold classes used
 - **2026-12-24** — `full-bleed-overlay` — home (`/en`). Full-bleed Istanbul portrait hero with trust bar, dual CTAs, and returning-visitor card.

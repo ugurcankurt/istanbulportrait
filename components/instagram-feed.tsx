@@ -86,8 +86,10 @@ export function InstagramFeed({ header, instagramUrl }: InstagramFeedProps) {
         );
         setPosts(filteredPosts.slice(0, 6)); // Ensure we only ever show exactly 6
       }
-    } catch (err: any) {
-      setError(err.message || tui("instagram_feed.error_msg"));
+    } catch (err: unknown) {
+      setError(
+        err instanceof Error ? err.message : tui("instagram_feed.error_msg"),
+      );
     } finally {
       setLoading(false);
     }
@@ -108,7 +110,8 @@ export function InstagramFeed({ header, instagramUrl }: InstagramFeedProps) {
         {loading ? (
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-4">
             {[...Array(6)].map((_, i) => (
-              <Skeleton key={i} className="aspect-square w-full rounded-xl" />
+              // biome-ignore lint/suspicious/noArrayIndexKey: Static skeleton grid
+              <Skeleton key={i} className="aspect-square w-full rounded-2xl" />
             ))}
           </div>
         ) : error ? (
@@ -152,7 +155,7 @@ export function InstagramFeed({ header, instagramUrl }: InstagramFeedProps) {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={postAlt}
-                  className="group relative block aspect-square overflow-hidden rounded-xl bg-muted img-frame"
+                  className="group relative block aspect-square overflow-hidden rounded-2xl bg-muted img-frame focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                 >
                   {post.mediaType === "VIDEO" && shouldPlayVideos ? (
                     <video
@@ -163,14 +166,14 @@ export function InstagramFeed({ header, instagramUrl }: InstagramFeedProps) {
                       loop
                       playsInline
                       preload="metadata"
-                      className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out motion-safe:group-hover:scale-[1.04]"
+                      className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 ease-out motion-safe:group-hover:scale-[1.04]"
                     />
                   ) : (
                     <Image
                       src={posterSrc}
                       alt={postAlt}
                       fill
-                      className="object-cover transition-transform duration-500 ease-out motion-safe:group-hover:scale-[1.04]"
+                      className="object-cover transition-transform duration-300 ease-out motion-safe:group-hover:scale-[1.04]"
                       sizes="(max-width: 639px) 48vw, (max-width: 1023px) 31vw, 16vw"
                       quality={70}
                       loading="lazy"

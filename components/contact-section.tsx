@@ -16,9 +16,14 @@ import {
   GOOGLE_BUSINESS_PROFILE_URL,
   normalizeSocialUrl,
 } from "@/lib/seo-utils";
+import type { PublicSiteSettings, SiteSettings } from "@/lib/settings-service";
 import { cn } from "@/lib/utils";
 
-export function ContactSection({ settings }: { settings?: any } = {}) {
+export function ContactSection({
+  settings,
+}: {
+  settings?: PublicSiteSettings | SiteSettings;
+} = {}) {
   const t = useTranslations("contact");
   const tui = useTranslations("ui");
   const locale = useLocale();
@@ -53,50 +58,67 @@ export function ContactSection({ settings }: { settings?: any } = {}) {
 
   return (
     <section className="py-14 sm:py-20 bg-background">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-6xl">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 mx-auto">
-          {/* Contact Information */}
-          <div>
-            <Card className="h-full flex flex-col rounded-2xl border-border/70 bg-card shadow-[var(--shadow-sm)]">
-              <CardHeader className="px-7 lg:px-10 pt-7 lg:pt-10 pb-5">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
+          {/* Contact Information — Left 5 Cols */}
+          <div className="lg:col-span-5">
+            <Card className="h-full flex flex-col rounded-2xl border-border/75 bg-card shadow-[var(--shadow-sm)] py-0 gap-0">
+              <CardHeader className="px-6 sm:px-8 pt-6 sm:pt-8 pb-5 border-b border-border/60">
+                <p className="text-[11px] font-medium uppercase tracking-widest text-primary mb-1">
+                  {(
+                    {
+                      en: "Direct Studio Line",
+                      de: "Direkter Kontakt",
+                      fr: "Contact Direct",
+                      es: "Contacto Directo",
+                      ru: "Прямая связь",
+                      ro: "Contact Direct",
+                    } as Record<string, string>
+                  )[locale] || "Direct Studio Line"}
+                </p>
                 <CardTitle className="text-2xl sm:text-3xl font-serif font-normal text-left text-foreground leading-tight tracking-tight">
                   <h2>{tui("contact_information")}</h2>
                 </CardTitle>
               </CardHeader>
-              <CardContent className="flex-1 px-7 lg:px-10 pb-7 lg:pb-10 pt-0">
-                <div className="space-y-6 mt-2">
-                  <address className="not-italic space-y-6">
-                    <div className="flex items-start space-x-4 rtl:space-x-reverse">
-                      <div className="p-3 bg-primary/10 border border-primary/15 rounded-xl flex-shrink-0">
-                        <MapPin className="w-5 h-5 text-primary" />
-                      </div>
-                      <div className="flex-1 min-w-0 pt-0.5">
-                        <h3 className="text-xs font-medium text-muted-foreground mb-1">
+              <CardContent className="flex-1 flex flex-col justify-between px-6 sm:px-8 py-6 sm:py-7">
+                <div className="divide-y divide-border/60">
+                  <address className="not-italic divide-y divide-border/60">
+                    <div className="flex items-start gap-3.5 pb-4">
+                      <MapPin
+                        aria-hidden="true"
+                        className="w-4 h-4 text-primary/80 shrink-0 mt-1"
+                      />
+                      <div className="flex-1 min-w-0">
+                        <h3 className="text-[11px] font-medium uppercase tracking-widest text-muted-foreground mb-1">
                           {tui("location")}
                         </h3>
                         <a
                           href={GOOGLE_BUSINESS_PROFILE_URL}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-foreground hover:text-primary transition-colors font-medium text-sm sm:text-base leading-relaxed inline-flex items-baseline gap-1.5"
+                          className="text-foreground hover:text-primary transition-colors font-medium text-sm sm:text-base leading-relaxed inline-flex items-baseline gap-1.5 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                         >
                           <span>{addressString}</span>
-                          <ExternalLink className="w-3.5 h-3.5 shrink-0 opacity-70" />
+                          <ExternalLink
+                            aria-hidden="true"
+                            className="w-3.5 h-3.5 shrink-0 opacity-70"
+                          />
                         </a>
                       </div>
                     </div>
 
-                    <div className="flex items-start space-x-4 rtl:space-x-reverse">
-                      <div className="p-3 bg-primary/10 border border-primary/15 rounded-xl flex-shrink-0">
-                        <Mail className="w-5 h-5 text-primary" />
-                      </div>
-                      <div className="flex-1 min-w-0 pt-0.5">
-                        <h3 className="text-xs font-medium text-muted-foreground mb-1">
+                    <div className="flex items-start gap-3.5 py-4">
+                      <Mail
+                        aria-hidden="true"
+                        className="w-4 h-4 text-primary/80 shrink-0 mt-1"
+                      />
+                      <div className="flex-1 min-w-0">
+                        <h3 className="text-[11px] font-medium uppercase tracking-widest text-muted-foreground mb-1">
                           {tui("email")}
                         </h3>
                         <a
                           href={`mailto:${settings?.contact_email || t("info.email")}`}
-                          className="text-foreground hover:text-primary transition-colors text-sm sm:text-base break-all font-medium block"
+                          className="text-foreground hover:text-primary transition-colors text-sm sm:text-base break-all font-medium block rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                           onClick={() =>
                             import("@/lib/analytics").then(({ trackContact }) =>
                               trackContact("Email"),
@@ -108,17 +130,18 @@ export function ContactSection({ settings }: { settings?: any } = {}) {
                       </div>
                     </div>
 
-                    <div className="flex items-start space-x-4 rtl:space-x-reverse">
-                      <div className="p-3 bg-primary/10 border border-primary/15 rounded-xl flex-shrink-0">
-                        <Phone className="w-5 h-5 text-primary" />
-                      </div>
-                      <div className="flex-1 min-w-0 pt-0.5">
-                        <h3 className="text-xs font-medium text-muted-foreground mb-1">
+                    <div className="flex items-start gap-3.5 py-4">
+                      <Phone
+                        aria-hidden="true"
+                        className="w-4 h-4 text-primary/80 shrink-0 mt-1"
+                      />
+                      <div className="flex-1 min-w-0">
+                        <h3 className="text-[11px] font-medium uppercase tracking-widest text-muted-foreground mb-1">
                           {tui("phone")}
                         </h3>
                         <a
                           href={`tel:${settings?.contact_phone || t("info.phone")}`}
-                          className="text-foreground hover:text-primary transition-colors text-sm sm:text-base phone-number font-medium block tabular-nums"
+                          className="text-foreground hover:text-primary transition-colors text-sm sm:text-base phone-number font-medium block tabular-nums rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                           onClick={() =>
                             import("@/lib/analytics").then(({ trackContact }) =>
                               trackContact("Phone"),
@@ -131,79 +154,80 @@ export function ContactSection({ settings }: { settings?: any } = {}) {
                     </div>
                   </address>
 
-                  <div className="flex items-start space-x-4 rtl:space-x-reverse">
-                    <div className="p-3 bg-primary/10 border border-primary/15 rounded-xl flex-shrink-0">
-                      <Clock className="w-5 h-5 text-primary" />
-                    </div>
-                    <div className="flex-1 min-w-0 pt-0.5">
-                      <h3 className="text-xs font-medium text-muted-foreground mb-1">
+                  <div className="flex items-start gap-3.5 pt-4">
+                    <Clock
+                      aria-hidden="true"
+                      className="w-4 h-4 text-primary/80 shrink-0 mt-1"
+                    />
+                    <div className="flex-1 min-w-0">
+                      <h3 className="text-[11px] font-medium uppercase tracking-widest text-muted-foreground mb-1">
                         {tui("availability")}
                       </h3>
-                      <p className="text-foreground font-medium text-sm sm:text-base">
+                      <p className="text-foreground font-medium text-sm sm:text-base tabular-nums">
                         {settings?.working_hours?.[locale] ||
                           settings?.working_hours?.en ||
                           t("info.hours")}
                       </p>
                     </div>
                   </div>
+                </div>
 
-                  <div className="pt-5 border-t border-border/60 space-y-3.5">
+                <div className="mt-6 pt-5 border-t border-border/60 space-y-3.5">
+                  <a
+                    href={whatsappHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() =>
+                      import("@/lib/analytics").then(({ trackContact }) =>
+                        trackContact("whatsapp"),
+                      )
+                    }
+                    className={cn(
+                      buttonVariants({ size: "lg" }),
+                      "w-full h-12 rounded-full font-medium bg-whatsapp hover:bg-whatsapp/90 text-white shadow-[var(--shadow-sm)]",
+                    )}
+                  >
+                    <WhatsApp aria-hidden="true" className="w-5 h-5 mr-2" />
+                    <span>{whatsappCtaLabel}</span>
+                  </a>
+
+                  <div className="flex flex-wrap gap-2">
                     <a
-                      href={whatsappHref}
+                      href={instagramUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      onClick={() =>
-                        import("@/lib/analytics").then(({ trackContact }) =>
-                          trackContact("whatsapp"),
-                        )
-                      }
-                      className={cn(
-                        buttonVariants({ size: "lg" }),
-                        "w-full h-12 rounded-full font-medium bg-whatsapp hover:bg-whatsapp/90 text-white shadow-[var(--shadow-sm)]",
-                      )}
+                      className="inline-flex items-center gap-2 rounded-full border border-border/75 bg-background px-3.5 py-2 text-xs font-medium text-foreground hover:border-primary/40 hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                     >
-                      <WhatsApp className="w-5 h-5 mr-2" />
-                      <span>{whatsappCtaLabel}</span>
+                      <Instagram aria-hidden="true" className="w-3.5 h-3.5" />
+                      <span>@istanbulportrait</span>
                     </a>
-
-                    <div className="flex flex-wrap gap-2">
-                      <a
-                        href={instagramUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 rounded-full border border-border/70 bg-background px-3.5 py-2 text-xs sm:text-sm font-medium text-foreground hover:border-primary/40 hover:text-primary transition-colors"
-                      >
-                        <Instagram className="w-4 h-4" />
-                        <span>@istanbulportrait</span>
-                      </a>
-                      <a
-                        href={facebookUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 rounded-full border border-border/70 bg-background px-3.5 py-2 text-xs sm:text-sm font-medium text-foreground hover:border-primary/40 hover:text-primary transition-colors"
-                      >
-                        <Facebook className="w-4 h-4" />
-                        <span>Facebook</span>
-                      </a>
-                      <a
-                        href={GOOGLE_BUSINESS_PROFILE_URL}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 rounded-full border border-border/70 bg-background px-3.5 py-2 text-xs sm:text-sm font-medium text-foreground hover:border-primary/40 hover:text-primary transition-colors"
-                      >
-                        <Google className="w-4 h-4" />
-                        <span>Google Business</span>
-                      </a>
-                    </div>
+                    <a
+                      href={facebookUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 rounded-full border border-border/75 bg-background px-3.5 py-2 text-xs font-medium text-foreground hover:border-primary/40 hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                    >
+                      <Facebook aria-hidden="true" className="w-3.5 h-3.5" />
+                      <span>Facebook</span>
+                    </a>
+                    <a
+                      href={GOOGLE_BUSINESS_PROFILE_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 rounded-full border border-border/75 bg-background px-3.5 py-2 text-xs font-medium text-foreground hover:border-primary/40 hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                    >
+                      <Google aria-hidden="true" className="w-3.5 h-3.5" />
+                      <span>Google Business</span>
+                    </a>
                   </div>
                 </div>
               </CardContent>
             </Card>
           </div>
 
-          {/* Dynamic Map Embed */}
-          <div className="h-full min-h-[360px] lg:min-h-full">
-            <Card className="h-full w-full rounded-2xl border-border/70 bg-card shadow-[var(--shadow-sm)] overflow-hidden flex p-0">
+          {/* Dynamic Map Embed — Right 7 Cols */}
+          <div className="lg:col-span-7 min-h-[380px] lg:min-h-full">
+            <Card className="h-full w-full rounded-2xl border-border/75 bg-card shadow-[var(--shadow-sm)] overflow-hidden flex p-0">
               <iframe
                 src={mapUrl}
                 title={
@@ -211,7 +235,7 @@ export function ContactSection({ settings }: { settings?: any } = {}) {
                 }
                 width="100%"
                 height="100%"
-                className="w-full h-full border-0 min-h-[360px] lg:min-h-full object-cover"
+                className="w-full h-full border-0 min-h-[380px] lg:min-h-full object-cover"
                 allowFullScreen
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"

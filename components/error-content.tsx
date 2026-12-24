@@ -116,7 +116,7 @@ export function ErrorContent({ error, reset }: ErrorContentProps) {
       role="alert"
       className="container flex items-center justify-center min-h-[80vh] px-4 py-12"
     >
-      <Card className="w-full max-w-md border shadow-lg">
+      <Card className="w-full max-w-md rounded-2xl border-border/70 bg-card shadow-[var(--shadow-md)]">
         <CardHeader className="text-center space-y-4 pb-2">
           <div className="mx-auto w-14 h-14 bg-destructive/10 rounded-full flex items-center justify-center">
             <AlertTriangle
@@ -127,7 +127,7 @@ export function ErrorContent({ error, reset }: ErrorContentProps) {
           <CardTitle className="text-2xl sm:text-3xl font-serif font-normal text-foreground tracking-tight">
             {copy.title}
           </CardTitle>
-          <p className="text-muted-foreground font-light text-sm sm:text-base leading-relaxed">
+          <p className="text-muted-foreground text-sm sm:text-base leading-relaxed">
             {copy.description}
           </p>
         </CardHeader>
@@ -164,7 +164,10 @@ export function ErrorContent({ error, reset }: ErrorContentProps) {
 
         <CardFooter className="flex flex-col gap-3 pt-2">
           <div className="flex flex-col sm:flex-row gap-3 w-full justify-center">
-            <Button onClick={reset} className="w-full sm:w-auto h-11 gap-2">
+            <Button
+              onClick={reset}
+              className="w-full sm:w-auto h-11 rounded-full gap-2 px-6"
+            >
               <RefreshCw className="w-4 h-4" aria-hidden="true" />
               {copy.retry}
             </Button>
@@ -172,7 +175,7 @@ export function ErrorContent({ error, reset }: ErrorContentProps) {
               nativeButton={false}
               variant="outline"
               render={<Link href="/" />}
-              className="w-full sm:w-auto h-11 gap-2"
+              className="w-full sm:w-auto h-11 rounded-full gap-2 px-6"
             >
               <Home className="w-4 h-4" aria-hidden="true" />
               {copy.home}

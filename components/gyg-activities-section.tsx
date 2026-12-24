@@ -17,18 +17,18 @@ export function GygActivitiesSection() {
   const gygLocaleCode = localeMap[locale] || "en-US";
 
   return (
-    <section className="py-12 sm:py-16 bg-background border-t border-border/30">
+    <section className="py-14 sm:py-20 bg-background border-t border-border/60">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-12">
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif mb-3 font-normal text-foreground leading-tight tracking-tight">
+          <h2 className="text-fluid-h2 font-serif mb-3 font-normal text-foreground text-balance">
             {t("gyg_title")}
           </h2>
-          <p className="text-muted-foreground font-light text-base sm:text-lg max-w-xl mx-auto leading-relaxed">
+          <p className="text-muted-foreground text-base sm:text-lg max-w-[60ch] mx-auto leading-relaxed">
             {t("gyg_subtitle")}
           </p>
         </div>
 
-        <div className="w-full mx-auto overflow-hidden rounded-2xl bg-white shadow-sm border border-border/50">
+        <div className="w-full mx-auto overflow-hidden rounded-2xl bg-white shadow-[var(--shadow-sm)] border border-border/70">
           <div
             data-gyg-href="https://widget.getyourguide.com/default/activities.frame"
             data-gyg-locale-code={gygLocaleCode}

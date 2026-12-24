@@ -91,7 +91,7 @@ export function MultilingualCookieConsent({
     <div
       ref={bannerRef}
       id="multilingual-cookie-consent-banner"
-      className="fixed bottom-0 left-0 right-0 bg-background/95 backdrop-blur-sm border-t p-4 z-50 shadow-lg"
+      className="fixed bottom-0 left-0 right-0 bg-background/95 backdrop-blur-sm border-t p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] z-50 shadow-lg"
       dir="ltr"
     >
       <div className="container mx-auto max-w-6xl">

@@ -7,9 +7,15 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 
+interface FAQItem {
+  id: string;
+  question: string;
+  answer: string;
+}
+
 interface FAQSectionProps {
   header?: React.ReactNode;
-  dynamicFaqs?: any[] | null;
+  dynamicFaqs?: FAQItem[] | null;
 }
 
 export function FAQSection({ header, dynamicFaqs }: FAQSectionProps) {
@@ -23,12 +29,20 @@ export function FAQSection({ header, dynamicFaqs }: FAQSectionProps) {
         {header}
 
         <div className="mx-auto">
-          <Accordion className="w-full bg-card border-border/70 rounded-2xl shadow-[var(--shadow-sm)]">
-            {dynamicFaqs.map((faq) => (
+          <Accordion className="w-full bg-card border border-border/70 rounded-2xl shadow-[var(--shadow-sm)] overflow-hidden">
+            {dynamicFaqs.map((faq, idx) => (
               <AccordionItem key={faq.id} value={faq.id}>
                 <AccordionTrigger className="text-left hover:text-primary transition-colors py-4 sm:py-5 px-5 sm:px-6">
-                  <span className="font-serif font-normal text-base sm:text-lg lg:text-xl text-foreground text-left tracking-tight">
-                    {faq.question}
+                  <span className="flex items-baseline gap-3 text-left">
+                    <span
+                      aria-hidden="true"
+                      className="text-xs font-medium text-muted-foreground/70 tabular-nums shrink-0"
+                    >
+                      {String(idx + 1).padStart(2, "0")}
+                    </span>
+                    <span className="font-serif font-normal text-base sm:text-lg lg:text-xl text-foreground tracking-tight">
+                      {faq.question}
+                    </span>
                   </span>
                 </AccordionTrigger>
                 <AccordionContent className="text-muted-foreground text-base leading-relaxed max-w-3xl px-5 sm:px-6 pb-5 sm:pb-6">

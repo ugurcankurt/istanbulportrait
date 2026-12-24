@@ -1,4 +1,4 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Star } from "lucide-react";
 import NextLink from "next/link";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 export const revalidate = 60;
@@ -204,6 +204,95 @@ export default async function HomePage({
   const aboutParentSlug =
     pagesContentService.getCorePageSegment(aboutParent || "about", locale) ||
     "about";
+
+  const homeEyebrowsByLocale: Record<
+    string,
+    {
+      packages: string;
+      process: string;
+      locations: string;
+      portfolio: string;
+      instagram: string;
+      faq: string;
+      faqContact: string;
+      reviews: string;
+      blog: string;
+    }
+  > = {
+    en: {
+      packages: "Curated Sessions",
+      process: "The Process",
+      locations: "Photo Spots",
+      portfolio: "Selected Work",
+      instagram: "Latest Stories",
+      faq: "FAQ",
+      faqContact: "Ask a question",
+      reviews: "Verified Reviews",
+      blog: "Journal & Guides",
+    },
+    de: {
+      packages: "Ausgewählte Pakete",
+      process: "Ablauf",
+      locations: "Foto-Spots",
+      portfolio: "Ausgewählte Arbeiten",
+      instagram: "Aktuelle Einblicke",
+      faq: "FAQ",
+      faqContact: "Frage stellen",
+      reviews: "Verifizierte Bewertungen",
+      blog: "Journal & Guides",
+    },
+    fr: {
+      packages: "Séances Sélectionnées",
+      process: "Comment ça marche",
+      locations: "Lieux Photo",
+      portfolio: "Sélection",
+      instagram: "Dernières Histoires",
+      faq: "FAQ",
+      faqContact: "Poser une question",
+      reviews: "Avis Vérifiés",
+      blog: "Journal & Guides",
+    },
+    es: {
+      packages: "Sesiones Seleccionadas",
+      process: "El Proceso",
+      locations: "Lugares de Fotos",
+      portfolio: "Trabajo Destacado",
+      instagram: "Últimas Historias",
+      faq: "FAQ",
+      faqContact: "Hacer una consulta",
+      reviews: "Reseñas Verificadas",
+      blog: "Diario y Guías",
+    },
+    ru: {
+      packages: "Популярные пакеты",
+      process: "Как проходит съёмка",
+      locations: "Локации",
+      portfolio: "Избранные работы",
+      instagram: "Последние кадры",
+      faq: "Частые вопросы",
+      faqContact: "Задать вопрос",
+      reviews: "Отзывы клиентов",
+      blog: "Журнал и гиды",
+    },
+    ro: {
+      packages: "Ședințe Selectate",
+      process: "Cum funcționează",
+      locations: "Locații Foto",
+      portfolio: "Portofoliu Selectat",
+      instagram: "Ultimele Povești",
+      faq: "Întrebări frecvente",
+      faqContact: "Pune o întrebare",
+      reviews: "Recenzii Verificate",
+      blog: "Jurnal & Ghiduri",
+    },
+  };
+  const homeEyebrows = homeEyebrowsByLocale[locale] || homeEyebrowsByLocale.en;
+  const contactParent = pageMap.get("contact");
+  const contactParentSlug =
+    pagesContentService.getCorePageSegment(
+      contactParent || "contact",
+      locale,
+    ) || "contact";
 
   const getDynamicTitle = (slug: string, fallback: string) => {
     const page = pageMap.get(slug);
@@ -424,28 +513,40 @@ export default async function HomePage({
             activeDiscounts={activeDiscounts}
             parentSlug={packagesParentSlug}
             header={
-              <div key="packages-header" className="text-left mb-8 sm:mb-10">
-                <h2 className="text-fluid-h2 font-serif font-normal text-foreground mb-2.5">
-                  {getDynamicTitle("home-packages", tPackages("title"))}
-                </h2>
-                <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-[65ch]">
-                  {getDynamicSubtitle("home-packages", tPackages("subtitle"))}
-                </p>
+              <div
+                key="packages-header"
+                className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-6 mb-8 sm:mb-10 border-b border-border/60"
+              >
+                <div className="space-y-2 max-w-3xl">
+                  <p className="text-[11px] font-medium uppercase tracking-widest text-primary">
+                    {homeEyebrows.packages}
+                  </p>
+                  <h2 className="text-fluid-h2 font-serif font-normal text-foreground text-balance">
+                    {getDynamicTitle("home-packages", tPackages("title"))}
+                  </h2>
+                  <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-[60ch]">
+                    {getDynamicSubtitle("home-packages", tPackages("subtitle"))}
+                  </p>
+                </div>
+
+                <NextLink
+                  href={`/${locale}/${packagesParentSlug}`}
+                  className="group inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline underline-offset-4 shrink-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                >
+                  <span>{tHomeSeo("packages_cta")}</span>
+                  <ArrowRight
+                    aria-hidden="true"
+                    className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none rtl:rotate-180"
+                  />
+                </NextLink>
               </div>
             }
           />
-          <div className="container mx-auto px-4 sm:px-6 lg:px-8 pb-8 sm:pb-10">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-border/40 pt-6">
-              <p className="text-sm sm:text-base text-muted-foreground leading-relaxed max-w-[65ch]">
+          <div className="container mx-auto px-4 sm:px-6 lg:px-8 -mt-4 sm:-mt-8 pb-12 sm:pb-16">
+            <div className="border-t border-border/60 pt-5">
+              <p className="text-sm text-muted-foreground leading-relaxed max-w-[65ch]">
                 {tHomeSeo("packages_note")}
               </p>
-              <NextLink
-                href={`/${locale}/${packagesParentSlug}`}
-                className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline underline-offset-4 shrink-0"
-              >
-                <span>{tHomeSeo("packages_cta")}</span>
-                <ArrowRight className="w-4 h-4 rtl:rotate-180" />
-              </NextLink>
             </div>
           </div>
         </div>
@@ -453,16 +554,31 @@ export default async function HomePage({
         {/* High-E-E-A-T Editorial Process & Query Fan-Out Section (SSR Visible) */}
         <section
           id="how-istanbul-photoshoot-works"
-          className="py-16 sm:py-24 border-y border-border/60 bg-muted/20"
+          className="py-14 sm:py-20 border-y border-border/60 bg-muted/15"
         >
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-left max-w-4xl mb-8 sm:mb-10">
-              <h2 className="text-fluid-h2 font-serif font-normal text-foreground mb-2.5">
-                {tHomeSeo("editorial_title")}
-              </h2>
-              <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-[65ch]">
-                {tHomeSeo("editorial_subtitle")}
-              </p>
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-6 mb-8 sm:mb-10 border-b border-border/60">
+              <div className="space-y-2 max-w-3xl">
+                <p className="text-[11px] font-medium uppercase tracking-widest text-primary">
+                  {homeEyebrows.process}
+                </p>
+                <h2 className="text-fluid-h2 font-serif font-normal text-foreground text-balance">
+                  {tHomeSeo("editorial_title")}
+                </h2>
+                <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-[60ch]">
+                  {tHomeSeo("editorial_subtitle")}
+                </p>
+              </div>
+              <NextLink
+                href={`/${locale}/${aboutParentSlug}`}
+                className="group inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline underline-offset-4 shrink-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              >
+                <span>{tHomeSeo("editorial_about_cta")}</span>
+                <ArrowRight
+                  aria-hidden="true"
+                  className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none rtl:rotate-180"
+                />
+              </NextLink>
             </div>
 
             <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-10">
@@ -490,9 +606,9 @@ export default async function HomePage({
               ].map((step) => (
                 <li
                   key={step.title}
-                  className="border-t border-border/80 pt-5 flex flex-col"
+                  className="border-t border-border/75 pt-5 flex flex-col"
                 >
-                  <span className="font-mono text-xs text-primary/80 tabular-nums mb-3">
+                  <span className="text-xs font-medium tracking-widest text-primary/75 tabular-nums mb-3">
                     {step.num}
                   </span>
                   <h3 className="text-lg sm:text-xl font-serif font-normal text-foreground tracking-tight mb-2">
@@ -504,32 +620,37 @@ export default async function HomePage({
                 </li>
               ))}
             </ol>
-
-            <div className="mt-10 pt-6 border-t border-border/50 flex justify-end">
-              <NextLink
-                href={`/${locale}/${aboutParentSlug}`}
-                className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline underline-offset-4 shrink-0"
-              >
-                <span>{tHomeSeo("editorial_about_cta")}</span>
-                <ArrowRight className="w-4 h-4 rtl:rotate-180" />
-              </NextLink>
-            </div>
           </div>
         </section>
 
         {slimLocations.length > 0 && (
           <section
             id="istanbul-locations"
-            className="py-16 sm:py-20 section-contain-auto"
+            className="py-14 sm:py-20 section-contain-auto"
           >
             <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="text-left mb-8 sm:mb-10">
-                <h2 className="text-fluid-h2 font-serif font-normal text-foreground mb-2.5">
-                  {tHomeSeo("locations_title")}
-                </h2>
-                <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-[65ch]">
-                  {tHomeSeo("locations_subtitle")}
-                </p>
+              <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-6 mb-8 sm:mb-10 border-b border-border/60">
+                <div className="space-y-2 max-w-3xl">
+                  <p className="text-[11px] font-medium uppercase tracking-widest text-primary">
+                    {homeEyebrows.locations}
+                  </p>
+                  <h2 className="text-fluid-h2 font-serif font-normal text-foreground text-balance">
+                    {tHomeSeo("locations_title")}
+                  </h2>
+                  <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-[60ch]">
+                    {tHomeSeo("locations_subtitle")}
+                  </p>
+                </div>
+                <NextLink
+                  href={`/${locale}/${locationsParentSlug}`}
+                  className="group inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline underline-offset-4 shrink-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                >
+                  <span>{tHomeSeo("locations_cta")}</span>
+                  <ArrowRight
+                    aria-hidden="true"
+                    className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none rtl:rotate-180"
+                  />
+                </NextLink>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5 lg:gap-6">
@@ -544,17 +665,10 @@ export default async function HomePage({
                 ))}
               </div>
 
-              <div className="mt-6 sm:mt-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-border/40 pt-6">
-                <p className="text-sm sm:text-base text-muted-foreground leading-relaxed max-w-[65ch]">
+              <div className="mt-8 border-t border-border/60 pt-5">
+                <p className="text-sm text-muted-foreground leading-relaxed max-w-[65ch]">
                   {tHomeSeo("locations_editorial")}
                 </p>
-                <NextLink
-                  href={`/${locale}/${locationsParentSlug}`}
-                  className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline underline-offset-4 shrink-0"
-                >
-                  <span>{tHomeSeo("locations_cta")}</span>
-                  <ArrowRight className="w-4 h-4" />
-                </NextLink>
               </div>
             </div>
           </section>
@@ -565,13 +679,21 @@ export default async function HomePage({
             locale={locale}
             packages={istanbulPackages}
             header={
-              <div key="gallery-header" className="text-left mb-8 sm:mb-10">
-                <h2 className="text-fluid-h2 font-serif font-normal text-foreground mb-2.5">
-                  {getDynamicTitle("home-portfolio", tGallery("title"))}
-                </h2>
-                <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-[65ch]">
-                  {getDynamicSubtitle("home-portfolio", tGallery("subtitle"))}
-                </p>
+              <div
+                key="gallery-header"
+                className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-6 mb-8 sm:mb-10 border-b border-border/60"
+              >
+                <div className="space-y-2 max-w-3xl">
+                  <p className="text-[11px] font-medium uppercase tracking-widest text-primary">
+                    {homeEyebrows.portfolio}
+                  </p>
+                  <h2 className="text-fluid-h2 font-serif font-normal text-foreground text-balance">
+                    {getDynamicTitle("home-portfolio", tGallery("title"))}
+                  </h2>
+                  <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-[60ch]">
+                    {getDynamicSubtitle("home-portfolio", tGallery("subtitle"))}
+                  </p>
+                </div>
               </div>
             }
           />
@@ -581,13 +703,21 @@ export default async function HomePage({
           <InstagramFeed
             instagramUrl={settings.instagram_url}
             header={
-              <div key="instagram-header" className="text-left mb-8 sm:mb-10">
-                <h2 className="text-fluid-h2 font-serif font-normal text-foreground mb-2.5">
-                  {getDynamicTitle(
-                    "home-instagram",
-                    tUi("instagram_feed.title"),
-                  )}
-                </h2>
+              <div
+                key="instagram-header"
+                className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-6 mb-8 sm:mb-10 border-b border-border/60"
+              >
+                <div className="space-y-2 max-w-3xl">
+                  <p className="text-[11px] font-medium uppercase tracking-widest text-primary">
+                    {homeEyebrows.instagram}
+                  </p>
+                  <h2 className="text-fluid-h2 font-serif font-normal text-foreground text-balance">
+                    {getDynamicTitle(
+                      "home-instagram",
+                      tUi("instagram_feed.title"),
+                    )}
+                  </h2>
+                </div>
                 {(() => {
                   const igHandle = settings.instagram_url
                     ?.trim()
@@ -603,9 +733,7 @@ export default async function HomePage({
                   );
                   if (!igHandle) {
                     return igText ? (
-                      <p className="text-base sm:text-lg text-muted-foreground max-w-[65ch]">
-                        {igText}
-                      </p>
+                      <p className="text-sm text-muted-foreground">{igText}</p>
                     ) : null;
                   }
                   return (
@@ -613,9 +741,13 @@ export default async function HomePage({
                       href={`https://www.instagram.com/${encodeURIComponent(igHandle)}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-base sm:text-lg text-muted-foreground hover:text-primary transition-colors max-w-[65ch]"
+                      className="group inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline underline-offset-4 shrink-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                     >
-                      {igText}
+                      <span>{igText}</span>
+                      <ArrowRight
+                        aria-hidden="true"
+                        className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none rtl:rotate-180"
+                      />
                     </a>
                   );
                 })()}
@@ -628,13 +760,31 @@ export default async function HomePage({
           <FAQSection
             dynamicFaqs={dynamicFaqs}
             header={
-              <div key="faq-header" className="text-left mb-8 sm:mb-10">
-                <h2 className="text-fluid-h2 font-serif font-normal text-foreground mb-2.5">
-                  {getDynamicTitle("home-faq", tFaq("title"))}
-                </h2>
-                <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-[65ch]">
-                  {getDynamicSubtitle("home-faq", tFaq("subtitle"))}
-                </p>
+              <div
+                key="faq-header"
+                className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-6 mb-8 sm:mb-10 border-b border-border/60"
+              >
+                <div className="space-y-2 max-w-3xl">
+                  <p className="text-[11px] font-medium uppercase tracking-widest text-primary">
+                    {homeEyebrows.faq}
+                  </p>
+                  <h2 className="text-fluid-h2 font-serif font-normal text-foreground text-balance">
+                    {getDynamicTitle("home-faq", tFaq("title"))}
+                  </h2>
+                  <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-[60ch]">
+                    {getDynamicSubtitle("home-faq", tFaq("subtitle"))}
+                  </p>
+                </div>
+                <NextLink
+                  href={`/${locale}/${contactParentSlug}`}
+                  className="group inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline underline-offset-4 shrink-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                >
+                  <span>{homeEyebrows.faqContact}</span>
+                  <ArrowRight
+                    aria-hidden="true"
+                    className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none rtl:rotate-180"
+                  />
+                </NextLink>
               </div>
             }
           />
@@ -644,13 +794,36 @@ export default async function HomePage({
           <ReviewsSection
             locale={locale}
             header={
-              <div key="reviews-header" className="text-left mb-8 sm:mb-10">
-                <h2 className="text-fluid-h2 font-serif font-normal text-foreground mb-2.5">
-                  {getDynamicTitle("home-reviews", tReviews("title"))}
-                </h2>
-                <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-[65ch]">
-                  {getDynamicSubtitle("home-reviews", tReviews("subtitle"))}
-                </p>
+              <div
+                key="reviews-header"
+                className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-6 mb-8 sm:mb-10 border-b border-border/60"
+              >
+                <div className="space-y-2 max-w-3xl">
+                  <p className="text-[11px] font-medium uppercase tracking-widest text-primary">
+                    {homeEyebrows.reviews}
+                  </p>
+                  <h2 className="text-fluid-h2 font-serif font-normal text-foreground text-balance">
+                    {getDynamicTitle("home-reviews", tReviews("title"))}
+                  </h2>
+                  <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-[60ch]">
+                    {getDynamicSubtitle("home-reviews", tReviews("subtitle"))}
+                  </p>
+                </div>
+                {aggregateRating && aggregateRating.count > 0 && (
+                  <div className="inline-flex items-center gap-2 text-sm text-muted-foreground tabular-nums shrink-0">
+                    <Star
+                      aria-hidden="true"
+                      className="w-4 h-4 fill-primary text-primary"
+                    />
+                    <span className="font-semibold text-foreground">
+                      {aggregateRating.average.toFixed(1)}
+                    </span>
+                    <span aria-hidden="true" className="text-border">
+                      ·
+                    </span>
+                    <span>({aggregateRating.count})</span>
+                  </div>
+                )}
               </div>
             }
           />
@@ -659,16 +832,31 @@ export default async function HomePage({
         {recentBlogPosts.length > 0 && (
           <section
             id="istanbul-guides"
-            className="py-16 sm:py-20 section-contain-auto"
+            className="py-14 sm:py-20 border-t border-border/60 section-contain-auto"
           >
             <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="text-left max-w-4xl mb-8 sm:mb-10">
-                <h2 className="text-fluid-h2 font-serif font-normal text-foreground mb-2.5">
-                  {tHomeSeo("blog_title")}
-                </h2>
-                <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-[65ch]">
-                  {tHomeSeo("blog_subtitle")}
-                </p>
+              <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-6 mb-8 sm:mb-10 border-b border-border/60">
+                <div className="space-y-2 max-w-3xl">
+                  <p className="text-[11px] font-medium uppercase tracking-widest text-primary">
+                    {homeEyebrows.blog}
+                  </p>
+                  <h2 className="text-fluid-h2 font-serif font-normal text-foreground text-balance">
+                    {tHomeSeo("blog_title")}
+                  </h2>
+                  <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-[60ch]">
+                    {tHomeSeo("blog_subtitle")}
+                  </p>
+                </div>
+                <NextLink
+                  href={`/${locale}/${blogParentSlug}`}
+                  className="group inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline underline-offset-4 shrink-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                >
+                  <span>{tHomeSeo("blog_cta")}</span>
+                  <ArrowRight
+                    aria-hidden="true"
+                    className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none rtl:rotate-180"
+                  />
+                </NextLink>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -681,16 +869,6 @@ export default async function HomePage({
                     headingLevel="h3"
                   />
                 ))}
-              </div>
-
-              <div className="mt-6 sm:mt-8 pt-6 border-t border-border/40 flex justify-end">
-                <NextLink
-                  href={`/${locale}/${blogParentSlug}`}
-                  className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline underline-offset-4 shrink-0"
-                >
-                  <span>{tHomeSeo("blog_cta")}</span>
-                  <ArrowRight className="w-4 h-4 rtl:rotate-180" />
-                </NextLink>
               </div>
             </div>
           </section>

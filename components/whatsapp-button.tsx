@@ -212,8 +212,10 @@ export function WhatsAppButton({
         target="_blank"
         rel="noopener noreferrer"
         className={cn(
-          "relative group transition-transform duration-300 ease-out active:scale-95",
-          isMinimized && mounted && isMobile ? "translate-x-0" : "",
+          "relative group rounded-full transition-transform duration-300 ease-out motion-reduce:transition-none active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+          isMinimized && mounted && isMobile
+            ? "translate-x-0 rounded-l-2xl rounded-r-none"
+            : "",
         )}
         aria-label={t("tooltip")}
         onClick={() => {
@@ -225,9 +227,8 @@ export function WhatsAppButton({
       >
         <div
           className={cn(
-            "relative flex items-center justify-center shadow-[var(--shadow-md)] transition-[width,height,transform,border-radius] duration-300 overflow-hidden",
-            "bg-whatsapp text-white ring-1 ring-black/10",
-            !isMinimized && "group-hover:scale-105",
+            "relative flex items-center justify-center shadow-[var(--shadow-md)] transition-[width,height,background-color,border-radius] duration-300 motion-reduce:transition-none overflow-hidden",
+            "bg-whatsapp hover:bg-whatsapp/90 text-white ring-1 ring-black/10",
             mounted && isMobile
               ? isMinimized
                 ? "w-12 h-[60px] rounded-l-2xl rounded-r-none"
@@ -235,12 +236,9 @@ export function WhatsAppButton({
               : "w-14 h-14 rounded-full",
           )}
         >
-          {/* Glassmorphism shine effect */}
-          <div className="absolute inset-0 bg-gradient-to-tr from-primary/20 to-transparent pointer-events-none" />
-
           <WhatsAppIcon
             className={cn(
-              "text-white z-10 drop-shadow-md transition-transform duration-200",
+              "text-white z-10",
               mounted && isMobile
                 ? isMinimized
                   ? "w-6 h-6"

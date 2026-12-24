@@ -1,4 +1,13 @@
-import { ArrowRight } from "lucide-react";
+import {
+  ArrowRight,
+  Banknote,
+  BookOpen,
+  Clock,
+  Image as ImageIcon,
+  MapPin,
+  Tag,
+  User2,
+} from "lucide-react";
 import NextLink from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -676,11 +685,97 @@ export async function PackageDetailPageContent({
   };
   const copy = guideCopyByLocale[locale] || guideCopyByLocale.en;
 
+  const planLabelsByLocale: Record<
+    string,
+    {
+      eyebrow: string;
+      kindLocation: string;
+      kindGuide: string;
+      kindPackages: string;
+      kindStudio: string;
+      actionExplore: string;
+      actionRead: string;
+      relatedEyebrow: string;
+      viewAllPackages: string;
+    }
+  > = {
+    en: {
+      eyebrow: "Local Planning",
+      kindLocation: "Location",
+      kindGuide: "Guide",
+      kindPackages: "Packages",
+      kindStudio: "Studio",
+      actionExplore: "Explore",
+      actionRead: "Read guide",
+      relatedEyebrow: "More Sessions",
+      viewAllPackages: "View all packages",
+    },
+    de: {
+      eyebrow: "Reiseplanung",
+      kindLocation: "Location",
+      kindGuide: "Guide",
+      kindPackages: "Pakete",
+      kindStudio: "Studio",
+      actionExplore: "Entdecken",
+      actionRead: "Guide lesen",
+      relatedEyebrow: "Weitere Shootings",
+      viewAllPackages: "Alle Pakete ansehen",
+    },
+    fr: {
+      eyebrow: "Préparation",
+      kindLocation: "Lieu",
+      kindGuide: "Guide",
+      kindPackages: "Forfaits",
+      kindStudio: "Studio",
+      actionExplore: "Découvrir",
+      actionRead: "Lire le guide",
+      relatedEyebrow: "Autres Séances",
+      viewAllPackages: "Voir tous les forfaits",
+    },
+    es: {
+      eyebrow: "Planificación",
+      kindLocation: "Ubicación",
+      kindGuide: "Guía",
+      kindPackages: "Paquetes",
+      kindStudio: "Estudio",
+      actionExplore: "Explorar",
+      actionRead: "Leer guía",
+      relatedEyebrow: "Más Sesiones",
+      viewAllPackages: "Ver todos los paquetes",
+    },
+    ru: {
+      eyebrow: "Планирование",
+      kindLocation: "Локация",
+      kindGuide: "Гид",
+      kindPackages: "Пакеты",
+      kindStudio: "Студия",
+      actionExplore: "Смотреть",
+      actionRead: "Читать гид",
+      relatedEyebrow: "Другие съёмки",
+      viewAllPackages: "Смотреть все пакеты",
+    },
+    ro: {
+      eyebrow: "Planificare",
+      kindLocation: "Locație",
+      kindGuide: "Ghid",
+      kindPackages: "Pachete",
+      kindStudio: "Studio",
+      actionExplore: "Explorează",
+      actionRead: "Citește ghidul",
+      relatedEyebrow: "Alte Ședințe",
+      viewAllPackages: "Vezi toate pachetele",
+    },
+  };
+  const planLabels = planLabelsByLocale[locale] || planLabelsByLocale.en;
+
   const contextualLinks = isRooftopPackage
     ? [
         {
           href: `/${locale}/${locationsSegment}/${suleymaniyeSeg}`,
           label: copy.suleymaniye,
+          kind: planLabels.kindLocation,
+          action: planLabels.actionExplore,
+          icon: MapPin,
         },
         {
           href:
@@ -688,6 +783,9 @@ export async function PackageDetailPageContent({
               ? `/${locale}/${blogSegment}/istanbul-rooftop-photoshoot-guide`
               : `/${locale}/${blogSegment}`,
           label: copy.rooftopGuide,
+          kind: planLabels.kindGuide,
+          action: planLabels.actionRead,
+          icon: BookOpen,
         },
         {
           href:
@@ -695,6 +793,9 @@ export async function PackageDetailPageContent({
               ? `/${locale}/${blogSegment}/istanbul-flying-dress-photoshoot`
               : `/${locale}/${blogSegment}`,
           label: copy.flyingDressGuide,
+          kind: planLabels.kindGuide,
+          action: planLabels.actionRead,
+          icon: BookOpen,
         },
         {
           href:
@@ -702,16 +803,25 @@ export async function PackageDetailPageContent({
               ? `/${locale}/${blogSegment}/istanbul-photographer-prices-guide`
               : `/${locale}/${parentSegment}`,
           label: copy.pricesGuide,
+          kind: planLabels.kindPackages,
+          action: planLabels.actionExplore,
+          icon: Tag,
         },
       ]
     : [
         {
           href: `/${locale}/${locationsSegment}`,
           label: copy.exploreLocations,
+          kind: planLabels.kindLocation,
+          action: planLabels.actionExplore,
+          icon: MapPin,
         },
         {
           href: `/${locale}/${parentSegment}/${rooftopPkgSeg}`,
           label: copy.rooftopPackages,
+          kind: planLabels.kindPackages,
+          action: planLabels.actionExplore,
+          icon: Tag,
         },
         {
           href:
@@ -719,10 +829,16 @@ export async function PackageDetailPageContent({
               ? `/${locale}/${blogSegment}/istanbul-photographer-prices-guide`
               : `/${locale}/${blogSegment}`,
           label: copy.planningGuide,
+          kind: planLabels.kindGuide,
+          action: planLabels.actionRead,
+          icon: BookOpen,
         },
         {
           href: `/${locale}/${aboutSegment}`,
           label: copy.meetPhotographer,
+          kind: planLabels.kindStudio,
+          action: planLabels.actionExplore,
+          icon: User2,
         },
       ];
 
@@ -752,113 +868,188 @@ export async function PackageDetailPageContent({
         whatsappNumber={settings.whatsapp_number}
       />
 
-      {/* Structured Package Quick Facts Table + SSR FAQ Section (matches FAQPage JSON-LD) */}
-      <section className="py-14 sm:py-16 border-t border-border/50 bg-muted/15">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-5xl space-y-10">
-          <div>
-            <h2 className="text-xl sm:text-2xl font-serif font-normal tracking-tight mb-4">
-              {pkgFactsAndFaq.factsTitle}
-            </h2>
-            <div className="overflow-x-auto rounded-2xl border border-border/50 bg-background/70 shadow-sm">
-              <table className="w-full text-left text-sm">
-                <thead className="border-b border-border/50 bg-muted/40 text-xs uppercase tracking-wider text-muted-foreground">
-                  <tr>
-                    <th className="px-4 py-3 font-medium">
-                      {pkgFactsAndFaq.colDetail}
-                    </th>
-                    <th className="px-4 py-3 font-medium">
-                      {pkgFactsAndFaq.colInfo}
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border/40">
-                  <tr>
-                    <td className="px-4 py-3 font-medium text-foreground">
-                      {pkgFactsAndFaq.rowDuration}
-                    </td>
-                    <td className="px-4 py-3 text-muted-foreground">{_dur}</td>
-                  </tr>
-                  <tr>
-                    <td className="px-4 py-3 font-medium text-foreground">
-                      {pkgFactsAndFaq.rowLocations}
-                    </td>
-                    <td className="px-4 py-3 text-muted-foreground">
-                      {pkgFactsAndFaq.locationsVal}
-                    </td>
-                  </tr>
-                  <tr>
-                    <td className="px-4 py-3 font-medium text-foreground">
-                      {pkgFactsAndFaq.rowDelivery}
-                    </td>
-                    <td className="px-4 py-3 text-muted-foreground">
-                      {pkgFactsAndFaq.deliveryVal}
-                    </td>
-                  </tr>
-                  <tr>
-                    <td className="px-4 py-3 font-medium text-foreground">
-                      {pkgFactsAndFaq.rowPrice}
-                    </td>
-                    <td className="px-4 py-3 text-muted-foreground">
-                      {pkgFactsAndFaq.priceVal}
-                    </td>
-                  </tr>
-                  <tr>
-                    <td className="px-4 py-3 font-medium text-foreground">
-                      {pkgFactsAndFaq.rowDeposit}
-                    </td>
-                    <td className="px-4 py-3 text-muted-foreground">
-                      {pkgFactsAndFaq.depositVal}
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
+      {/* Structured Package Quick Facts Sheet + SSR FAQ Ledger (matches FAQPage JSON-LD) */}
+      <section className="py-14 sm:py-20 border-t border-border/60 bg-muted/15 section-contain-auto">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 space-y-14 sm:space-y-20">
+          {/* Quick Facts — 4/8 Asymmetric Editorial Specification Sheet */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+            <div className="lg:col-span-4 lg:sticky lg:top-28 space-y-2.5">
+              <p className="text-[11px] font-medium uppercase tracking-widest text-primary">
+                {pkgFactsAndFaq.colDetail}
+              </p>
+              <h2 className="text-fluid-h2 font-serif font-normal text-foreground text-balance">
+                {pkgFactsAndFaq.factsTitle}
+              </h2>
+            </div>
+
+            <div className="lg:col-span-8">
+              <div className="overflow-hidden rounded-2xl border border-border/75 bg-card shadow-[var(--shadow-sm)]">
+                <table className="w-full text-left border-collapse">
+                  <thead className="sr-only">
+                    <tr>
+                      <th scope="col">{pkgFactsAndFaq.colDetail}</th>
+                      <th scope="col">{pkgFactsAndFaq.colInfo}</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border/60">
+                    {[
+                      {
+                        icon: Clock,
+                        label: pkgFactsAndFaq.rowDuration,
+                        value: _dur,
+                      },
+                      {
+                        icon: MapPin,
+                        label: pkgFactsAndFaq.rowLocations,
+                        value: pkgFactsAndFaq.locationsVal,
+                      },
+                      {
+                        icon: ImageIcon,
+                        label: pkgFactsAndFaq.rowDelivery,
+                        value: pkgFactsAndFaq.deliveryVal,
+                      },
+                      {
+                        icon: Tag,
+                        label: pkgFactsAndFaq.rowPrice,
+                        value: pkgFactsAndFaq.priceVal,
+                        emphasize: true,
+                      },
+                      {
+                        icon: Banknote,
+                        label: pkgFactsAndFaq.rowDeposit,
+                        value: pkgFactsAndFaq.depositVal,
+                      },
+                    ].map((row) => (
+                      <tr
+                        key={row.label}
+                        className="transition-colors hover:bg-muted/25"
+                      >
+                        <th
+                          scope="row"
+                          className="w-[42%] sm:w-[38%] px-5 sm:px-7 py-4 sm:py-4.5 text-xs font-medium uppercase tracking-wider text-muted-foreground align-middle"
+                        >
+                          <span className="inline-flex items-center gap-2.5">
+                            <row.icon
+                              aria-hidden="true"
+                              className="w-4 h-4 text-primary/75 shrink-0"
+                            />
+                            <span>{row.label}</span>
+                          </span>
+                        </th>
+                        <td
+                          className={`px-5 sm:px-7 py-4 sm:py-4.5 text-sm sm:text-base tabular-nums align-middle ${
+                            row.emphasize
+                              ? "font-serif font-medium text-foreground text-base sm:text-lg"
+                              : "font-medium text-foreground/90"
+                          }`}
+                        >
+                          {row.value}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
 
-          <div>
-            <h2 className="text-xl sm:text-2xl font-serif font-normal tracking-tight mb-5">
-              {pkgFactsAndFaq.faqTitle}
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
-              {pkgFactsAndFaq.faqs.map((faq) => (
-                <div
-                  key={faq.question}
-                  className="rounded-2xl border border-border/50 bg-background/70 p-5 shadow-sm"
+          {/* Package FAQ — 4/8 Asymmetric Editorial Hairline Ledger */}
+          <div className="pt-14 sm:pt-16 border-t border-border/60 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+            <div className="lg:col-span-4 lg:sticky lg:top-28 space-y-2.5">
+              <p className="text-[11px] font-medium uppercase tracking-widest text-primary">
+                FAQ
+              </p>
+              <h2 className="text-fluid-h2 font-serif font-normal text-foreground text-balance">
+                {pkgFactsAndFaq.faqTitle}
+              </h2>
+            </div>
+
+            <div className="lg:col-span-8">
+              <div className="rounded-2xl border border-border/75 bg-card shadow-[var(--shadow-sm)] divide-y divide-border/60 overflow-hidden">
+                {pkgFactsAndFaq.faqs.map((faq, idx) => (
+                  <div
+                    key={faq.question}
+                    className="p-5 sm:p-7 transition-colors hover:bg-muted/20"
+                  >
+                    <div className="flex items-baseline gap-3.5 sm:gap-4">
+                      <span
+                        aria-hidden="true"
+                        className="text-xs font-medium tracking-widest text-primary/75 tabular-nums shrink-0"
+                      >
+                        {String(idx + 1).padStart(2, "0")}
+                      </span>
+                      <div className="space-y-2 min-w-0">
+                        <h3 className="text-lg sm:text-xl font-serif font-normal text-foreground leading-snug tracking-tight">
+                          {faq.question}
+                        </h3>
+                        <p className="text-sm sm:text-base text-muted-foreground leading-relaxed max-w-[65ch]">
+                          {faq.answer}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="py-14 sm:py-20 border-t border-border/60 bg-background section-contain-auto">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+            <div className="lg:col-span-4 lg:sticky lg:top-28 space-y-2.5">
+              <p className="text-[11px] font-medium uppercase tracking-widest text-primary">
+                {planLabels.eyebrow}
+              </p>
+              <h2 className="text-fluid-h2 font-serif font-normal text-foreground text-balance">
+                {copy.heading}
+              </h2>
+            </div>
+
+            <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+              {contextualLinks.map((item, idx) => (
+                <NextLink
+                  key={item.href + item.label}
+                  href={item.href}
+                  className="group flex flex-col justify-between rounded-2xl border border-border/75 bg-card hover:border-primary/35 shadow-[var(--shadow-sm)] hover:shadow-[var(--shadow-md)] motion-safe:hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0 p-5 sm:p-6 transition-[border-color,box-shadow,transform] duration-300 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                 >
-                  <h3 className="text-base sm:text-lg font-serif font-normal text-foreground leading-snug mb-2">
-                    {faq.question}
-                  </h3>
-                  <p className="text-sm text-muted-foreground font-light leading-relaxed">
-                    {faq.answer}
-                  </p>
-                </div>
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-3">
+                      <span className="inline-flex items-center gap-2 text-[11px] font-medium uppercase tracking-widest text-muted-foreground tabular-nums">
+                        <span aria-hidden="true" className="text-primary/75">
+                          {String(idx + 1).padStart(2, "0")}
+                        </span>
+                        <span aria-hidden="true" className="text-border">
+                          ·
+                        </span>
+                        <span>{item.kind}</span>
+                      </span>
+                      <item.icon
+                        aria-hidden="true"
+                        className="h-4 w-4 text-primary/75 shrink-0"
+                      />
+                    </div>
+                    <h3 className="text-lg sm:text-xl font-serif font-normal text-foreground group-hover:text-primary transition-colors leading-snug tracking-tight mb-5">
+                      {item.label}
+                    </h3>
+                  </div>
+
+                  <div className="pt-3 border-t border-border/60 group-hover:border-primary/25 transition-colors flex items-center justify-between text-xs font-medium text-muted-foreground group-hover:text-foreground">
+                    <span>{item.action}</span>
+                    <ArrowRight
+                      aria-hidden="true"
+                      className="h-4 w-4 text-muted-foreground group-hover:text-primary group-hover:translate-x-0.5 shrink-0 transition-[transform,color] duration-200 motion-reduce:transition-none rtl:rotate-180"
+                    />
+                  </div>
+                </NextLink>
               ))}
             </div>
           </div>
         </div>
       </section>
-
-      <section className="py-14 sm:py-16 border-t border-border/50 bg-background">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-xl sm:text-2xl font-serif font-normal text-foreground tracking-tight mb-4">
-            {copy.heading}
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-            {contextualLinks.map((item) => (
-              <NextLink
-                key={item.href + item.label}
-                href={item.href}
-                className="flex items-center justify-between gap-2 rounded-xl border border-border/60 bg-muted/20 hover:bg-primary/5 hover:border-primary/30 px-4 py-3 text-sm font-medium text-foreground transition-colors"
-              >
-                <span>{item.label}</span>
-                <ArrowRight className="h-4 w-4 text-primary shrink-0 rtl:rotate-180" />
-              </NextLink>
-            ))}
-          </div>
-        </div>
-      </section>
       {relatedPackages.length > 0 && (
-        <div className="mt-0 sm:mt-8 border-t border-border/30 bg-muted/10">
+        <div className="border-t border-border/60 bg-muted/15 section-contain-auto">
           <PackagesSection
             dbPackages={relatedPackages}
             activeDiscounts={activeDiscounts}
@@ -867,11 +1058,26 @@ export async function PackageDetailPageContent({
             header={
               <div
                 key="related-packages-header"
-                className="text-center max-w-2xl mx-auto mb-6 sm:mb-10 pt-6 sm:pt-10"
+                className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 mb-8 sm:mb-10 border-b border-border/60"
               >
-                <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif mb-4 font-normal text-foreground leading-tight">
-                  {t("related_packages")}
-                </h2>
+                <div className="space-y-2">
+                  <p className="text-[11px] font-medium uppercase tracking-widest text-primary">
+                    {planLabels.relatedEyebrow}
+                  </p>
+                  <h2 className="text-fluid-h2 font-serif font-normal text-foreground text-balance">
+                    {t("related_packages")}
+                  </h2>
+                </div>
+                <NextLink
+                  href={`/${locale}/${parentSegment}`}
+                  className="group inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline underline-offset-4 shrink-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                >
+                  <span>{planLabels.viewAllPackages}</span>
+                  <ArrowRight
+                    aria-hidden="true"
+                    className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none rtl:rotate-180"
+                  />
+                </NextLink>
               </div>
             }
           />

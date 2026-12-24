@@ -246,7 +246,7 @@ export function Navigation({ dynamicNavData = {}, settings }: NavigationProps) {
             aria-label={t("myAccount") || "My Account"}
             className={cn(
               buttonVariants({ variant: "ghost", size: "sm" }),
-              "hidden lg:inline-flex h-11 w-11 p-0 hover:bg-muted/50 hover:scale-105 active:scale-95 transition-transform duration-200 border border-transparent hover:border-border/50",
+              "hidden lg:inline-flex h-11 w-11 p-0 hover:bg-muted/60 active:scale-[0.98] transition-[background-color,border-color,transform] duration-150 border border-transparent hover:border-border/50",
             )}
           >
             <User className="h-4 w-4" />
@@ -260,7 +260,7 @@ export function Navigation({ dynamicNavData = {}, settings }: NavigationProps) {
             <DialogTrigger
               className={cn(
                 buttonVariants({ variant: "ghost", size: "sm" }),
-                "h-11 px-3 hover:bg-muted/50 hover:scale-105 active:scale-95 transition-transform duration-200 gap-2 border border-transparent hover:border-border/50",
+                "h-11 px-3 hover:bg-muted/60 active:scale-[0.98] transition-[background-color,border-color,transform] duration-150 gap-2 border border-transparent hover:border-border/50",
               )}
               aria-label={`${locale.toUpperCase()} / ${currency} — ${t("selectLanguage")}`}
             >
@@ -382,7 +382,7 @@ export function Navigation({ dynamicNavData = {}, settings }: NavigationProps) {
             <SheetTrigger
               className={cn(
                 buttonVariants({ variant: "ghost", size: "sm" }),
-                "lg:hidden h-11 w-11 px-0 relative hover:scale-105 transition-transform duration-200",
+                "lg:hidden h-11 w-11 px-0 relative active:scale-[0.98] transition-[background-color,transform] duration-150",
               )}
               aria-label={openMenuLabel}
             >

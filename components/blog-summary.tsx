@@ -1,4 +1,3 @@
-import { Sparkles } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 interface BlogSummaryProps {
@@ -12,26 +11,19 @@ export function BlogSummary({ summary }: BlogSummaryProps) {
 
   return (
     <aside
-      aria-label="Article Summary"
-      className="my-8 rounded-4xl border border-white/10 dark:border-white/5 shadow-md bg-primary/5 backdrop-blur-md p-6 relative overflow-hidden"
+      aria-label={t("ai_overview")}
+      className="my-8 rounded-2xl border border-border/70 border-s-2 border-s-primary bg-card shadow-[var(--shadow-sm)] p-6 sm:p-7"
     >
-      {/* Decorative background element */}
-      <div className="absolute -top-6 -right-6 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
+      <p className="text-[11px] font-medium uppercase tracking-widest text-primary mb-2.5">
+        {t("ai_overview")}
+      </p>
 
-      <div className="relative">
-        <div className="flex items-center gap-2 mb-4 text-primary font-semibold">
-          <Sparkles className="w-5 h-5" />
-          <span className="text-lg">{t("ai_overview")}</span>
-        </div>
+      <p className="text-base sm:text-lg leading-relaxed text-foreground/90 font-normal">
+        {summary}
+      </p>
 
-        <div className="text-lg leading-relaxed text-foreground/90 font-medium">
-          {summary}
-        </div>
-
-        <div className="mt-4 flex items-center gap-2 text-xs text-muted-foreground font-medium uppercase tracking-wider">
-          <span className="w-1.5 h-1.5 rounded-full bg-primary/50" />
-          {t("title")}
-        </div>
+      <div className="mt-4 pt-3 border-t border-border/60 text-xs text-muted-foreground font-medium tracking-wide">
+        {t("title")}
       </div>
     </aside>
   );

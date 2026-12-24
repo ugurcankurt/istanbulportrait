@@ -108,6 +108,55 @@ export async function AboutPageContent({
   };
   const pressLabels = pressLabelsByLocale[locale] || pressLabelsByLocale.en;
 
+  const aboutEyebrowsByLocale: Record<
+    string,
+    {
+      approach: string;
+      cta: string;
+      press: string;
+      credentials: string;
+    }
+  > = {
+    en: {
+      approach: "The Approach",
+      cta: "Book a Session",
+      press: "Press & Credits",
+      credentials: "Studio Credentials",
+    },
+    de: {
+      approach: "Unser Ansatz",
+      cta: "Shooting buchen",
+      press: "Presse & Referenzen",
+      credentials: "Studio-Profil",
+    },
+    fr: {
+      approach: "Notre Approche",
+      cta: "Réserver une Séance",
+      press: "Presse & Crédits",
+      credentials: "Références Studio",
+    },
+    es: {
+      approach: "Nuestro Enfoque",
+      cta: "Reserva Tu Sesión",
+      press: "Prensa y Créditos",
+      credentials: "Credenciales",
+    },
+    ru: {
+      approach: "Наш подход",
+      cta: "Забронировать съёмку",
+      press: "Пресса и проекты",
+      credentials: "О студии",
+    },
+    ro: {
+      approach: "Abordarea Noastră",
+      cta: "Rezervă o Ședință",
+      press: "Presă & Credite",
+      credentials: "Experiență Studio",
+    },
+  };
+  const aboutEyebrows =
+    aboutEyebrowsByLocale[locale] || aboutEyebrowsByLocale.en;
+
   return (
     <div>
       <SchemaInjector schema={aboutSchema} />
@@ -127,19 +176,27 @@ export async function AboutPageContent({
           locationsHref={`/${dynamicNavData.locations?.path || "locations"}`}
           completedSessionsCount={completedSessionsCount}
           highlightsHeader={
-            <h2
+            <div
               key="highlights-header"
-              className="text-3xl sm:text-4xl lg:text-5xl font-serif font-normal tracking-tight leading-tight text-center mb-8 sm:mb-10 lg:mb-12"
+              className="pb-6 mb-8 sm:mb-10 border-b border-border/60 space-y-2 max-w-3xl"
             >
-              {tAboutHighlights("title")}
-            </h2>
+              <p className="text-[11px] font-medium uppercase tracking-widest text-primary">
+                {aboutEyebrows.approach}
+              </p>
+              <h2 className="text-fluid-h2 font-serif font-normal text-foreground text-balance">
+                {tAboutHighlights("title")}
+              </h2>
+            </div>
           }
           ctaHeader={
-            <div key="cta-header">
-              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-serif font-normal tracking-tight leading-tight mb-4 sm:mb-6">
+            <div key="cta-header" className="space-y-3 mb-7 sm:mb-8">
+              <p className="text-[11px] font-medium uppercase tracking-widest text-primary">
+                {aboutEyebrows.cta}
+              </p>
+              <h2 className="text-fluid-h2 font-serif font-normal text-foreground text-balance">
                 {tAboutCta("title")}
               </h2>
-              <p className="text-muted-foreground font-light mb-6 sm:mb-8 text-base sm:text-lg lg:text-xl px-2 max-w-2xl mx-auto leading-relaxed">
+              <p className="text-muted-foreground text-base sm:text-lg max-w-[56ch] mx-auto leading-relaxed">
                 {tAboutCta("description")}
               </p>
             </div>
@@ -147,46 +204,70 @@ export async function AboutPageContent({
         />
       </div>
 
-      {/* Verified Editorial Press Mentions (matches JSON-LD subjectOf) */}
-      <section className="py-14 sm:py-16 border-t border-border/50">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-4xl">
-          <p className="text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground text-center mb-5">
-            {pressLabels.label}
-          </p>
-          <div className="grid grid-cols-1 gap-4">
-            {BRAND_PRESS_FEATURES.map((feature) => (
-              <a
-                key={feature.url}
-                href={feature.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-border/50 bg-background/60 px-6 py-5 transition-colors hover:border-primary/40 hover:bg-muted/30"
-              >
-                <div className="space-y-1 min-w-0">
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                    <span className="font-semibold text-foreground">
-                      {feature.publisherName}
-                    </span>
-                    <span>·</span>
-                    <span>
-                      {feature.role === "director"
-                        ? pressLabels.director
-                        : pressLabels.photographer}
-                    </span>
-                  </div>
-                  <p className="text-sm sm:text-base font-serif text-foreground group-hover:text-primary transition-colors">
-                    {feature.headline}
-                  </p>
-                </div>
-                <ExternalLink className="w-4 h-4 text-muted-foreground group-hover:text-primary shrink-0 transition-colors" />
-              </a>
-            ))}
+      {/* Verified Editorial Press Mentions — 4/8 Asymmetric Hairline Ledger (matches JSON-LD subjectOf) */}
+      <section className="py-14 sm:py-20 border-t border-border/60 bg-background section-contain-auto">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+            <div className="lg:col-span-4 lg:sticky lg:top-28 space-y-2.5">
+              <p className="text-[11px] font-medium uppercase tracking-widest text-primary">
+                {aboutEyebrows.press}
+              </p>
+              <h2 className="text-fluid-h2 font-serif font-normal text-foreground text-balance">
+                {pressLabels.label}
+              </h2>
+            </div>
+
+            <div className="lg:col-span-8">
+              <div className="rounded-2xl border border-border/75 bg-card shadow-[var(--shadow-sm)] divide-y divide-border/60 overflow-hidden">
+                {BRAND_PRESS_FEATURES.map((feature, idx) => (
+                  <a
+                    key={feature.url}
+                    href={feature.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group flex items-start sm:items-center justify-between gap-4 p-5 sm:p-7 transition-colors hover:bg-muted/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+                  >
+                    <div className="flex items-baseline gap-3.5 sm:gap-4 min-w-0">
+                      <span
+                        aria-hidden="true"
+                        className="text-xs font-medium tracking-widest text-primary/75 tabular-nums shrink-0"
+                      >
+                        {String(idx + 1).padStart(2, "0")}
+                      </span>
+                      <div className="space-y-1.5 min-w-0">
+                        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                          <span className="font-medium uppercase tracking-wider text-foreground">
+                            {feature.publisherName}
+                          </span>
+                          <span aria-hidden="true" className="text-border">
+                            ·
+                          </span>
+                          <span>
+                            {feature.role === "director"
+                              ? pressLabels.director
+                              : pressLabels.photographer}
+                          </span>
+                        </div>
+                        <p className="text-base sm:text-lg font-serif font-normal text-foreground group-hover:text-primary transition-colors leading-snug">
+                          {feature.headline}
+                        </p>
+                      </div>
+                    </div>
+                    <ExternalLink
+                      aria-hidden="true"
+                      className="w-4 h-4 text-muted-foreground group-hover:text-primary shrink-0 mt-1 sm:mt-0 transition-colors"
+                    />
+                  </a>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
       <SeoEditorialSection
         id="photographer-credentials"
+        eyebrow={aboutEyebrows.credentials}
         title={tHub("about.title")}
         subtitle={tHub("about.subtitle")}
         items={[

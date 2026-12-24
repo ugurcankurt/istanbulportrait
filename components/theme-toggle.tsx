@@ -66,12 +66,12 @@ export function ThemeToggle() {
             variant="ghost"
             size="sm"
             aria-label={labels.toggle}
-            className="h-11 w-11 px-0 hover:bg-muted/50 hover:scale-105 active:scale-95 transition-transform duration-200 border border-transparent hover:border-border/50"
+            className="h-11 w-11 px-0 hover:bg-muted/60 active:scale-[0.98] transition-[background-color,border-color,transform] duration-150 border border-transparent hover:border-border/50"
           />
         }
       >
-        <Sun className="h-[1.2rem] w-[1.2rem] rotate-0 scale-100 transition-transform duration-200 dark:-rotate-90 dark:scale-0" />
-        <Moon className="absolute h-[1.2rem] w-[1.2rem] rotate-90 scale-0 transition-transform duration-200 dark:rotate-0 dark:scale-100" />
+        <Sun className="h-[1.15rem] w-[1.15rem] opacity-100 scale-100 transition-[opacity,transform] duration-200 ease-out dark:opacity-0 dark:scale-[0.35]" />
+        <Moon className="absolute h-[1.15rem] w-[1.15rem] opacity-0 scale-[0.35] transition-[opacity,transform] duration-200 ease-out dark:opacity-100 dark:scale-100" />
         <span className="sr-only">{labels.toggle}</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">

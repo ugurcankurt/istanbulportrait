@@ -52,6 +52,18 @@ export async function ContactPageContent({
       </div>
       <SeoEditorialSection
         id="booking-inquiry-guide"
+        eyebrow={
+          (
+            {
+              en: "Booking Inquiries",
+              de: "Buchungsanfragen",
+              fr: "Demandes de Réservation",
+              es: "Consultas de Reserva",
+              ru: "Вопросы по бронированию",
+              ro: "Întrebări Rezervare",
+            } as Record<string, string>
+          )[locale] || "Booking Inquiries"
+        }
         title={tHub("contact.title")}
         subtitle={tHub("contact.subtitle")}
         items={[

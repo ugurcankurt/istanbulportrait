@@ -182,11 +182,12 @@ export function Footer({
             <div className="flex flex-wrap gap-1 -ml-2.5">
               {socialLinks.map((social, index) => (
                 <a
+                  // biome-ignore lint/suspicious/noArrayIndexKey: Static ordered social links
                   key={index}
                   href={social.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                   aria-label={social.label}
                 >
                   <social.icon className="h-5 w-5" aria-hidden="true" />
@@ -197,7 +198,7 @@ export function Footer({
 
           {/* Quick Links */}
           <div className="space-y-4">
-            <p className="text-sm font-serif font-semibold text-foreground tracking-wide">
+            <p className="text-[11px] font-medium uppercase tracking-widest text-foreground">
               {t("quickLinks")}
             </p>
             <ul className="space-y-2">
@@ -206,7 +207,7 @@ export function Footer({
                   <Link
                     href={link.href}
                     prefetch={true}
-                    className="text-muted-foreground hover:text-foreground transition-colors text-sm py-1 inline-block"
+                    className="text-muted-foreground hover:text-foreground transition-colors text-sm py-1 inline-block rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                   >
                     {link.label}
                   </Link>
@@ -217,10 +218,10 @@ export function Footer({
 
           {/* Services */}
           <div className="space-y-4">
-            <p className="text-sm font-serif font-semibold text-foreground tracking-wide">
+            <p className="text-[11px] font-medium uppercase tracking-widest text-foreground">
               {t("services")}
             </p>
-            <ul className="space-y-2 text-sm text-muted-foreground font-light">
+            <ul className="space-y-2 text-sm text-muted-foreground">
               {activePackages.length > 0 ? (
                 activePackages.map((pkg) => {
                   const pkgTitle = pkg.title?.[locale];
@@ -233,7 +234,7 @@ export function Footer({
                         href={
                           `/${dynamicNavData.packages?.path || "packages"}/${pkgSeg}` as any
                         }
-                        className="hover:text-foreground transition-colors line-clamp-1"
+                        className="hover:text-foreground transition-colors line-clamp-1 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                       >
                         {pkgTitle || pkg.title?.en || pkg.slug}
                       </Link>
@@ -252,7 +253,7 @@ export function Footer({
 
           {/* Contact Info */}
           <div className="space-y-4">
-            <p className="text-sm font-serif font-semibold text-foreground tracking-wide">
+            <p className="text-[11px] font-medium uppercase tracking-widest text-foreground">
               {tui("contact")}
             </p>
             <address className="not-italic space-y-3 text-sm text-muted-foreground">

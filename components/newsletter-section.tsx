@@ -73,9 +73,9 @@ export function NewsletterSection() {
         ),
       );
       setEmail("");
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error(
-        error.message ||
+        (error instanceof Error ? error.message : "") ||
           getTrans(
             "newsletter_error",
             "An error occurred. Please try again later.",
@@ -87,15 +87,15 @@ export function NewsletterSection() {
   };
 
   return (
-    <section className="relative py-16 sm:py-24">
+    <section className="relative py-14 sm:py-20">
       <div className="container relative z-10 px-4 max-w-5xl mx-auto">
-        <Card className="relative overflow-hidden border-border/70 christmas:border-[#d4af37]/25 bg-card shadow-[var(--shadow-md)]">
+        <Card className="relative overflow-hidden rounded-2xl border-border/70 christmas:border-[#d4af37]/25 bg-card shadow-[var(--shadow-md)]">
           <CardContent className="p-8 sm:p-12 md:p-16 relative z-10">
-            <div className="text-center mb-10 space-y-4">
-              <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium tracking-wide">
+            <div className="text-center mb-10 space-y-3.5">
+              <p className="inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-widest text-primary">
                 <Mail className="w-3.5 h-3.5" aria-hidden="true" />
-                {getTrans("newsletter_badge", "Special Offer")}
-              </span>
+                <span>{getTrans("newsletter_badge", "Special Offer")}</span>
+              </p>
               <h2 className="text-fluid-h2 font-serif font-normal text-foreground text-balance">
                 {getTrans("newsletter_title", "Get Your Exclusive Promo Code")}
               </h2>
@@ -109,7 +109,7 @@ export function NewsletterSection() {
 
             <div className="max-w-xl mx-auto">
               {isSuccess ? (
-                <div className="flex flex-col items-center justify-center p-8 text-center bg-primary/5 border border-primary/20 rounded-xl animate-in zoom-in-95 duration-300">
+                <div className="flex flex-col items-center justify-center p-8 text-center bg-primary/5 border border-primary/20 rounded-2xl animate-in zoom-in-95 duration-300">
                   <div className="w-14 h-14 bg-primary/15 rounded-full flex items-center justify-center mb-4">
                     <CheckCircle2 className="w-7 h-7 text-primary" />
                   </div>
@@ -146,7 +146,6 @@ export function NewsletterSection() {
                       className="h-12 rounded-lg bg-background border-input text-base flex-1"
                       value={firstName}
                       onChange={(e) => setFirstName(e.target.value)}
-                      required
                       disabled={isLoading}
                     />
                     <Input
@@ -161,7 +160,6 @@ export function NewsletterSection() {
                       className="h-12 rounded-lg bg-background border-input text-base flex-1"
                       value={lastName}
                       onChange={(e) => setLastName(e.target.value)}
-                      required
                       disabled={isLoading}
                     />
                   </div>

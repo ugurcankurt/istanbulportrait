@@ -1,6 +1,6 @@
 "use client";
 
-import { Clock, History, Images } from "lucide-react";
+import { ArrowRight, Clock, History, Images } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
@@ -170,30 +170,25 @@ export function ResumeViewingCard({
 
               return (
                 <CarouselItem
+                  // biome-ignore lint/suspicious/noArrayIndexKey: Carousel items may duplicate for loop
                   key={`${packageId}-${index}`}
                   className="ps-2 md:ps-4 basis-full"
                 >
                   <Link
                     href={`/${locale}${packagesHref ? (packagesHref.startsWith("/") ? packagesHref : `/${packagesHref}`) : "/packages"}/${nativeSlug}`}
                     prefetch={false}
-                    className="group block w-full"
+                    className="group block w-full rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                   >
-                    <Card className="relative flex flex-row items-stretch overflow-hidden p-2.5 gap-3.5 border border-border/70 bg-card/95 backdrop-blur-md text-card-foreground transition-shadow duration-200 shadow-[var(--shadow-md)] hover:shadow-[var(--shadow-lg)] rounded-2xl">
-                      <div className="relative w-28 sm:w-32 h-32 sm:h-36 overflow-hidden shrink-0 rounded-xl bg-muted img-frame">
-                        {/* History Badge */}
-                        <div className="absolute top-2 start-2 flex items-center gap-1 text-xs font-medium bg-black/65 text-white backdrop-blur-sm px-2 py-0.5 rounded-full z-10 border border-white/15 tabular-nums">
-                          <History className="w-2.5 h-2.5" aria-hidden="true" />
-                          <span>
-                            {format.relativeTime(new Date(visited.timestamp))}
-                          </span>
-                        </div>
+                    <Card className="relative flex flex-row items-stretch overflow-hidden p-2.5 gap-3.5 border border-border/75 hover:border-primary/35 bg-card/95 backdrop-blur-md text-card-foreground transition-[box-shadow,border-color,transform] duration-300 ease-out motion-safe:hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0 shadow-[var(--shadow-md)] hover:shadow-[var(--shadow-lg)] rounded-2xl">
+                      {/* Unobstructed Portrait Thumbnail */}
+                      <div className="relative w-24 sm:w-28 h-28 sm:h-32 overflow-hidden shrink-0 rounded-xl bg-muted img-frame ring-1 ring-inset ring-black/5 dark:ring-white/10">
                         {packageImage ? (
                           <Image
                             src={packageImage}
                             alt={locName}
                             fill
-                            className="object-cover transition-transform duration-500 ease-out motion-safe:group-hover:scale-[1.04]"
-                            sizes="(max-width: 640px) 128px, 160px"
+                            className="object-cover transition-transform duration-300 ease-out motion-safe:group-hover:scale-[1.03] motion-reduce:transform-none"
+                            sizes="(max-width: 640px) 112px, 128px"
                           />
                         ) : (
                           <div className="w-full h-full bg-muted flex items-center justify-center">
@@ -201,29 +196,47 @@ export function ResumeViewingCard({
                           </div>
                         )}
                       </div>
-                      <CardHeader className="flex-1 min-w-0 flex flex-col justify-between p-0 py-1 pe-2">
-                        <div className="space-y-1.5">
-                          <div className="font-serif text-base sm:text-lg leading-snug group-hover:text-primary transition-colors line-clamp-2 text-foreground">
+                      <CardHeader className="flex-1 min-w-0 flex flex-col justify-between p-0 py-0.5 pe-1.5">
+                        <div className="space-y-1">
+                          {/* Quiet Uppercase Timestamp Eyebrow */}
+                          <p className="inline-flex items-center gap-1 text-[11px] font-medium uppercase tracking-wider text-muted-foreground tabular-nums">
+                            <History
+                              className="w-3 h-3 shrink-0"
+                              aria-hidden="true"
+                            />
+                            <span>
+                              {format.relativeTime(new Date(visited.timestamp))}
+                            </span>
+                          </p>
+
+                          <div className="font-serif text-base sm:text-lg leading-snug group-hover:text-primary transition-colors line-clamp-1 text-foreground">
                             {locName}
                           </div>
 
-                          <div className="flex items-center gap-2.5 text-xs text-muted-foreground font-medium tabular-nums">
-                            <div className="flex items-center gap-1">
-                              <Clock className="w-3 h-3" aria-hidden="true" />
-                              <span>{locDuration}</span>
-                            </div>
-                            <div className="flex items-center gap-1">
-                              <Images className="w-3 h-3" aria-hidden="true" />
+                          <div className="flex items-center gap-2 text-xs text-muted-foreground tabular-nums">
+                            {locDuration && (
+                              <span className="inline-flex items-center gap-1">
+                                <Clock className="w-3 h-3" aria-hidden="true" />
+                                {locDuration}
+                              </span>
+                            )}
+                            {locDuration && locPhotos > 0 && (
+                              <span aria-hidden="true" className="text-border">
+                                ·
+                              </span>
+                            )}
+                            {locPhotos > 0 && (
                               <span>
                                 {locPhotos} {tui("photos")}
                               </span>
-                            </div>
+                            )}
                           </div>
                         </div>
 
-                        <div className="flex items-center flex-wrap gap-2 mt-2 pb-0.5 tabular-nums">
-                          <div className="flex items-baseline gap-1.5">
-                            <span className="text-lg sm:text-xl font-serif font-medium text-foreground">
+                        {/* Shared Bottom Hairline Price Rail */}
+                        <div className="flex items-center justify-between gap-2 pt-2 mt-2 border-t border-border/60 group-hover:border-primary/25 transition-colors tabular-nums">
+                          <div className="flex items-center flex-wrap gap-1.5">
+                            <span className="text-base sm:text-lg font-serif font-medium text-foreground leading-none">
                               {formatPrice(pricing.price)}
                             </span>
                             {pricing.isDiscounted && (
@@ -231,13 +244,17 @@ export function ResumeViewingCard({
                                 {formatPrice(basePrice)}
                               </span>
                             )}
+                            {pricing.isDiscounted &&
+                              pricing.discountPercentage > 0 && (
+                                <Badge className="bg-sale border border-sale/30 text-sale-foreground px-1.5 py-0 text-[10px] font-medium whitespace-nowrap">
+                                  {pricing.discountName}
+                                </Badge>
+                              )}
                           </div>
-                          {pricing.isDiscounted &&
-                            pricing.discountPercentage > 0 && (
-                              <Badge className="bg-sale border border-sale/30 text-sale-foreground px-2 py-0.5 text-xs font-medium whitespace-nowrap">
-                                {pricing.discountName}
-                              </Badge>
-                            )}
+                          <ArrowRight
+                            aria-hidden="true"
+                            className="w-4 h-4 shrink-0 text-muted-foreground group-hover:text-primary group-hover:translate-x-0.5 transition-[transform,color] duration-200 motion-reduce:transition-none"
+                          />
                         </div>
                       </CardHeader>
                     </Card>

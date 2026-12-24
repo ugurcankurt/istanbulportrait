@@ -98,7 +98,7 @@ export function PackageReviews({
             <h2 className="text-2xl sm:text-3xl font-serif font-normal text-foreground tracking-tight">
               {t("overall_rating")}
             </h2>
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-4 tabular-nums">
               <div className="text-5xl sm:text-6xl font-serif font-semibold text-primary leading-none tracking-tight">
                 {Number(aggregateRating.average || 0).toFixed(1)}
               </div>
@@ -158,7 +158,7 @@ export function PackageReviews({
                       setVisibleCount(10);
                     }}
                     className={cn(
-                      "w-full flex items-center gap-4 group transition-opacity",
+                      "w-full flex items-center gap-4 group transition-opacity rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
                       filterRating && filterRating !== stars
                         ? "opacity-30"
                         : "opacity-100",
@@ -224,9 +224,9 @@ export function PackageReviews({
                   >
                     <div className="space-y-6">
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-2 tabular-nums">
                           {renderStars(review.rating, "sm")}
-                          <span className="text-sm font-bold text-foreground">
+                          <span className="text-sm font-medium text-foreground">
                             {review.rating}
                           </span>
                         </div>
@@ -255,7 +255,7 @@ export function PackageReviews({
                           <div className="text-base font-serif font-medium text-foreground flex items-center gap-2">
                             {review.author.name}
                             <span title="Verified Customer">
-                              <CheckCircle className="w-3.5 h-3.5 text-blue-500 fill-blue-500/10" />
+                              <CheckCircle className="w-3.5 h-3.5 text-primary fill-primary/10" />
                             </span>
                           </div>
                           <time
@@ -273,7 +273,7 @@ export function PackageReviews({
 
                       {review.text && review.text.trim() !== "" ? (
                         <div className="relative">
-                          <blockquote className="text-base font-semibold leading-relaxed text-foreground/90">
+                          <blockquote className="text-base font-normal leading-relaxed text-foreground/90">
                             {review.text}
                           </blockquote>
                         </div>

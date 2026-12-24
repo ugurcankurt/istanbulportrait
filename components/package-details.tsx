@@ -11,7 +11,6 @@ import {
   MapPin,
   Share2,
   Star,
-  Telescope,
   User2,
 } from "lucide-react";
 import dynamic from "next/dynamic";
@@ -244,183 +243,56 @@ export function PackageDetails({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-y-6 md:gap-y-8 lg:gap-x-10 items-start">
           {/* --- UNIFIED RESPONSIVE HEADER (Single visible <h1> on both Mobile & Desktop) --- */}
           <div className="order-2 md:order-1 lg:col-span-12">
-            {/* Mobile-only top badges */}
-            <div className="flex md:hidden flex-wrap items-center gap-x-2 gap-y-2 text-sm mb-3">
-              <Badge
-                variant="secondary"
-                className="bg-primary/10 text-primary border border-primary/15 text-xs px-3 py-1 font-medium"
-              >
-                {tui("professional_photographer")}
-              </Badge>
+            {/* Quiet Editorial Eyebrow (replaces 3-pill stack on mobile) */}
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] font-medium uppercase tracking-widest text-muted-foreground mb-2.5">
+              <span>{tui("professional_photographer")}</span>
               {packageData.is_popular && (
-                <Badge className="bg-foreground text-background text-xs px-3 py-1 font-medium">
-                  {tui("most_popular")}
-                </Badge>
+                <>
+                  <span aria-hidden="true" className="text-border">
+                    ·
+                  </span>
+                  <span className="text-primary">{tui("most_popular")}</span>
+                </>
               )}
               {packageData.is_per_person && (
-                <Badge className="inline-flex items-center gap-1 bg-primary/10 text-primary border border-primary/15 text-xs px-3 py-1 font-medium">
-                  <User2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  {t("per_person")}
-                </Badge>
+                <>
+                  <span aria-hidden="true" className="text-border">
+                    ·
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-foreground">
+                    <User2 className="h-3 w-3" aria-hidden="true" />
+                    {t("per_person")}
+                  </span>
+                </>
               )}
             </div>
 
             <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
-              <div className="space-y-3 md:space-y-2">
-                <h1 className="text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-serif font-normal text-foreground leading-[1.12] tracking-tight text-balance">
+              <div className="space-y-2 max-w-4xl">
+                <h1 className="text-fluid-h1 font-serif font-normal text-foreground text-balance">
                   {packageName}
                 </h1>
-
-                {/* Desktop meta row */}
-                <div className="hidden md:flex flex-wrap items-center gap-x-2.5 gap-y-2 text-sm">
-                  {pricing.isDiscounted && (
-                    <Badge
-                      variant="default"
-                      className="bg-sale text-sale-foreground border border-sale/30 text-xs px-3 py-1 font-medium tabular-nums"
-                    >
-                      {tui("save_percentage", {
-                        percentage: Math.round(
-                          pricing.discountPercentage * 100,
-                        ),
-                      })}
-                    </Badge>
-                  )}
-                  {packageData.is_per_person && (
-                    <Badge className="inline-flex items-center gap-1 bg-primary/10 text-primary border border-primary/15 text-xs px-3 py-1 font-medium">
-                      <User2 className="h-3.5 w-3.5" aria-hidden="true" />
-                      {t("per_person")}
-                    </Badge>
-                  )}
-                  <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-md tabular-nums">
-                    <div className="flex items-center">
-                      {[...Array(5)].map((_, i) => (
-                        <Star
-                          key={i}
-                          className={cn(
-                            "h-4 w-4",
-                            i < Math.floor(aggregateRating.average)
-                              ? "fill-primary text-primary"
-                              : "text-muted-foreground/30",
-                          )}
-                        />
-                      ))}
-                    </div>
-                    <span className="font-semibold text-foreground">
-                      {aggregateRating.average}
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      document
-                        .getElementById("reviews")
-                        ?.scrollIntoView({ behavior: "smooth" })
-                    }
-                    className="text-primary hover:underline font-medium underline-offset-4 tabular-nums"
-                  >
-                    {aggregateRating.count} {tReviews("total_reviews")}
-                  </button>
-                  <div className="h-1 w-1 rounded-full bg-border hidden sm:block" />
-                  <span className="text-muted-foreground font-medium">
-                    {tui("professional_photographer")}
-                  </span>
-                </div>
-
-                {/* Mobile rating, price & quick stats */}
-                <div className="md:hidden space-y-4 pt-1">
-                  <div className="flex items-center gap-3 tabular-nums">
-                    <div className="flex items-center gap-0.5">
-                      {[...Array(5)].map((_, i) => (
-                        <Star
-                          key={i}
-                          className={cn(
-                            "h-4 w-4",
-                            i < Math.floor(aggregateRating.average)
-                              ? "fill-primary text-primary"
-                              : "text-muted-foreground/30",
-                          )}
-                        />
-                      ))}
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        document
-                          .getElementById("reviews")
-                          ?.scrollIntoView({ behavior: "smooth" })
-                      }
-                      className="text-sm font-semibold text-primary hover:underline underline-offset-4"
-                    >
-                      {aggregateRating.average} ({aggregateRating.count}{" "}
-                      {tReviews("total_reviews")})
-                    </button>
-                  </div>
-
-                  <div className="flex items-center gap-3 tabular-nums">
-                    <div className="flex items-baseline gap-2">
-                      <span className="text-xs sm:text-sm text-muted-foreground font-medium lowercase">
-                        {t("starting_from")} /
-                      </span>
-                      <div className="text-3xl sm:text-4xl font-serif font-medium text-foreground tracking-tight">
-                        {formatPrice(pricing.price)}
-                      </div>
-                      {pricing.isDiscounted && (
-                        <div className="flex items-center gap-2 ml-2">
-                          <span className="text-lg sm:text-xl text-muted-foreground line-through font-normal">
-                            {formatPrice(pricing.originalPrice)}
-                          </span>
-                          <Badge className="bg-sale text-sale-foreground border border-sale/30 text-xs px-2.5 py-0.5 font-medium">
-                            {tui("save_percentage", {
-                              percentage: Math.round(
-                                pricing.discountPercentage * 100,
-                              ),
-                            })}
-                          </Badge>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Quick Stats Grid (Mobile) */}
-                  <div className="grid grid-cols-3 gap-2.5 pt-1 tabular-nums">
-                    {[
-                      { icon: Clock, label: tui("duration"), val: packageDur },
-                      {
-                        icon: ImageIcon,
-                        label: tui("photos"),
-                        val: extractPhotosCount(features),
-                      },
-                      {
-                        icon: MapPin,
-                        label: tui("locations"),
-                        val: packageData.locations || 1,
-                      },
-                    ].map((stat) => (
-                      <div
-                        key={stat.label}
-                        className="bg-card rounded-xl p-3 flex flex-col items-center justify-center text-center border border-border/70 shadow-[var(--shadow-sm)]"
-                      >
-                        <stat.icon className="h-4 w-4 text-primary mb-1.5" />
-                        <span className="text-xs font-medium text-muted-foreground mb-0.5">
-                          {stat.label}
-                        </span>
-                        <span className="text-sm font-semibold text-foreground">
-                          {stat.val}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
               </div>
 
               {/* Desktop Share & Save */}
-              <div className="hidden md:flex items-center gap-3">
-                <Button variant="outline" size="sm" onClick={handleShare}>
-                  <Share2 className="h-4 w-4" />
+              <div className="hidden md:flex items-center gap-2.5 shrink-0">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleShare}
+                  className="h-10 rounded-full px-4 border-border/75"
+                >
+                  <Share2 className="h-4 w-4" aria-hidden="true" />
                   <span>{tui("share")}</span>
                 </Button>
-                <Button variant="outline" size="sm" onClick={toggleSave}>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={toggleSave}
+                  className="h-10 rounded-full px-4 border-border/75"
+                >
                   <Heart
+                    aria-hidden="true"
                     className={cn(
                       "h-4 w-4",
                       isSaved
@@ -430,6 +302,157 @@ export function PackageDetails({
                   />
                   <span>{isSaved ? tui("saved") : tui("save")}</span>
                 </Button>
+              </div>
+            </div>
+
+            {/* Unified Desktop Hairline Spec Rail */}
+            <div className="hidden md:flex flex-wrap items-center gap-x-4 gap-y-2 mt-5 pt-4 border-t border-border/60 text-sm text-muted-foreground tabular-nums">
+              {pricing.isDiscounted && (
+                <>
+                  <Badge
+                    variant="default"
+                    className="bg-sale text-sale-foreground border border-sale/30 text-xs px-2.5 py-0.5 font-medium"
+                  >
+                    {tui("save_percentage", {
+                      percentage: Math.round(pricing.discountPercentage * 100),
+                    })}
+                  </Badge>
+                  <span aria-hidden="true" className="text-border">
+                    ·
+                  </span>
+                </>
+              )}
+              <button
+                type="button"
+                onClick={() =>
+                  document
+                    .getElementById("reviews")
+                    ?.scrollIntoView({ behavior: "smooth" })
+                }
+                className="inline-flex items-center gap-1.5 text-foreground hover:text-primary transition-colors rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              >
+                <Star
+                  aria-hidden="true"
+                  className="h-4 w-4 fill-primary text-primary"
+                />
+                <span className="font-semibold">{aggregateRating.average}</span>
+                <span className="text-muted-foreground underline underline-offset-4">
+                  ({aggregateRating.count} {tReviews("total_reviews")})
+                </span>
+              </button>
+              <span aria-hidden="true" className="text-border">
+                ·
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Clock aria-hidden="true" className="h-4 w-4 text-primary/80" />
+                <span>{packageDur}</span>
+              </span>
+              <span aria-hidden="true" className="text-border">
+                ·
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <ImageIcon
+                  aria-hidden="true"
+                  className="h-4 w-4 text-primary/80"
+                />
+                <span>
+                  {extractPhotosCount(features)} {tui("photos")}
+                </span>
+              </span>
+              <span aria-hidden="true" className="text-border">
+                ·
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <MapPin
+                  aria-hidden="true"
+                  className="h-4 w-4 text-primary/80"
+                />
+                <span>
+                  {packageData.locations || 1} {tui("locations")}
+                </span>
+              </span>
+            </div>
+
+            {/* Mobile Rating, Price & Unified 3-Col Hairline Metric Strip */}
+            <div className="md:hidden space-y-4 mt-3">
+              <div className="flex flex-wrap items-baseline justify-between gap-3 tabular-nums">
+                <div className="flex items-baseline gap-2">
+                  <span className="text-xs text-muted-foreground font-medium lowercase">
+                    {packageData.is_per_person
+                      ? t("per_person")
+                      : t("starting_from")}
+                  </span>
+                  <div className="text-3xl font-serif font-medium text-foreground tracking-tight">
+                    {formatPrice(pricing.price)}
+                  </div>
+                  {pricing.isDiscounted && (
+                    <span className="text-base text-muted-foreground line-through font-normal">
+                      {formatPrice(pricing.originalPrice)}
+                    </span>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    document
+                      .getElementById("reviews")
+                      ?.scrollIntoView({ behavior: "smooth" })
+                  }
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-foreground hover:text-primary"
+                >
+                  <Star
+                    aria-hidden="true"
+                    className="h-3.5 w-3.5 fill-primary text-primary"
+                  />
+                  <span>{aggregateRating.average}</span>
+                  <span className="text-xs text-muted-foreground underline underline-offset-4">
+                    ({aggregateRating.count})
+                  </span>
+                </button>
+              </div>
+
+              {pricing.isDiscounted && (
+                <div>
+                  <Badge className="bg-sale text-sale-foreground border border-sale/30 text-xs px-2.5 py-0.5 font-medium tabular-nums">
+                    {tui("save_percentage", {
+                      percentage: Math.round(pricing.discountPercentage * 100),
+                    })}
+                  </Badge>
+                </div>
+              )}
+
+              {/* Unified 3-Column Hairline Spec Strip (Mobile) */}
+              <div className="grid grid-cols-3 divide-x divide-border/60 border-y border-border/60 py-3 tabular-nums">
+                {[
+                  { icon: Clock, label: tui("duration"), val: packageDur },
+                  {
+                    icon: ImageIcon,
+                    label: tui("photos"),
+                    val: extractPhotosCount(features),
+                  },
+                  {
+                    icon: MapPin,
+                    label: tui("locations"),
+                    val: packageData.locations || 1,
+                  },
+                ].map((stat) => (
+                  <div
+                    key={stat.label}
+                    className="flex flex-col items-center justify-center text-center px-2"
+                  >
+                    <stat.icon
+                      aria-hidden="true"
+                      className="h-4 w-4 text-primary/80 mb-1"
+                    />
+                    <span className="text-sm font-medium text-foreground">
+                      {stat.val}
+                    </span>
+                    <span className="text-[11px] text-muted-foreground">
+                      {stat.label}
+                    </span>
+                  </div>
+                ))}
               </div>
             </div>
           </div>
@@ -506,8 +529,9 @@ export function PackageDetails({
                   if (index === 0) {
                     return (
                       <p
+                        // biome-ignore lint/suspicious/noArrayIndexKey: Static description paragraphs
                         key={index}
-                        className="text-lg sm:text-xl text-muted-foreground leading-relaxed italic border-s-4 border-primary/30 ps-5 sm:ps-6 py-2"
+                        className="text-lg sm:text-xl text-foreground/85 leading-relaxed border-s-2 border-primary/50 ps-5 sm:ps-6 py-1"
                       >
                         {block}
                       </p>
@@ -537,21 +561,24 @@ export function PackageDetails({
                 })}
             </div>
 
-            <div className="space-y-6 border-t pt-8">
-              <h2 className="text-2xl sm:text-3xl font-serif font-normal text-foreground tracking-tight flex items-center gap-3">
-                <Telescope className="h-6 w-6 text-primary" />
+            <div className="space-y-6 border-t border-border/60 pt-8">
+              <h2 className="text-fluid-h2 font-serif font-normal text-foreground text-balance">
                 {tui("what_to_expect")}
               </h2>
               <ul className="grid grid-cols-1 sm:grid-cols-2 gap-y-4 sm:gap-y-5 gap-x-8 sm:gap-x-12">
                 {features.map((feature, index) => (
                   <li
+                    // biome-ignore lint/suspicious/noArrayIndexKey: Static feature list
                     key={index}
-                    className="flex items-start gap-3 sm:gap-4 group"
+                    className="flex items-start gap-3 sm:gap-3.5 group"
                   >
                     <div className="mt-1 bg-primary/10 p-1.5 rounded-full group-hover:bg-primary/20 transition-colors shrink-0">
-                      <Check className="h-3.5 w-3.5 text-primary stroke-[3]" />
+                      <Check
+                        aria-hidden="true"
+                        className="h-3.5 w-3.5 text-primary stroke-[2.75]"
+                      />
                     </div>
-                    <span className="text-base sm:text-lg font-normal text-foreground/90 leading-snug">
+                    <span className="text-base font-normal text-foreground/90 leading-snug">
                       {feature}
                     </span>
                   </li>
@@ -598,28 +625,30 @@ export function PackageDetails({
         className="lg:hidden fixed inset-x-0 z-40 bg-background/95 backdrop-blur-xl supports-[backdrop-filter]:bg-background/80 border-t shadow-[0_-10px_40px_rgba(0,0,0,0.1)] transition-[bottom] duration-300"
         style={{ bottom: "var(--cookie-banner-height, 0px)" }}
       >
-        {/* Info Rows - Collapsible on Scroll */}
+        {/* Info Rows - Collapsible on Scroll (CSS Grid row collapse) */}
         <div
           className={cn(
-            "transition-[max-height,opacity,padding] duration-300 ease-out overflow-hidden border-b border-border/60 px-4",
+            "grid transition-[grid-template-rows,opacity] duration-200 ease-out border-b border-border/60",
             isScrolled
-              ? "max-h-0 py-0 opacity-0 border-none"
-              : "max-h-12 py-2.5 opacity-100",
+              ? "grid-rows-[0fr] opacity-0 border-none"
+              : "grid-rows-[1fr] opacity-100",
           )}
         >
-          <div className="flex items-center justify-between gap-3 text-xs font-medium text-foreground">
-            <span className="flex items-center gap-1.5 min-w-0">
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-success" />
-              <span className="truncate">
-                {tCheckout("cancellation.title")}
+          <div className="overflow-hidden">
+            <div className="flex items-center justify-between gap-3 px-4 py-2.5 text-xs font-medium text-foreground">
+              <span className="flex items-center gap-1.5 min-w-0">
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-success" />
+                <span className="truncate">
+                  {tCheckout("cancellation.title")}
+                </span>
               </span>
-            </span>
-            <span className="flex items-center gap-1.5 min-w-0">
-              <Banknote className="h-4 w-4 shrink-0 text-primary" />
-              <span className="truncate">
-                {tCheckout("payment_methods.cash")}
+              <span className="flex items-center gap-1.5 min-w-0">
+                <Banknote className="h-4 w-4 shrink-0 text-primary" />
+                <span className="truncate">
+                  {tCheckout("payment_methods.cash")}
+                </span>
               </span>
-            </span>
+            </div>
           </div>
         </div>
 
@@ -628,7 +657,9 @@ export function PackageDetails({
           <div className="flex flex-col tabular-nums">
             <div className="flex items-baseline gap-1.5">
               <span className="text-xs font-medium text-muted-foreground lowercase">
-                {t("starting_from")} /
+                {packageData.is_per_person
+                  ? t("per_person")
+                  : t("starting_from")}
               </span>
               <span className="text-2xl font-serif font-medium text-foreground">
                 {formatPrice(pricing.price)}
@@ -642,7 +673,7 @@ export function PackageDetails({
           </div>
           <Button
             size="lg"
-            className="flex-1 max-w-[180px] h-12 text-sm font-semibold"
+            className="flex-1 max-w-[190px] h-12 rounded-full text-sm font-semibold shadow-[var(--shadow-sm)]"
             onClick={() => {
               // add_to_cart fires once from BookingModal on open
               setIsModalOpen(true);

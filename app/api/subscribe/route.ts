@@ -12,8 +12,8 @@ import { settingsService } from "@/lib/settings-service";
 import { supabaseAdmin } from "@/lib/supabase";
 
 const subscribeSchema = z.object({
-  firstName: z.string().trim().min(2, "First name is too short.").max(100),
-  lastName: z.string().trim().min(2, "Last name is too short.").max(100),
+  firstName: z.string().trim().max(100).optional().default(""),
+  lastName: z.string().trim().max(100).optional().default(""),
   email: z
     .string()
     .trim()

@@ -1,18 +1,16 @@
-import Image from "next/image";
 import NextLink from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { BlogCard } from "@/components/blog-card";
 import { BreadcrumbNav } from "@/components/breadcrumb-nav";
 import { PageHeroSection } from "@/components/page-hero-section";
 import { SchemaInjector } from "@/components/schema-injector";
-import { AspectRatio } from "@/components/ui/aspect-ratio";
 import {
   getBlogCategoryBySlug,
   getBlogTagBySlug,
   getPublishedBlogPosts,
 } from "@/lib/blog/blog-service";
 import {
-  formatBlogDate,
   getLocalizedCategorySlug,
   getLocalizedTagSlug,
 } from "@/lib/blog/blog-utils";
@@ -145,55 +143,14 @@ export async function BlogCategoryContent({
               <p className="text-muted-foreground">{t("no_posts")}</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8 mb-12">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7 mb-12">
               {posts.map((post) => (
-                <NextLink
+                <BlogCard
                   key={post.id}
-                  href={`/${locale}/${parentSegment}/${post.translation.slug}`}
-                  className="group h-full block"
-                >
-                  <article className="rounded-2xl border border-border/70 bg-card overflow-hidden shadow-[var(--shadow-sm)] hover:shadow-[var(--shadow-md)] hover:-translate-y-0.5 transition-[box-shadow,transform,border-color] duration-300 ease-out motion-reduce:transition-none motion-reduce:hover:translate-y-0 h-full flex flex-col">
-                    {post.featured_image && (
-                      <AspectRatio
-                        ratio={4 / 3}
-                        className="overflow-hidden relative bg-muted img-frame"
-                      >
-                        <Image
-                          src={post.featured_image}
-                          alt={post.translation.title}
-                          fill
-                          className="object-cover group-hover:scale-[1.04] transition-transform duration-500 ease-out motion-reduce:transform-none"
-                          quality={60}
-                          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                        />
-                      </AspectRatio>
-                    )}
-                    <div className="p-5 sm:p-6 flex-1 flex flex-col">
-                      <h2 className="text-xl sm:text-2xl font-serif font-normal text-foreground leading-snug tracking-tight mb-2.5 group-hover:text-primary transition-colors line-clamp-2">
-                        {post.translation.title}
-                      </h2>
-                      <p className="text-xs font-medium text-muted-foreground mb-3 tabular-nums flex flex-wrap items-center gap-2">
-                        <time dateTime={post.published_at || post.created_at}>
-                          {formatBlogDate(
-                            post.published_at || post.created_at,
-                            locale,
-                          )}
-                        </time>
-                        <span aria-hidden="true">·</span>
-                        <span>
-                          {t("reading_time", {
-                            minutes: post.reading_time_minutes,
-                          })}
-                        </span>
-                      </p>
-                      {post.translation.excerpt && (
-                        <p className="text-muted-foreground leading-relaxed line-clamp-3 flex-1 text-sm">
-                          {post.translation.excerpt}
-                        </p>
-                      )}
-                    </div>
-                  </article>
-                </NextLink>
+                  post={post}
+                  locale={locale}
+                  parentSegment={parentSegment}
+                />
               ))}
             </div>
           )}

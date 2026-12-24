@@ -53,9 +53,11 @@ export function GallerySection({ header, images = [] }: GallerySectionProps) {
     setSelectedImage(displayImages[newIndex].id);
   };
 
-  const selectedImageData = displayImages.find(
+  const selectedIndex = displayImages.findIndex(
     (img) => img.id === selectedImage,
   );
+  const selectedImageData =
+    selectedIndex >= 0 ? displayImages[selectedIndex] : undefined;
 
   return (
     <section className="py-14 sm:py-20 bg-muted/15 border-y border-border/50">
@@ -68,7 +70,7 @@ export function GallerySection({ header, images = [] }: GallerySectionProps) {
             <div
               key={image.id}
               id={`gallery-image-${image.id}`}
-              className={`group relative aspect-[4/5] rounded-xl overflow-hidden bg-muted img-frame ${
+              className={`group relative aspect-[4/5] rounded-2xl overflow-hidden bg-muted img-frame ${
                 index >= 6 ? "hidden md:block" : ""
               }`}
             >
@@ -82,7 +84,7 @@ export function GallerySection({ header, images = [] }: GallerySectionProps) {
                   src={image.src}
                   alt={image.alt}
                   fill
-                  className="object-cover transition-transform duration-500 ease-out motion-safe:group-hover:scale-[1.04]"
+                  className="object-cover transition-transform duration-300 ease-out motion-safe:group-hover:scale-[1.03] motion-reduce:transform-none"
                   sizes="(max-width: 639px) 48vw, (max-width: 1023px) 48vw, (max-width: 1279px) 31vw, 22vw"
                   quality={50}
                   onError={(e) => {
@@ -156,6 +158,12 @@ export function GallerySection({ header, images = [] }: GallerySectionProps) {
                 >
                   <ChevronRight className="w-4 h-4" />
                 </Button>
+
+                {selectedIndex >= 0 && (
+                  <div className="absolute bottom-3 right-4 px-2.5 py-1 rounded-full bg-black/60 text-white/90 text-xs font-medium tabular-nums">
+                    {selectedIndex + 1} / {displayImages.length}
+                  </div>
+                )}
               </div>
             )}
           </DialogContent>

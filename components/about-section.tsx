@@ -3,8 +3,7 @@
 import { Award, Camera, Heart, MapPin, Star, Users } from "lucide-react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
-import { Badge } from "@/components/ui/badge";
+import { type ComponentProps, useState } from "react";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Link } from "@/i18n/routing";
@@ -47,8 +46,15 @@ export function AboutSection({
     return href.startsWith("/") ? href : `/${href}`;
   };
 
-  const resolvedPackagesHref = normalizeIntlHref(packagesHref, "/packages");
-  const resolvedLocationsHref = normalizeIntlHref(locationsHref, "/locations");
+  type IntlHref = ComponentProps<typeof Link>["href"];
+  const resolvedPackagesHref = normalizeIntlHref(
+    packagesHref,
+    "/packages",
+  ) as IntlHref;
+  const resolvedLocationsHref = normalizeIntlHref(
+    locationsHref,
+    "/locations",
+  ) as IntlHref;
 
   const dynAbout = dbPage?.content?.about;
 
@@ -127,7 +133,7 @@ export function AboutSection({
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         {/* Main Content */}
         <div className="grid lg:grid-cols-2 gap-10 sm:gap-12 lg:gap-16 items-center mx-auto mb-16 sm:mb-20">
-          {/* Image */}
+          {/* Image — 100% unobstructed founder portrait */}
           <div className="relative">
             <div className="relative aspect-[4/5] rounded-2xl img-frame shadow-[var(--shadow-md)] overflow-hidden bg-muted flex flex-col items-center justify-center">
               {!imgError && (dbPage?.cover_image || founderImageUrl) ? (
@@ -147,43 +153,34 @@ export function AboutSection({
                   <span className="text-sm font-medium">Founder Portrait</span>
                 </div>
               )}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent pointer-events-none" />
-            </div>
-            <div className="absolute -bottom-4 sm:-bottom-5 -right-4 sm:-right-5 bg-primary text-primary-foreground p-3.5 sm:p-4 rounded-xl shadow-[var(--shadow-md)] border-4 border-background">
-              <Camera className="w-5 h-5 sm:w-6 sm:h-6" />
             </div>
           </div>
 
           {/* Content */}
-          <div className="space-y-5 sm:space-y-6">
+          <div className="space-y-6">
             <div className="space-y-3">
               <p className="text-muted-foreground text-base md:text-lg leading-relaxed lg:leading-loose whitespace-pre-wrap">
                 {dynAbout?.description?.[locale] || tabout("description")}
               </p>
             </div>
 
-            <div className="flex flex-wrap gap-2">
-              <Badge variant="secondary" className="text-xs sm:text-sm">
-                {tui("portrait_photography")}
-              </Badge>
-              <Badge variant="secondary" className="text-xs sm:text-sm">
-                {tui("couple_sessions")}
-              </Badge>
-              <Badge variant="secondary" className="text-xs sm:text-sm">
-                {tui("lifestyle")}
-              </Badge>
-              <Badge variant="secondary" className="text-xs sm:text-sm">
-                {tui("rooftop_shoots")}
-              </Badge>
-            </div>
+            {/* Quiet Hairline Specialty Rail */}
+            <p className="pt-4 border-t border-border/60 text-xs font-medium uppercase tracking-widest text-muted-foreground leading-relaxed">
+              {[
+                tui("portrait_photography"),
+                tui("couple_sessions"),
+                tui("lifestyle"),
+                tui("rooftop_shoots"),
+              ].join(" · ")}
+            </p>
 
-            <div className="pt-2">
+            <div className="pt-1">
               <Link
-                href={resolvedPackagesHref as any}
+                href={resolvedPackagesHref}
                 prefetch={true}
                 className={cn(
                   buttonVariants({ size: "lg" }),
-                  "rounded-full px-7 font-medium shadow-[var(--shadow-sm)]",
+                  "h-12 rounded-full px-7 font-medium shadow-[var(--shadow-sm)]",
                 )}
               >
                 {tui("view_my_work")}
@@ -224,8 +221,17 @@ export function AboutSection({
                 className="p-6 sm:p-7 rounded-2xl border-border/70 bg-card shadow-[var(--shadow-sm)] hover:shadow-[var(--shadow-md)] transition-shadow duration-200 h-full"
               >
                 <CardContent className="p-0 flex flex-col items-start text-left flex-1">
-                  <div className="w-11 h-11 mb-5 rounded-xl bg-primary/10 border border-primary/15 flex items-center justify-center">
-                    <highlight.icon className="w-5 h-5 text-primary" />
+                  <div className="w-full flex items-center justify-between pb-4 mb-4 border-b border-border/60">
+                    <span
+                      aria-hidden="true"
+                      className="text-xs font-medium tracking-widest text-primary/75 tabular-nums"
+                    >
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <highlight.icon
+                      aria-hidden="true"
+                      className="w-4 h-4 text-primary"
+                    />
                   </div>
                   <h3 className="text-lg sm:text-xl font-serif font-normal text-foreground tracking-tight mb-2">
                     {highlight.title}
@@ -245,7 +251,7 @@ export function AboutSection({
             {ctaHeader}
             <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center">
               <Link
-                href={resolvedLocationsHref as any}
+                href={resolvedLocationsHref}
                 prefetch={true}
                 className={cn(
                   buttonVariants({ size: "lg" }),
@@ -255,7 +261,7 @@ export function AboutSection({
                 {tui("check_locations")}
               </Link>
               <Link
-                href={resolvedPackagesHref as any}
+                href={resolvedPackagesHref}
                 prefetch={true}
                 className={cn(
                   buttonVariants({ variant: "outline", size: "lg" }),

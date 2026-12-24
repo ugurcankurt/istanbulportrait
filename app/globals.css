@@ -139,11 +139,16 @@
   --shadow-lg: 0 20px 44px -14px oklch(0.25 0.03 55 / 0.14), 0 6px 14px -6px oklch(0.25 0.03 55 / 0.08);
 
   /* Motion scale */
+  --motion-fast: 120ms;
+  --motion-base: 200ms;
+  --motion-medium: 280ms;
+  --motion-slow: 400ms;
   --duration-fast: 150ms;
   --duration-base: 250ms;
   --duration-slow: 400ms;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
 
   /* Z-index scale */
   --z-sticky: 40;
@@ -748,7 +753,7 @@ textarea {
   color: var(--foreground);
   background: transparent;
   border: none;
-  font-size: 0.875rem;
+  font-size: 1rem;
 }
 
 .PhoneInput__country-select:focus {
@@ -759,8 +764,15 @@ textarea {
   background: transparent;
   border: none;
   color: var(--foreground);
-  font-size: 0.875rem;
+  font-size: 1rem;
   width: 100%;
+}
+
+@media (min-width: 768px) {
+  .PhoneInput__country-select,
+  .PhoneInput__input {
+    font-size: 0.875rem;
+  }
 }
 
 .PhoneInput__input:focus {
@@ -805,6 +817,10 @@ textarea {
 .animate-marquee {
   animation: marquee 30s linear infinite;
   will-change: transform;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
 }
 
 /* ========================================
@@ -887,6 +903,7 @@ textarea {
     animation-duration: 1s !important;
     animation-iteration-count: infinite !important;
   }
+  .animate-marquee,
   .festive-snowflake,
   .festive-bokeh,
   .festive-twinkle {

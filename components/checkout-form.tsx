@@ -307,7 +307,7 @@ function Step1Summary({
               </div>
             )}
             {pricing.promoAmount && (
-              <div className="flex justify-between text-xs text-blue-600 dark:text-blue-400">
+              <div className="flex justify-between text-xs text-primary">
                 <span>
                   {t("promo_code") || "Promo Code"} ({pricing.promoCode})
                 </span>

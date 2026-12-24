@@ -1,3 +1,4 @@
+import { ArrowRight } from "lucide-react";
 import Image from "next/image";
 import NextLink from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -13,7 +14,6 @@ import { BreadcrumbNav } from "@/components/breadcrumb-nav";
 import { PackagesSection } from "@/components/packages-section";
 import { SchemaInjector } from "@/components/schema-injector";
 import { TableOfContents } from "@/components/table-of-contents";
-import { AspectRatio } from "@/components/ui/aspect-ratio";
 import {
   getBlogPostBySlug,
   getPublishedBlogPosts,
@@ -191,179 +191,331 @@ export async function BlogDetailPageContent({
         baseUrl={baseUrl}
       />
 
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
-        <article className="mx-auto">
-          {/* Header */}
-          <header className="mb-12">
-            <div className="text-center max-w-4xl mx-auto px-4 mb-8">
-              <div className="flex flex-wrap justify-center items-center gap-3 text-xs sm:text-sm font-medium uppercase tracking-[0.16em] text-muted-foreground mb-5 sm:mb-6">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 lg:py-14">
+        <article className="w-full">
+          {/* Full-Width Left-Aligned Editorial Article Header (matches site-wide grid) */}
+          <header className="mb-10 sm:mb-12">
+            <div className="max-w-4xl mb-6 sm:mb-8">
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] sm:text-xs font-medium uppercase tracking-widest text-muted-foreground tabular-nums mb-3.5 sm:mb-4">
+                {post.categories?.[0]?.category && (
+                  <>
+                    <span className="text-primary">
+                      {post.categories[0].category.translation?.name ||
+                        post.categories[0].category.slug}
+                    </span>
+                    <span aria-hidden="true" className="text-border">
+                      ·
+                    </span>
+                  </>
+                )}
                 <time dateTime={post.published_at || post.created_at}>
                   {formatBlogDate(
                     post.published_at || post.created_at,
                     locale as Locale,
                   )}
                 </time>
-                <span>•</span>
+                <span aria-hidden="true" className="text-border">
+                  ·
+                </span>
                 <span>
                   {t("reading_time", { minutes: post.reading_time_minutes })}
                 </span>
               </div>
 
-              <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-serif font-normal leading-[1.12] tracking-tight text-foreground mb-6 sm:mb-8 text-balance">
+              <h1 className="text-fluid-h1 font-serif font-normal text-foreground text-balance">
                 {post.translation.title}
               </h1>
             </div>
 
             {post.featured_image && (
-              <AspectRatio
-                ratio={16 / 9}
-                className="mb-8 rounded-[2rem] overflow-hidden shadow-md border-[0.5px] border-border/50 bg-muted/20"
-              >
+              <div className="relative aspect-[16/9] lg:aspect-[16/7] w-full rounded-2xl overflow-hidden shadow-[var(--shadow-md)] border border-border/75 bg-muted img-frame">
                 <Image
                   src={post.featured_image}
                   alt={post.translation.title}
                   fill
                   preload
-                  className="object-cover"
-                  sizes="(max-width: 1024px) 100vw, 1024px"
+                  className="object-cover object-[center_28%]"
+                  sizes="(max-width: 1280px) 100vw, 1280px"
                 />
-              </AspectRatio>
+              </div>
             )}
           </header>
 
-          {/* AI Summary / Key Takeaways */}
-          {post.translation.excerpt && (
-            <BlogSummary summary={post.translation.excerpt} />
-          )}
-
-          {/* Content */}
-          <TableOfContents
-            content={post.translation.content}
-            title={t("table_of_contents")}
-          />
-          <div className="prose prose-lg dark:prose-invert max-w-none prose-headings:font-serif prose-headings:font-normal prose-h2:text-4xl prose-h3:text-2xl prose-p:leading-relaxed prose-p:text-muted-foreground/90 prose-a:text-primary prose-a:underline-offset-4 hover:prose-a:decoration-primary prose-img:rounded-[2rem] prose-img:border-[0.5px] prose-img:border-border/50 prose-img:shadow-sm">
-            <ReactMarkdown
-              remarkPlugins={[remarkGfm]}
-              rehypePlugins={[rehypeRaw, rehypeSlug]}
-              components={{
-                img: ({ src, alt, ...imgProps }) => (
-                  // biome-ignore lint/performance/noImgElement: Markdown body renders arbitrary remote/inline editorial images
-                  <img
-                    {...imgProps}
-                    src={
-                      typeof src === "string" ? toStorageProxyPath(src) : src
-                    }
-                    alt={alt || ""}
-                    loading="lazy"
-                    decoding="async"
-                  />
-                ),
-              }}
-            >
-              {post.translation.content}
-            </ReactMarkdown>
-          </div>
-
-          {/* Author Bio */}
-          <BlogAuthor
-            author={post.author}
-            siteSettings={settingsService.toPublicSettings(settings, locale)}
-            aboutUrl={`/${locale}/${pagesContentService.getCorePageSegment("about", locale) || "about"}`}
-          />
-
-          {/* Categories & Tags */}
-          <footer className="mt-12 pt-8 border-t section-contain-auto">
-            <div className="grid md:grid-cols-2 gap-6">
-              {post.categories && post.categories.length > 0 && (
-                <div>
-                  <h2 className="text-sm font-semibold mb-3">
-                    {t("categories")}
-                  </h2>
-                  <div className="flex flex-wrap gap-2">
-                    {post.categories.map((cat) => (
-                      <NextLink
-                        key={cat.category.id}
-                        href={`/${locale}/${canonicalParentSlug}/${getBlogTaxonomySegment("category", locale)}/${getLocalizedCategorySlug(cat.category)}`}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-secondary text-foreground border border-border/60 shadow-sm hover:opacity-80 transition-opacity"
-                      >
-                        <span
-                          className="h-1.5 w-1.5 rounded-full shrink-0"
-                          style={{ backgroundColor: cat.category.color }}
-                          aria-hidden="true"
-                        />
-                        {cat.category.icon && (
-                          <span className="mr-0.5">{cat.category.icon}</span>
-                        )}
-                        {cat.category.translation?.name || cat.category.slug}
-                      </NextLink>
-                    ))}
-                  </div>
+          {/* Full-Container 8/4 Asymmetric Editorial Layout (matches Package Detail & Hub pages) */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+            {/* Main Editorial Content — Left 8 Cols */}
+            <div className="lg:col-span-8 min-w-0">
+              {/* AI Summary / Key Takeaways */}
+              {post.translation.excerpt && (
+                <div className="[&>aside]:mt-0">
+                  <BlogSummary summary={post.translation.excerpt} />
                 </div>
               )}
 
-              {post.tags && post.tags.length > 0 && (
-                <div>
-                  <h2 className="text-sm font-semibold mb-3">{t("tags")}</h2>
-                  <div className="flex flex-wrap gap-2">
-                    {post.tags.map((tag) => (
-                      <NextLink
-                        key={tag.tag.id}
-                        href={`/${locale}/${canonicalParentSlug}/${getBlogTaxonomySegment("tag", locale)}/${getLocalizedTagSlug(tag.tag)}`}
-                        className="px-3.5 py-1.5 border border-border/60 bg-muted/20 hover:bg-primary/5 rounded-full text-xs font-medium transition-colors shadow-sm"
-                      >
-                        #{tag.tag.translation?.name || tag.tag.slug}
-                      </NextLink>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-          </footer>
-
-          {/* Contextual Internal Linking: Recommended Istanbul Photoshoot Packages */}
-          {recommendedPackages.length > 0 && (
-            <div className="mt-12 pt-8 border-t border-border/50 section-contain-auto">
-              <PackagesSection
-                dbPackages={recommendedPackages}
-                activeDiscounts={activeDiscounts}
-                aggregateRating={aggregateRating}
-                parentSlug={packagesParentSegment}
-                header={
-                  <div className="text-center max-w-2xl mx-auto mb-6 sm:mb-8">
-                    <h2 className="text-2xl sm:text-3xl md:text-4xl font-serif font-normal tracking-tight text-foreground mb-2">
-                      {tPackages("title")}
-                    </h2>
-                    <p className="text-sm sm:text-base text-muted-foreground font-light">
-                      {tPackages("subtitle")}
-                    </p>
-                  </div>
-                }
-              />
-            </div>
-          )}
-
-          {/* Related Posts */}
-          {relatedPosts.length > 0 && (
-            <div className="mt-16 pt-12 border-t border-border/50">
-              <h2 className="text-2xl sm:text-3xl md:text-4xl font-serif font-normal tracking-tight text-foreground mb-8 text-center">
-                {t("related_posts")}
-              </h2>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                {relatedPosts.map((relatedPost) => (
-                  <BlogCard
-                    key={relatedPost.id}
-                    // biome-ignore lint/suspicious/noExplicitAny: Type mismatch
-                    post={relatedPost as any}
-                    locale={locale}
-                    parentSegment={canonicalParentSlug}
-                    headingLevel="h3"
-                  />
-                ))}
+              {/* Mobile-only inline Table of Contents */}
+              <div className="lg:hidden mb-8">
+                <TableOfContents
+                  content={post.translation.content}
+                  title={t("table_of_contents")}
+                />
               </div>
+
+              {/* Article Prose */}
+              <div className="prose prose-base sm:prose-lg dark:prose-invert max-w-none prose-headings:font-serif prose-headings:font-normal prose-headings:tracking-tight prose-h2:text-2xl sm:prose-h2:text-3xl prose-h2:mt-10 prose-h2:mb-4 prose-h3:text-xl sm:prose-h3:text-2xl prose-h3:mt-8 prose-h3:mb-3 prose-p:leading-relaxed prose-p:text-foreground/85 prose-li:text-foreground/85 prose-a:text-primary prose-a:underline-offset-4 hover:prose-a:decoration-primary prose-img:rounded-2xl prose-img:border prose-img:border-border/75 prose-img:shadow-[var(--shadow-sm)]">
+                <ReactMarkdown
+                  remarkPlugins={[remarkGfm]}
+                  rehypePlugins={[rehypeRaw, rehypeSlug]}
+                  components={{
+                    img: ({ src, alt, ...imgProps }) => (
+                      // biome-ignore lint/performance/noImgElement: Markdown body renders arbitrary remote/inline editorial images
+                      <img
+                        {...imgProps}
+                        src={
+                          typeof src === "string"
+                            ? toStorageProxyPath(src)
+                            : src
+                        }
+                        alt={alt || ""}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    ),
+                  }}
+                >
+                  {post.translation.content}
+                </ReactMarkdown>
+              </div>
+
+              {/* Author Bio */}
+              <BlogAuthor
+                author={post.author}
+                siteSettings={settingsService.toPublicSettings(
+                  settings,
+                  locale,
+                )}
+                aboutUrl={`/${locale}/${pagesContentService.getCorePageSegment("about", locale) || "about"}`}
+              />
+
+              {/* Categories & Tags */}
+              {((post.categories && post.categories.length > 0) ||
+                (post.tags && post.tags.length > 0)) && (
+                <footer className="mt-10 pt-8 border-t border-border/60 section-contain-auto">
+                  <div className="grid sm:grid-cols-2 gap-6">
+                    {post.categories && post.categories.length > 0 && (
+                      <div>
+                        <h2 className="text-[11px] font-medium uppercase tracking-widest text-muted-foreground mb-3">
+                          {t("categories")}
+                        </h2>
+                        <div className="flex flex-wrap gap-2">
+                          {post.categories.map((cat) => (
+                            <NextLink
+                              key={cat.category.id}
+                              href={`/${locale}/${canonicalParentSlug}/${getBlogTaxonomySegment("category", locale)}/${getLocalizedCategorySlug(cat.category)}`}
+                              className="inline-flex items-center px-3.5 py-1.5 rounded-full text-xs font-medium bg-card hover:border-primary/40 hover:text-primary text-foreground border border-border/75 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                            >
+                              {cat.category.translation?.name ||
+                                cat.category.slug}
+                            </NextLink>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {post.tags && post.tags.length > 0 && (
+                      <div>
+                        <h2 className="text-[11px] font-medium uppercase tracking-widest text-muted-foreground mb-3">
+                          {t("tags")}
+                        </h2>
+                        <div className="flex flex-wrap gap-2">
+                          {post.tags.map((tag) => (
+                            <NextLink
+                              key={tag.tag.id}
+                              href={`/${locale}/${canonicalParentSlug}/${getBlogTaxonomySegment("tag", locale)}/${getLocalizedTagSlug(tag.tag)}`}
+                              className="inline-flex items-center px-3.5 py-1.5 border border-border/75 bg-card hover:border-primary/40 hover:text-primary rounded-full text-xs font-medium text-muted-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                            >
+                              #{tag.tag.translation?.name || tag.tag.slug}
+                            </NextLink>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </footer>
+              )}
             </div>
-          )}
+
+            {/* Sticky Editorial Sidebar — Right 4 Cols (Desktop) */}
+            <aside className="hidden lg:flex lg:col-span-4 lg:sticky lg:top-24 flex-col gap-6">
+              <TableOfContents
+                content={post.translation.content}
+                title={t("table_of_contents")}
+              />
+
+              <div className="rounded-2xl border border-border/75 bg-card shadow-[var(--shadow-sm)] p-6 space-y-3">
+                <p className="text-[11px] font-medium uppercase tracking-widest text-primary">
+                  {(
+                    {
+                      en: "Istanbul Studio",
+                      de: "Istanbul Studio",
+                      fr: "Studio Istanbul",
+                      es: "Estudio Estambul",
+                      ru: "Студия в Стамбуле",
+                      ro: "Studio Istanbul",
+                    } as Record<string, string>
+                  )[locale] || "Istanbul Studio"}
+                </p>
+                <h2 className="text-xl font-serif font-normal text-foreground leading-snug tracking-tight">
+                  {tPackages("title")}
+                </h2>
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  {tPackages("subtitle")}
+                </p>
+                <div className="pt-2">
+                  <NextLink
+                    href={`/${locale}/${packagesParentSegment}`}
+                    className="group inline-flex items-center justify-center gap-2 w-full h-11 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground text-sm font-medium shadow-[var(--shadow-sm)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                  >
+                    <span>
+                      {(
+                        {
+                          en: "Explore Packages",
+                          de: "Pakete ansehen",
+                          fr: "Voir les forfaits",
+                          es: "Ver paquetes",
+                          ru: "Смотреть пакеты",
+                          ro: "Vezi pachetele",
+                        } as Record<string, string>
+                      )[locale] || "Explore Packages"}
+                    </span>
+                    <ArrowRight
+                      aria-hidden="true"
+                      className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none rtl:rotate-180"
+                    />
+                  </NextLink>
+                </div>
+              </div>
+            </aside>
+          </div>
         </article>
       </div>
+
+      {/* Contextual Internal Linking: Recommended Istanbul Photoshoot Packages (full container width) */}
+      {recommendedPackages.length > 0 && (
+        <div className="border-t border-border/60 bg-muted/15 section-contain-auto">
+          <PackagesSection
+            dbPackages={recommendedPackages}
+            activeDiscounts={activeDiscounts}
+            aggregateRating={aggregateRating}
+            parentSlug={packagesParentSegment}
+            header={
+              <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-6 mb-8 sm:mb-10 border-b border-border/60">
+                <div className="space-y-2 max-w-3xl">
+                  <p className="text-[11px] font-medium uppercase tracking-widest text-primary">
+                    {(
+                      {
+                        en: "Curated Sessions",
+                        de: "Ausgewählte Pakete",
+                        fr: "Séances Sélectionnées",
+                        es: "Sesiones Seleccionadas",
+                        ru: "Популярные пакеты",
+                        ro: "Ședințe Selectate",
+                      } as Record<string, string>
+                    )[locale] || "Curated Sessions"}
+                  </p>
+                  <h2 className="text-fluid-h2 font-serif font-normal text-foreground text-balance">
+                    {tPackages("title")}
+                  </h2>
+                  <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-[60ch]">
+                    {tPackages("subtitle")}
+                  </p>
+                </div>
+                <NextLink
+                  href={`/${locale}/${packagesParentSegment}`}
+                  className="group inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline underline-offset-4 shrink-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                >
+                  <span>
+                    {(
+                      {
+                        en: "View all packages",
+                        de: "Alle Pakete ansehen",
+                        fr: "Voir tous les forfaits",
+                        es: "Ver todos los paquetes",
+                        ru: "Смотреть все пакеты",
+                        ro: "Vezi toate pachetele",
+                      } as Record<string, string>
+                    )[locale] || "View all packages"}
+                  </span>
+                  <ArrowRight
+                    aria-hidden="true"
+                    className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none rtl:rotate-180"
+                  />
+                </NextLink>
+              </div>
+            }
+          />
+        </div>
+      )}
+
+      {/* Related Posts (full container width) */}
+      {relatedPosts.length > 0 && (
+        <section className="py-14 sm:py-20 border-t border-border/60 bg-background section-contain-auto">
+          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 mb-8 sm:mb-10 border-b border-border/60">
+              <div className="space-y-2">
+                <p className="text-[11px] font-medium uppercase tracking-widest text-primary">
+                  {(
+                    {
+                      en: "Keep Reading",
+                      de: "Weiterlesen",
+                      fr: "À Lire Aussi",
+                      es: "Seguir Leyendo",
+                      ru: "Читайте также",
+                      ro: "Continuă Lectura",
+                    } as Record<string, string>
+                  )[locale] || "Keep Reading"}
+                </p>
+                <h2 className="text-fluid-h2 font-serif font-normal text-foreground text-balance">
+                  {t("related_posts")}
+                </h2>
+              </div>
+              <NextLink
+                href={`/${locale}/${canonicalParentSlug}`}
+                className="group inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline underline-offset-4 shrink-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              >
+                <span>
+                  {(
+                    {
+                      en: "View all guides",
+                      de: "Alle Artikel ansehen",
+                      fr: "Voir tous les articles",
+                      es: "Ver todas las guías",
+                      ru: "Все статьи",
+                      ro: "Vezi toate articolele",
+                    } as Record<string, string>
+                  )[locale] || "View all guides"}
+                </span>
+                <ArrowRight
+                  aria-hidden="true"
+                  className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none rtl:rotate-180"
+                />
+              </NextLink>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {relatedPosts.map((relatedPost) => (
+                <BlogCard
+                  key={relatedPost.id}
+                  // biome-ignore lint/suspicious/noExplicitAny: Type mismatch
+                  post={relatedPost as any}
+                  locale={locale}
+                  parentSegment={canonicalParentSlug}
+                  headingLevel="h3"
+                />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
     </div>
   );
 }

@@ -124,14 +124,12 @@ export async function BlogPageContent({
                 <NextLink
                   key={cat.id}
                   href={`/${locale}/${parentSegment}/${categorySegment}/${cat.slug}`}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold tracking-wide bg-secondary/70 hover:bg-secondary text-foreground border border-border/60 shadow-sm transition-colors"
+                  className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-medium tracking-wide bg-card hover:bg-secondary/60 text-foreground border border-border/70 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                 >
-                  <span
-                    className="h-2 w-2 rounded-full shrink-0"
-                    style={{ backgroundColor: cat.color }}
-                    aria-hidden="true"
-                  />
                   <span>{cat.name}</span>
+                  <span className="text-[11px] text-muted-foreground tabular-nums">
+                    {cat.count}
+                  </span>
                 </NextLink>
               ))}
             </nav>

@@ -2,6 +2,7 @@
 import { RiWhatsappLine as WhatsAppIcon } from "@remixicon/react";
 import { format } from "date-fns";
 import {
+  AlertCircle,
   Banknote,
   Calendar as CalendarIcon,
   CheckCircle2,
@@ -9,6 +10,7 @@ import {
   Clock,
   MinusCircle,
   PlusCircle,
+  RefreshCw,
   Sun,
   Sunrise,
   Sunset,
@@ -123,55 +125,63 @@ export function BookingCard({
 
   const [bookedSlots, setBookedSlots] = useState<string[]>([]);
   const [isLoadingSlots, setIsLoadingSlots] = useState(false);
-  const [checkState, setCheckState] = useState<
-    "idle" | "checking" | "success" | "ready"
-  >("idle");
-  const [checkingProgress, setCheckingProgress] = useState(0);
+  const [availabilityError, setAvailabilityError] = useState(false);
+  const [availabilityRetry, setAvailabilityRetry] = useState(0);
+  const [checkState, setCheckState] = useState<"idle" | "ready">("idle");
 
   // Reset state when selection changes
   useEffect(() => {
-    setCheckState((prev) =>
-      prev === "ready" || prev === "success" ? "idle" : prev,
-    );
+    setCheckState((prev) => (prev === "ready" ? "idle" : prev));
   }, [selectedDate, selectedTime, peopleCount]);
 
   useEffect(() => {
     if (!selectedDate || !packageId) {
       setBookedSlots([]);
+      setAvailabilityError(false);
       return;
     }
 
     const fetchAvailability = async () => {
       setIsLoadingSlots(true);
+      setAvailabilityError(false);
       try {
         const formattedDate = format(selectedDate, "yyyy-MM-dd");
         const res = await fetch(
           `/api/booking/availability?date=${formattedDate}&packageId=${packageId}`,
         );
-        if (res.ok) {
-          const data = await res.json();
-          setBookedSlots(data.blockedSlots || []);
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        const data = await res.json();
+        setBookedSlots(data.blockedSlots || []);
 
-          if (onYieldChange) {
-            onYieldChange(
-              data.dynamicMultiplier || 1.0,
-              data.yieldReason || "standard",
-            );
-          }
+        if (onYieldChange) {
+          onYieldChange(
+            data.dynamicMultiplier || 1.0,
+            data.yieldReason || "standard",
+          );
+        }
 
-          if (selectedTime && data.blockedSlots?.includes(selectedTime)) {
-            setSelectedTime(undefined);
-          }
+        if (selectedTime && data.blockedSlots?.includes(selectedTime)) {
+          setSelectedTime(undefined);
         }
       } catch (error) {
         console.error("Availability error", error);
+        setAvailabilityError(true);
       } finally {
         setIsLoadingSlots(false);
       }
     };
 
     fetchAvailability();
-  }, [selectedDate, packageId, setSelectedTime, selectedTime, onYieldChange]);
+  }, [
+    selectedDate,
+    packageId,
+    setSelectedTime,
+    selectedTime,
+    onYieldChange,
+    availabilityRetry,
+  ]);
 
   const handleCheckAvailability = () => {
     if (!selectedDate || !selectedTime) {
@@ -199,65 +209,16 @@ export function BookingCard({
     setShowValidation(false);
 
     if (checkState !== "idle") return;
-    setCheckState("checking");
-    setCheckingProgress(0);
 
-    if (selectedDate) {
-      const formattedDate = format(selectedDate, "yyyy-MM-dd");
-      trackSearch(packageDisplayName, "Istanbul", formattedDate, packageId);
-    }
+    const formattedDate = format(selectedDate, "yyyy-MM-dd");
+    trackSearch(packageDisplayName, "Istanbul", formattedDate, packageId);
+    trackSchedule(
+      packageId,
+      packageDisplayName,
+      `${formattedDate} ${selectedTime}`,
+    );
 
-    const prefersReducedMotion =
-      typeof window !== "undefined" &&
-      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-
-    if (prefersReducedMotion) {
-      if (selectedDate && selectedTime) {
-        const formattedDate = format(selectedDate, "yyyy-MM-dd");
-        trackSchedule(
-          packageId,
-          packageDisplayName,
-          `${formattedDate} ${selectedTime}`,
-        );
-      }
-      setCheckState("ready");
-      setCheckingProgress(0);
-      return;
-    }
-
-    const startTime = Date.now();
-    const duration = 350;
-
-    const tick = () => {
-      const elapsed = Date.now() - startTime;
-      const progress = Math.min((elapsed / duration) * 100, 100);
-      setCheckingProgress(progress);
-
-      if (elapsed < duration) {
-        requestAnimationFrame(tick);
-      } else {
-        // Progress complete — show brief confirmation then reveal actions
-        setCheckState("success");
-        setCheckingProgress(100);
-
-        // Track the schedule event when availability check succeeds
-        if (selectedDate && selectedTime) {
-          const formattedDate = format(selectedDate, "yyyy-MM-dd");
-          trackSchedule(
-            packageId,
-            packageDisplayName,
-            `${formattedDate} ${selectedTime}`,
-          );
-        }
-
-        setTimeout(() => {
-          setCheckState("ready");
-          setCheckingProgress(0);
-        }, 250);
-      }
-    };
-
-    requestAnimationFrame(tick);
+    setCheckState("ready");
   };
 
   const handleWhatsApp = () => {
@@ -314,7 +275,7 @@ export function BookingCard({
           <div className="flex flex-col gap-1 tabular-nums">
             <div className="flex items-baseline gap-1.5 flex-wrap">
               <span className="text-xs font-medium text-muted-foreground lowercase">
-                {t("starting_from")} /
+                {t("starting_from")}
               </span>
               <span
                 className={cn(
@@ -804,45 +765,30 @@ export function BookingCard({
           </div>
         )}
 
-        {/* Check Availability — 3 states: idle / checking / success */}
-        {checkState === "checking" && (
-          <div className="w-full h-11 rounded-full border border-primary/30 bg-primary/5 flex items-center justify-between px-4 overflow-hidden relative tabular-nums">
-            {/* Animated progress fill */}
-            <div
-              className="absolute inset-0 bg-primary/10"
-              style={{ width: `${checkingProgress}%` }}
-            />
-            <div className="flex items-center gap-2 z-10">
-              <div className="flex gap-1">
-                {[0, 1, 2].map((i) => (
-                  <div
-                    key={i}
-                    className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"
-                    style={{ animationDelay: `${i * 150}ms` }}
-                  />
-                ))}
-              </div>
-              <span className="text-sm font-medium text-primary">
-                {tCheckout("buttons.checking_availability") ||
-                  "Checking Availability..."}
+        {/* Inline Availability Error + Retry */}
+        {availabilityError && (
+          <div
+            role="alert"
+            className="flex items-center justify-between gap-2 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive"
+          >
+            <span className="flex items-center gap-1.5 min-w-0">
+              <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">
+                Could not load live availability.
               </span>
-            </div>
-            <span className="text-xs font-semibold text-primary/70 z-10">
-              {Math.round(checkingProgress)}%
             </span>
+            <button
+              type="button"
+              onClick={() => setAvailabilityRetry((c) => c + 1)}
+              className="inline-flex items-center gap-1 font-semibold underline underline-offset-2 shrink-0 hover:opacity-80"
+            >
+              <RefreshCw className="w-3 h-3" aria-hidden="true" />
+              <span>Retry</span>
+            </button>
           </div>
         )}
 
-        {checkState === "success" && (
-          <div className="w-full h-11 rounded-full border border-success/40 bg-success/10 flex items-center justify-center gap-2.5 animate-in fade-in duration-200">
-            <CheckCircle2 className="w-4 h-4 text-success" />
-            <span className="text-sm font-semibold text-success">
-              {tCheckout("buttons.availability_confirmed") ||
-                "Spot Available! Opening..."}
-            </span>
-          </div>
-        )}
-
+        {/* Instant Availability Confirmation (Doherty < 100ms) */}
         {checkState === "idle" && (
           <Button
             variant="default"

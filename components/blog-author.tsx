@@ -79,7 +79,7 @@ export function BlogAuthor({
   };
 
   return (
-    <div className="bg-muted/30 rounded-4xl p-8 border mt-12">
+    <div className="bg-card rounded-2xl p-6 sm:p-8 border border-border/70 shadow-[var(--shadow-sm)] mt-12">
       <div className="flex flex-col md:flex-row gap-6 items-center md:items-start text-center md:text-start">
         <div className="shrink-0 w-24 h-24 md:w-32 md:h-32 relative">
           <div className="rounded-full overflow-hidden border-2 border-primary/20 w-full h-full relative bg-muted">
@@ -123,11 +123,13 @@ export function BlogAuthor({
 
         <div className="flex-1 space-y-3">
           <div>
-            <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wider mb-1">
+            <h3 className="text-[11px] font-medium text-muted-foreground uppercase tracking-widest mb-1">
               {t("about_title")}
             </h3>
-            <div className="flex flex-col gap-1">
-              <p className="text-xl font-bold text-primary">{name}</p>
+            <div className="flex flex-col gap-0.5">
+              <p className="text-xl sm:text-2xl font-serif font-normal text-foreground tracking-tight">
+                {name}
+              </p>
               {role && (
                 <p className="text-sm font-medium text-muted-foreground">
                   {role}
@@ -136,11 +138,11 @@ export function BlogAuthor({
             </div>
           </div>
 
-          <p className="text-muted-foreground leading-relaxed max-w-2xl">
+          <p className="text-sm sm:text-base text-muted-foreground leading-relaxed max-w-2xl">
             {bio}
           </p>
 
-          <div className="flex flex-wrap gap-2 pt-2 justify-center md:justify-start">
+          <div className="flex flex-wrap gap-2 pt-4 border-t border-border/60 justify-center md:justify-start">
             {socialLinks.instagram && (
               <a
                 href={socialLinks.instagram}

@@ -1,11 +1,12 @@
 "use client";
 
-import { ArrowLeft, Camera, Home, MapPin } from "lucide-react";
+import { ArrowLeft, Home, MapPin } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { CORE_PAGE_LOCALIZED_SLUGS } from "@/lib/core-page-slugs";
+import type { PublicSiteSettings, SiteSettings } from "@/lib/settings-service";
 
 interface NotFoundContentProps {
   locale: string;
@@ -15,7 +16,7 @@ interface NotFoundContentProps {
   homeButton: string;
   packagesButton: string;
   goBack: string;
-  settings?: any;
+  settings?: PublicSiteSettings | SiteSettings | null;
   packagesHref?: string;
 }
 
@@ -34,8 +35,8 @@ export function NotFoundContent({
   const bgImage = settings?.default_og_image_url || settings?.founder_image_url;
 
   return (
-    <div className="relative min-h-[100dvh] md:min-h-[calc(100dvh-140px)] flex items-center justify-center overflow-hidden">
-      {/* Background Image */}
+    <div className="relative min-h-[100dvh] md:min-h-[calc(100dvh-140px)] flex items-center justify-center overflow-hidden bg-neutral-950">
+      {/* Background Image with Calm Atmospheric Scrim */}
       <div className="absolute inset-0 z-0">
         {!imgError && bgImage && (
           <Image
@@ -49,79 +50,69 @@ export function NotFoundContent({
             onError={() => setImgError(true)}
           />
         )}
-        <div className="absolute inset-0 bg-black/50 sm:bg-black/60" />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/50 to-black/70" />
-        <div className="absolute inset-0 bg-gradient-to-r from-primary/5 via-transparent to-primary/5" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/65 to-black/85" />
       </div>
 
       {/* Content */}
-      <div className="relative z-10 container mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16">
-        <div className="text-center max-w-xs sm:max-w-md md:max-w-lg lg:max-w-2xl xl:max-w-4xl mx-auto py-8 sm:py-12 md:py-16">
-          {/* Logo Section */}
-          <div className="mb-6 sm:mb-8 md:mb-10">
-            <Link href={`/${locale}`} className="inline-block group">
-              <div className="relative transition-transform duration-300 group-hover:scale-105">
-                {settings?.logo_dark_url || settings?.logo_url ? (
-                  <Image
-                    src={settings.logo_dark_url || settings.logo_url!}
-                    alt={settings.site_name || "Istanbul Photographer Logo"}
-                    width={200}
-                    height={56}
-                    className="h-6 sm:h-8 md:h-10 lg:h-12 xl:h-14 w-auto mx-auto drop-shadow-lg"
-                    priority
-                  />
-                ) : (
-                  <span className="text-3xl md:text-5xl font-serif font-normal text-white drop-shadow-lg tracking-tight">
-                    {settings?.site_name || "Istanbul Portrait"}
-                  </span>
-                )}
-              </div>
+      <div className="relative z-10 container mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center max-w-2xl mx-auto py-12 sm:py-16">
+          {/* Logo */}
+          <div className="mb-8">
+            <Link
+              href={`/${locale}`}
+              className="inline-block rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black/70"
+            >
+              {settings?.logo_dark_url || settings?.logo_url ? (
+                <Image
+                  src={settings.logo_dark_url || settings.logo_url || ""}
+                  alt={settings.site_name || "Istanbul Photographer Logo"}
+                  width={200}
+                  height={56}
+                  className="h-8 sm:h-10 w-auto mx-auto drop-shadow-sm"
+                  priority
+                />
+              ) : (
+                <span className="text-2xl sm:text-3xl font-serif font-normal text-white tracking-tight">
+                  {settings?.site_name || "Istanbul Portrait"}
+                </span>
+              )}
             </Link>
           </div>
 
-          {/* 404 Number */}
-          <div className="mb-4 sm:mb-6 md:mb-8">
-            <h1 className="text-6xl sm:text-7xl md:text-8xl lg:text-9xl xl:text-[10rem] font-serif font-normal text-white/20 leading-none tracking-tighter">
-              404
-            </h1>
-          </div>
-
-          {/* Icon */}
-          <div className="mb-4 sm:mb-6 md:mb-8">
-            <div className="mx-auto w-12 h-12 sm:w-16 sm:h-16 md:w-18 md:h-18 lg:w-20 lg:h-20 bg-primary/30 rounded-full flex items-center justify-center backdrop-blur-md border border-white/30 shadow-xl">
-              <Camera className="w-6 h-6 sm:w-8 sm:h-8 md:w-9 md:h-9 lg:w-10 lg:h-10 text-white" />
-            </div>
-          </div>
+          {/* 404 Display Numeral */}
+          <p className="text-7xl sm:text-8xl lg:text-9xl font-serif font-normal text-white/25 leading-none tracking-tight tabular-nums mb-4">
+            404
+          </p>
 
           {/* Title */}
-          <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-serif font-normal text-white mb-3 sm:mb-4 md:mb-6 leading-tight tracking-tight">
+          <h1 className="text-fluid-h1 font-serif font-normal text-white mb-3 text-balance">
             {title}
-          </h2>
+          </h1>
 
           {/* Subtitle */}
-          <p className="text-base sm:text-lg md:text-xl lg:text-2xl text-white/90 mb-2 sm:mb-3 md:mb-4 font-light">
+          <p className="text-base sm:text-lg text-white/90 mb-3 font-normal">
             {subtitle}
           </p>
 
           {/* Description */}
-          <p className="text-sm sm:text-base md:text-lg text-white/70 mb-6 sm:mb-8 md:mb-10 max-w-xs sm:max-w-sm md:max-w-md lg:max-w-lg mx-auto leading-relaxed">
+          <p className="text-sm sm:text-base text-white/75 mb-8 max-w-[52ch] mx-auto leading-relaxed">
             {description}
           </p>
 
           {/* Action Buttons */}
-          <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 md:gap-6 justify-center items-center">
+          <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center items-stretch sm:items-center">
             <Button
               nativeButton={false}
               render={
                 <Link
                   href={`/${locale}`}
-                  className="flex items-center gap-2 sm:gap-3"
+                  className="flex items-center justify-center gap-2"
                 />
               }
               size="lg"
-              className="w-full sm:w-auto bg-primary hover:bg-primary/90 text-primary-foreground transition-[background-color,box-shadow] duration-200 shadow-lg hover:shadow-xl px-6 sm:px-8"
+              className="w-full sm:w-auto h-12 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground shadow-[var(--shadow-md)] px-7"
             >
-              <Home className="w-4 h-4 sm:w-5 sm:h-5" />
+              <Home className="w-4 h-4" aria-hidden="true" />
               <span className="text-sm sm:text-base font-medium">
                 {homeButton}
               </span>
@@ -135,14 +126,14 @@ export function NotFoundContent({
                     packagesHref ||
                     `/${locale}/${CORE_PAGE_LOCALIZED_SLUGS.packages[locale] || "packages"}`
                   }
-                  className="flex items-center gap-2 sm:gap-3"
+                  className="flex items-center justify-center gap-2"
                 />
               }
               variant="outline"
               size="lg"
-              className="w-full sm:w-auto text-white border-white hover:bg-white hover:text-black sm:px-8"
+              className="w-full sm:w-auto h-12 rounded-full text-white border-white/35 bg-black/25 backdrop-blur-md hover:bg-white/15 hover:text-white px-7"
             >
-              <MapPin className="w-4 h-4 sm:w-5 sm:h-5" />
+              <MapPin className="w-4 h-4" aria-hidden="true" />
               <span className="text-sm sm:text-base font-medium">
                 {packagesButton}
               </span>
@@ -150,26 +141,18 @@ export function NotFoundContent({
           </div>
 
           {/* Back Link */}
-          <div className="mt-6 sm:mt-8 md:mt-10">
+          <div className="mt-8 pt-6 border-t border-white/15">
             <Button
               variant="ghost"
               size="default"
-              className="text-white/60 hover:text-white hover:bg-white/10 transition-colors duration-200 px-4 sm:px-6"
+              className="text-white/70 hover:text-white hover:bg-white/10 rounded-full transition-colors duration-200 px-5"
               onClick={() => window.history.back()}
             >
-              <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5 mr-2" />
-              <span className="text-sm sm:text-base">{goBack}</span>
+              <ArrowLeft className="w-4 h-4 mr-2" aria-hidden="true" />
+              <span className="text-sm">{goBack}</span>
             </Button>
           </div>
         </div>
-      </div>
-
-      {/* Decorative Elements - Hidden on Mobile */}
-      <div className="hidden md:block absolute top-8 lg:top-12 right-8 lg:right-12 opacity-10">
-        <Camera className="w-24 h-24 lg:w-32 lg:h-32 xl:w-40 xl:h-40 text-white" />
-      </div>
-      <div className="hidden md:block absolute bottom-8 lg:bottom-12 left-8 lg:left-12 opacity-5">
-        <MapPin className="w-20 h-20 lg:w-24 lg:h-24 xl:w-32 xl:h-32 text-white" />
       </div>
     </div>
   );

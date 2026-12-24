@@ -217,7 +217,7 @@ export function BookingSuccess({
                     {depositAmount > 0 && (
                       <div className="flex justify-between items-center py-2">
                         <span className="text-muted-foreground text-sm flex items-center gap-2">
-                          <CheckCircle className="w-4 h-4 text-green-500" />
+                          <CheckCircle className="w-4 h-4 text-primary" />
                           {depositLabel}:
                         </span>
                         <span className="font-semibold text-sm flex items-center">

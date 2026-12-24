@@ -3,7 +3,7 @@
 import { ArrowRight } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useLocale } from "next-intl";
-import { useEffect, useState } from "react";
+import { type ComponentProps, useEffect, useState } from "react";
 import type { LastVisited } from "@/components/resume-viewing-card";
 import { buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/routing";
@@ -48,8 +48,15 @@ export function HeroClientWrapper({
     return href.startsWith("/") ? href : `/${href}`;
   };
 
-  const resolvedPackagesHref = normalizeIntlHref(packagesHref, "/packages");
-  const resolvedLocationsHref = normalizeIntlHref(locationsHref, "/locations");
+  type IntlHref = ComponentProps<typeof Link>["href"];
+  const resolvedPackagesHref = normalizeIntlHref(
+    packagesHref,
+    "/packages",
+  ) as IntlHref;
+  const resolvedLocationsHref = normalizeIntlHref(
+    locationsHref,
+    "/locations",
+  ) as IntlHref;
 
   useEffect(() => {
     const stored = localStorage.getItem("visited_packages");
@@ -73,21 +80,21 @@ export function HeroClientWrapper({
   }, []);
 
   return (
-    <div className="flex flex-col lg:grid lg:grid-cols-12 lg:gap-8 xl:gap-12 lg:items-center w-full">
-      <div className="w-full lg:col-span-7 max-w-3xl">
+    <div className="flex flex-col lg:grid lg:grid-cols-12 lg:gap-8 xl:gap-12 lg:items-end w-full">
+      <div className="w-full lg:col-span-6 max-w-2xl">
         {children}
 
-        {/* CTA Buttons - Client side tracking and layout adjustment */}
+        {/* CTA Buttons — Client-side tracking and responsive layout */}
         <div
           data-nosnippet
-          className="flex flex-row flex-wrap justify-start items-center gap-3 sm:gap-4 w-full"
+          className="flex flex-col sm:flex-row sm:flex-wrap justify-start items-stretch sm:items-center gap-3 sm:gap-4 w-full"
         >
           <Link
-            href={resolvedPackagesHref as any}
+            href={resolvedPackagesHref}
             prefetch={true}
             className={cn(
               buttonVariants({ size: "lg" }),
-              "flex items-center justify-center gap-2 w-auto min-w-[140px] sm:min-w-[160px] h-11 sm:h-13 px-6 sm:px-8 rounded-full font-semibold text-sm sm:text-base focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black/70",
+              "flex items-center justify-center gap-2 w-full sm:w-auto min-w-[160px] h-12 sm:h-13 px-6 sm:px-8 rounded-full font-semibold text-sm sm:text-base shadow-[var(--shadow-md)] focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black/70",
             )}
             onClick={() => {
               if (typeof window !== "undefined" && window.gtag) {
@@ -103,11 +110,11 @@ export function HeroClientWrapper({
           </Link>
 
           <Link
-            href={resolvedLocationsHref as any}
+            href={resolvedLocationsHref}
             prefetch={true}
             className={cn(
               buttonVariants({ size: "lg" }),
-              "w-auto min-w-[140px] sm:min-w-[160px] h-11 sm:h-13 px-6 sm:px-8 rounded-full border-[0.5px] border-white/40 bg-white/5 backdrop-blur-sm hover:bg-white/10 text-white font-semibold text-sm sm:text-base focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black/70",
+              "w-full sm:w-auto min-w-[160px] h-12 sm:h-13 px-6 sm:px-8 rounded-full border border-white/35 bg-black/25 backdrop-blur-md hover:bg-white/15 text-white font-medium text-sm sm:text-base focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black/70",
             )}
             onClick={() => {
               if (typeof window !== "undefined" && window.gtag) {
@@ -124,7 +131,7 @@ export function HeroClientWrapper({
       </div>
 
       {/* Reserved desktop grid column prevents CLS when returning visitors hydrate ResumeViewingCard */}
-      <div className="hidden lg:block lg:col-span-5">
+      <div className="hidden lg:block lg:col-span-6 lg:pl-8">
         {hasVisited && (
           <ResumeViewingCard
             visitedPackages={visitedPackages}
@@ -132,7 +139,11 @@ export function HeroClientWrapper({
             withContainer={false}
             isMainTitle={false}
             activeDiscounts={activeDiscounts}
-            packagesHref={resolvedPackagesHref}
+            packagesHref={
+              typeof resolvedPackagesHref === "string"
+                ? resolvedPackagesHref
+                : "/packages"
+            }
           />
         )}
       </div>

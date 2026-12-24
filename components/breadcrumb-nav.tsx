@@ -280,7 +280,7 @@ export function BreadcrumbNav(props: BreadcrumbNavProps) {
     <>
       <SchemaInjector schema={buildBreadcrumbSchema(schemaItems)} />
       <div
-        className={`bg-muted/30 border-b border-border/60 ${className ?? ""}`.trim()}
+        className={`bg-background/95 border-b border-border/50 ${className ?? ""}`.trim()}
       >
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <Breadcrumb className="py-2.5 sm:py-3.5 overflow-hidden">

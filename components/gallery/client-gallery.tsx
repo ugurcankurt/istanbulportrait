@@ -426,7 +426,7 @@ export default function ClientGallery({ bookingId }: { bookingId: string }) {
                     alt={f.name}
                     fill
                     sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
-                    className="object-cover transition-transform duration-500 group-hover:scale-105"
+                    className="object-cover transition-transform duration-300 ease-out motion-safe:group-hover:scale-[1.04]"
                   />
                   {/* Selection Badge for Grid */}
                   {activeTab === "raw" && selectedFiles.includes(f.id) && (
@@ -575,7 +575,7 @@ export default function ClientGallery({ bookingId }: { bookingId: string }) {
             activeTab === "raw" &&
             files.length > 0 &&
             isLightboxOpen && (
-              <div className="fixed bottom-6 left-4 right-4 md:left-6 md:right-auto md:w-[420px] p-4 bg-black/60 backdrop-blur-xl border border-white/10 shadow-2xl rounded-2xl z-[60] animate-in slide-in-from-bottom-4 fade-in duration-200">
+              <div className="fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom))] left-4 right-4 md:left-6 md:right-auto md:w-[420px] p-4 bg-black/60 backdrop-blur-xl border border-white/10 shadow-2xl rounded-2xl z-[60] animate-in slide-in-from-bottom-4 fade-in duration-200">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <div className="bg-white/10 p-2.5 rounded-xl hidden sm:block">

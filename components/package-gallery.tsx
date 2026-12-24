@@ -133,7 +133,7 @@ const VideoPlayer = ({
           src={poster}
           alt={title}
           fill
-          className="object-cover transition-transform duration-500 ease-out motion-safe:group-hover/play:scale-[1.03]"
+          className="object-cover transition-transform duration-300 ease-out motion-safe:group-hover/play:scale-[1.03]"
           sizes="(max-width: 768px) 100vw, 50vw"
           preload
         />
@@ -368,7 +368,7 @@ export function PackageGallery({
                 src={images[0]}
                 alt={alt}
                 fill
-                className="object-cover transition-transform duration-500 ease-out motion-safe:hover:scale-[1.03]"
+                className="object-cover transition-transform duration-300 ease-out motion-safe:hover:scale-[1.03]"
                 style={{
                   viewTransitionName: packageSlug
                     ? `package-cover-${packageSlug}`
@@ -398,7 +398,7 @@ export function PackageGallery({
                   src={src}
                   alt={`${alt} - ${photoWord} ${index + 2}`}
                   fill
-                  className="object-cover transition-transform duration-500 ease-out motion-safe:hover:scale-[1.04]"
+                  className="object-cover transition-transform duration-300 ease-out motion-safe:hover:scale-[1.04]"
                   quality={75}
                   sizes="(max-width: 1024px) 25vw, (max-width: 1536px) 25vw, 400px"
                   loading="lazy"

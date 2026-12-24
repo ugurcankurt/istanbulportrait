@@ -1,4 +1,5 @@
-import { ExternalLink } from "lucide-react";
+import { ArrowRight, Clock, ExternalLink } from "lucide-react";
+import NextLink from "next/link";
 import { getTranslations } from "next-intl/server";
 import { BreadcrumbNav } from "@/components/breadcrumb-nav";
 import { LocationCard } from "@/components/location-card";
@@ -370,6 +371,18 @@ export async function LocationsPageContent({
       </section>
       <SeoEditorialSection
         id="istanbul-location-planning"
+        eyebrow={
+          (
+            {
+              en: "Location Guide",
+              de: "Location-Guide",
+              fr: "Guide des Lieux",
+              es: "Guía de Lugares",
+              ru: "Гид по локациям",
+              ro: "Ghid Locații",
+            } as Record<string, string>
+          )[locale] || "Location Guide"
+        }
         title={tHub("locations.title")}
         subtitle={tHub("locations.subtitle")}
         items={[
@@ -406,49 +419,102 @@ export async function LocationsPageContent({
       {slimLocations.length > 0 && (
         <section
           id="locations-timing-table"
-          className="py-14 sm:py-16 border-t border-border/50"
+          className="py-14 sm:py-20 border-t border-border/60 bg-background section-contain-auto"
         >
-          <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-5xl">
-            <div className="text-left mb-6 max-w-3xl">
-              <h2 className="text-2xl sm:text-3xl font-serif font-normal tracking-tight mb-2">
+          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="max-w-3xl pb-6 mb-8 sm:mb-10 border-b border-border/60 space-y-2">
+              <p className="text-[11px] font-medium uppercase tracking-widest text-primary">
+                {(
+                  {
+                    en: "Timing Guide",
+                    de: "Licht & Zeiten",
+                    fr: "Horaires & Lumière",
+                    es: "Guía de Horarios",
+                    ru: "Лучшее время",
+                    ro: "Ghid Orar",
+                  } as Record<string, string>
+                )[locale] || "Timing Guide"}
+              </p>
+              <h2 className="text-fluid-h2 font-serif font-normal text-foreground text-balance">
                 {locGuide.tableTitle}
               </h2>
-              <p className="text-sm sm:text-base text-muted-foreground font-light">
+              <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-[60ch]">
                 {locGuide.tableSubtitle}
               </p>
             </div>
-            <div className="overflow-x-auto rounded-2xl border border-border/70 bg-card shadow-[var(--shadow-sm)]">
-              <table className="w-full text-left text-sm">
-                <thead className="border-b border-border/60 bg-muted/35 text-xs text-muted-foreground">
+            <div className="overflow-x-auto rounded-2xl border border-border/75 bg-card shadow-[var(--shadow-sm)]">
+              <table className="w-full text-left border-collapse text-sm">
+                <thead className="border-b border-border/60 bg-muted/25 text-[11px] uppercase tracking-widest text-muted-foreground">
                   <tr>
-                    <th className="px-4 py-3 font-medium">
+                    <th scope="col" className="px-5 sm:px-6 py-3.5 font-medium">
                       {locGuide.colLocation}
                     </th>
-                    <th className="px-4 py-3 font-medium">
+                    <th scope="col" className="px-5 sm:px-6 py-3.5 font-medium">
                       {locGuide.colBestTime}
                     </th>
-                    <th className="px-4 py-3 font-medium">
+                    <th scope="col" className="px-5 sm:px-6 py-3.5 font-medium">
                       {locGuide.colStyle}
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border/40">
-                  {slimLocations.slice(0, 12).map((loc) => (
-                    <tr key={loc.slug} className="hover:bg-muted/20">
-                      <td className="px-4 py-3 font-medium text-foreground">
-                        {(loc.title as Record<string, string>)[locale] ||
-                          loc.title.en}
-                      </td>
-                      <td className="px-4 py-3 text-muted-foreground">
-                        {(loc.best_time as Record<string, string>)[locale] ||
-                          loc.best_time.en ||
-                          "Sunrise"}
-                      </td>
-                      <td className="px-4 py-3 text-muted-foreground">
-                        {(loc.tags || []).slice(0, 2).join(", ") || "Historic"}
-                      </td>
-                    </tr>
-                  ))}
+                <tbody className="divide-y divide-border/60 tabular-nums">
+                  {slimLocations.slice(0, 12).map((loc) => {
+                    const locName =
+                      (loc.title as Record<string, string>)[locale] ||
+                      loc.title.en;
+                    const locSlug = locName
+                      ? generateNativeSlug(locName) || loc.slug
+                      : loc.slug;
+                    const cleanStyles = (loc.tags || [])
+                      .flatMap((tagStr) =>
+                        tagStr
+                          .split(",")
+                          .map((s) => s.trim())
+                          .filter(Boolean),
+                      )
+                      .slice(0, 2)
+                      .map((tag) => tag.replace(/-/g, " "));
+
+                    return (
+                      <tr
+                        key={loc.slug}
+                        className="group hover:bg-muted/20 transition-colors"
+                      >
+                        <td className="px-5 sm:px-6 py-4">
+                          <NextLink
+                            href={`/${locale}/${parentSegment}/${locSlug}`}
+                            className="inline-flex items-center gap-2 font-serif text-base sm:text-lg font-normal text-foreground group-hover:text-primary transition-colors rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                          >
+                            <span>{locName}</span>
+                            <ArrowRight
+                              aria-hidden="true"
+                              className="w-3.5 h-3.5 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-[opacity,transform] duration-200 text-primary shrink-0 rtl:rotate-180"
+                            />
+                          </NextLink>
+                        </td>
+                        <td className="px-5 sm:px-6 py-4 text-muted-foreground whitespace-nowrap">
+                          <span className="inline-flex items-center gap-1.5">
+                            <Clock
+                              aria-hidden="true"
+                              className="w-3.5 h-3.5 text-primary/75 shrink-0"
+                            />
+                            <span>
+                              {(loc.best_time as Record<string, string>)[
+                                locale
+                              ] ||
+                                loc.best_time.en ||
+                                "Sunrise"}
+                            </span>
+                          </span>
+                        </td>
+                        <td className="px-5 sm:px-6 py-4 text-xs uppercase tracking-wider text-muted-foreground">
+                          {cleanStyles.length > 0
+                            ? cleanStyles.join(" · ")
+                            : "Historic"}
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
@@ -456,54 +522,76 @@ export async function LocationsPageContent({
         </section>
       )}
 
-      {/* SSR-visible FAQ Section + Authoritative Sources (matches FAQPage JSON-LD) */}
+      {/* SSR-visible FAQ Section — 4/8 Asymmetric Editorial Hairline Ledger */}
       <section
         id="locations-faq"
-        className="py-14 sm:py-20 border-t border-border/50 bg-muted/15"
+        className="py-14 sm:py-20 border-t border-border/60 bg-muted/15 section-contain-auto"
       >
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-5xl">
-          <div className="text-left mb-6 sm:mb-8 max-w-3xl">
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-serif font-normal tracking-tight leading-tight mb-2">
-              {locGuide.faqTitle}
-            </h2>
-            <p className="text-sm sm:text-base text-muted-foreground font-light leading-relaxed">
-              {locGuide.faqSubtitle}
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
-            {locGuide.faqs.map((faq) => (
-              <div
-                key={faq.question}
-                className="rounded-2xl border border-border/50 bg-background/70 p-5 sm:p-6 shadow-sm"
-              >
-                <h3 className="text-base sm:text-lg font-serif font-normal text-foreground leading-snug mb-2">
-                  {faq.question}
-                </h3>
-                <p className="text-sm text-muted-foreground font-light leading-relaxed">
-                  {faq.answer}
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+            <div className="lg:col-span-4 lg:sticky lg:top-28 space-y-5">
+              <div className="space-y-2.5">
+                <p className="text-[11px] font-medium uppercase tracking-widest text-primary">
+                  FAQ
+                </p>
+                <h2 className="text-fluid-h2 font-serif font-normal text-foreground text-balance">
+                  {locGuide.faqTitle}
+                </h2>
+                <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
+                  {locGuide.faqSubtitle}
                 </p>
               </div>
-            ))}
-          </div>
 
-          <div className="mt-8 pt-6 border-t border-border/60 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <p className="text-xs font-medium text-muted-foreground">
-              {locGuide.sourcesLabel}
-            </p>
-            <div className="flex flex-wrap items-center gap-3">
-              {officialSources.map((src) => (
-                <a
-                  key={src.href}
-                  href={src.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-background/70 px-3.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-primary/40 hover:text-primary"
-                >
-                  <span>{src.label}</span>
-                  <ExternalLink className="w-3 h-3" />
-                </a>
-              ))}
+              <div className="pt-5 border-t border-border/60 space-y-3">
+                <p className="text-[11px] font-medium uppercase tracking-widest text-muted-foreground">
+                  {locGuide.sourcesLabel}
+                </p>
+                <div className="flex flex-wrap items-center gap-2">
+                  {officialSources.map((src) => (
+                    <a
+                      key={src.href}
+                      href={src.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-border/75 bg-card px-3.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-primary/40 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                    >
+                      <span>{src.label}</span>
+                      <ExternalLink
+                        aria-hidden="true"
+                        className="w-3 h-3 opacity-75"
+                      />
+                    </a>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="lg:col-span-8">
+              <div className="rounded-2xl border border-border/75 bg-card shadow-[var(--shadow-sm)] divide-y divide-border/60 overflow-hidden">
+                {locGuide.faqs.map((faq, idx) => (
+                  <div
+                    key={faq.question}
+                    className="p-5 sm:p-7 transition-colors hover:bg-muted/20"
+                  >
+                    <div className="flex items-baseline gap-3.5 sm:gap-4">
+                      <span
+                        aria-hidden="true"
+                        className="text-xs font-medium tracking-widest text-primary/75 tabular-nums shrink-0"
+                      >
+                        {String(idx + 1).padStart(2, "0")}
+                      </span>
+                      <div className="space-y-2 min-w-0">
+                        <h3 className="text-lg sm:text-xl font-serif font-normal text-foreground leading-snug tracking-tight">
+                          {faq.question}
+                        </h3>
+                        <p className="text-sm sm:text-base text-muted-foreground leading-relaxed max-w-[65ch]">
+                          {faq.answer}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </div>

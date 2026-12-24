@@ -72,30 +72,48 @@ export function TableOfContents({
 
   if (items.length === 0) return null;
 
+  let h2Index = 0;
+
   return (
-    <div className="bg-muted/30 border-[0.5px] border-border/50 rounded-[2rem] p-6 mb-10 max-w-sm">
-      <h2 className="text-sm font-bold uppercase tracking-widest text-primary mb-4">
+    <nav
+      aria-label={title}
+      className="bg-card border border-border/75 rounded-2xl shadow-[var(--shadow-sm)] p-5 sm:p-6 w-full"
+    >
+      <h2 className="text-[11px] font-medium uppercase tracking-widest text-muted-foreground pb-3 mb-3.5 border-b border-border/60">
         {title}
       </h2>
-      <ul className="space-y-3">
-        {items.map((item, index) => (
-          <li
-            key={`${item.id}-${index}`}
-            style={{ paddingLeft: `${(item.level - 2) * 1}rem` }}
-          >
-            <NextLink
-              href={`#${item.id}`}
-              className={`text-sm transition-colors hover:text-primary ${
-                activeId === item.id
-                  ? "text-primary font-semibold"
-                  : "text-muted-foreground"
-              }`}
+      <ul className="space-y-2.5 lg:max-h-[42vh] lg:overflow-y-auto lg:pe-2">
+        {items.map((item) => {
+          const hasLeadingNumber = /^\d+[.)]\s/.test(item.text);
+          const currentIndex =
+            item.level === 2 && !hasLeadingNumber ? ++h2Index : null;
+          return (
+            <li
+              key={item.id}
+              style={{ paddingLeft: `${(item.level - 2) * 1}rem` }}
             >
-              {item.text}
-            </NextLink>
-          </li>
-        ))}
+              <NextLink
+                href={`#${item.id}`}
+                className={`inline-flex items-baseline gap-2 text-sm leading-snug rounded-sm transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
+                  activeId === item.id
+                    ? "text-primary font-medium"
+                    : "text-muted-foreground"
+                }`}
+              >
+                {currentIndex !== null && (
+                  <span
+                    aria-hidden="true"
+                    className="text-[11px] text-muted-foreground/70 tabular-nums shrink-0"
+                  >
+                    {String(currentIndex).padStart(2, "0")}
+                  </span>
+                )}
+                <span>{item.text}</span>
+              </NextLink>
+            </li>
+          );
+        })}
       </ul>
-    </div>
+    </nav>
   );
 }
