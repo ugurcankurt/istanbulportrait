@@ -338,13 +338,39 @@ export function runSiteContentAnalysis(
     disabledChecks,
   });
 
-  // Fix `@power-seo/content-analysis` bug where `checkSingleH1` prepends
-  // `input.title` (`<title>` meta tag) as a fake <h1>, causing real pages
-  // with 1 <h1> to falsely report "Found 2 H1 tags".
+  // Fix `@power-seo/content-analysis` bug where both `checkSingleH1` and
+  // `checkHeadingStructure` prepend `input.title` (`<title>` meta tag) as a
+  // fake <h1>, causing real pages with 1 <h1> to falsely report "Found 2 H1".
   const realH1Count = countRealH1Tags(htmlContent);
+  const hasSubheadings = /<h[2-6]\b[^>]*>/i.test(htmlContent);
   let adjustedScore = output.score;
   let adjustedMaxScore = output.maxScore;
   const adjustedResults = output.results.map((r) => {
+    if (r.id === "heading-structure") {
+      if (realH1Count === 1 && /\b2\s+H1\b/i.test(r.description)) {
+        const prevScore = r.score;
+        const prevMax = r.maxScore;
+        const next: AnalysisResult = hasSubheadings
+          ? {
+              ...r,
+              status: "good",
+              score: r.maxScore || 5,
+              description:
+                "Heading hierarchy is valid with 1 H1 and structured subheadings.",
+            }
+          : {
+              ...r,
+              status: "ok",
+              score: Math.min(3, r.maxScore || 5),
+              description:
+                "Found 1 H1 tag, but no H2–H6 subheadings detected. Add subheadings for scannability.",
+            };
+        adjustedScore += next.score - prevScore;
+        adjustedMaxScore += next.maxScore - prevMax;
+        return next;
+      }
+      return r;
+    }
     if (r.id !== "single-h1") return r;
     const prevScore = r.score;
     const prevMax = r.maxScore;

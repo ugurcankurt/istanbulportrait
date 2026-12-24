@@ -25,6 +25,7 @@ import {
   buildCorePageAnalysisInput,
   buildLocationAnalysisInput,
   buildPackageAnalysisInput,
+  getDefaultCorePageKeyphrase,
 } from "@/lib/seo/entity-builders";
 import { getBaseUrl } from "@/lib/seo-utils";
 import { settingsService } from "@/lib/settings-service";
@@ -37,7 +38,6 @@ const CORE_PUBLIC_PAGE_SLUGS = new Set([
   "locations",
   "contact",
   "blog",
-  "privacy",
 ]);
 
 const expectedIntentSchema = z
@@ -236,42 +236,103 @@ export async function GET(request: NextRequest) {
 
     const items: AnalyzableEntitySummary[] = [];
 
-    // 1. Core Pages
-    for (const page of corePages) {
-      if (!CORE_PUBLIC_PAGE_SLUGS.has(page.slug)) continue;
-      const built = buildCorePageAnalysisInput(page, locale, baseUrl);
-      const result = runSiteContentAnalysis(built.input, {
-        respectLocaleChecks,
-        pageProfile: "service",
-      });
-      items.push({
-        key: `page:${page.slug}`,
-        id: page.slug,
-        type: "page",
-        label: built.label,
-        locale,
-        path: built.path,
-        editHref: built.editHref,
-        status: page.is_active ? "active" : "inactive",
-        title: result.normalizedInput.title,
-        metaDescription: result.normalizedInput.metaDescription,
-        focusKeyphrase: result.normalizedInput.focusKeyphrase,
-        secondaryKeyphrases: built.input.secondaryKeyphrases || [],
-        canonicalUrl: result.normalizedInput.canonicalUrl,
-        score: result.score,
-        maxScore: result.maxScore,
-        percent: result.percent,
-        band: result.band,
-        wordCount: result.wordCount,
-        poorCount: result.statusCounts.poor,
-        okCount: result.statusCounts.ok,
-        goodCount: result.statusCounts.good,
-        hasMissingMeta: !result.normalizedInput.metaDescription.trim(),
-        hasCannibalization: false,
-        topRecommendations: result.recommendations.slice(0, 3),
-        updatedAt: page.updated_at || page.created_at || null,
-      });
-    }
+    // 1. Core Pages — fetch live rendered HTML in parallel (since core pages are
+    // assembled from React/SSR sections, not a single DB body column), falling back
+    // to the CMS entity builder if unreachable.
+    const liveOrigin = (() => {
+      try {
+        return new URL(request.url).origin;
+      } catch {
+        return baseUrl;
+      }
+    })();
+
+    const targetCorePages = corePages.filter((p) =>
+      CORE_PUBLIC_PAGE_SLUGS.has(p.slug),
+    );
+    const corePageItems = await Promise.all(
+      targetCorePages.map(async (page): Promise<AnalyzableEntitySummary> => {
+        const built = buildCorePageAnalysisInput(page, locale, baseUrl);
+        const defaultKeyphrase = getDefaultCorePageKeyphrase(page.slug, locale);
+
+        let analysisInput = built.input;
+        if (page.is_active) {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 6000);
+          try {
+            const liveUrl = new URL(built.path, liveOrigin).href;
+            const res = await fetch(liveUrl, {
+              signal: controller.signal,
+              headers: {
+                "User-Agent": "IstanbulPortrait-SEOAnalyzer/1.0",
+                Accept: "text/html,application/xhtml+xml",
+              },
+              cache: "no-store",
+            });
+            if (
+              res.ok &&
+              (res.headers.get("content-type") || "").includes("text/html")
+            ) {
+              const rawHtml = await res.text();
+              const extracted = extractHtmlForSeoAnalysis(
+                rawHtml,
+                `${baseUrl}${built.path}`,
+                baseUrl,
+              );
+              analysisInput = {
+                ...extracted,
+                contentFormat: "html",
+                focusKeyphrase:
+                  defaultKeyphrase || extracted.focusKeyphrase || "",
+                modifiedDate:
+                  extracted.modifiedDate ||
+                  page.updated_at ||
+                  page.created_at ||
+                  undefined,
+              };
+            }
+          } catch {
+            // Fall back to CMS entity builder
+          } finally {
+            clearTimeout(timer);
+          }
+        }
+
+        const result = runSiteContentAnalysis(analysisInput, {
+          respectLocaleChecks,
+          pageProfile: "service",
+        });
+
+        return {
+          key: `page:${page.slug}`,
+          id: page.slug,
+          type: "page",
+          label: built.label,
+          locale,
+          path: built.path,
+          editHref: built.editHref,
+          status: page.is_active ? "active" : "inactive",
+          title: result.normalizedInput.title,
+          metaDescription: result.normalizedInput.metaDescription,
+          focusKeyphrase: result.normalizedInput.focusKeyphrase,
+          secondaryKeyphrases: built.input.secondaryKeyphrases || [],
+          canonicalUrl: result.normalizedInput.canonicalUrl,
+          score: result.score,
+          maxScore: result.maxScore,
+          percent: result.percent,
+          band: result.band,
+          wordCount: result.wordCount,
+          poorCount: result.statusCounts.poor,
+          okCount: result.statusCounts.ok,
+          goodCount: result.statusCounts.good,
+          hasMissingMeta: !result.normalizedInput.metaDescription.trim(),
+          hasCannibalization: false,
+          topRecommendations: result.recommendations.slice(0, 3),
+          updatedAt: page.updated_at || page.created_at || null,
+        };
+      }),
+    );
+    items.push(...corePageItems);
 
     // 2. Packages
     for (const pkg of packages) {

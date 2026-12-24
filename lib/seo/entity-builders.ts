@@ -6,8 +6,73 @@ import { CORE_PAGE_LOCALIZED_SLUGS } from "@/lib/core-page-slugs";
 import type { LocationDB } from "@/lib/locations-service";
 import type { PackageDB } from "@/lib/packages-service";
 import { getCorePageSegment, type PageDB } from "@/lib/pages-content-service";
+import { getBrandSocialProfiles } from "@/lib/seo-utils";
 import { generateNativeSlug } from "@/lib/slug-generator";
 import type { BlogPostWithAllTranslations } from "@/types/blog";
+
+const CORE_PAGE_DEFAULT_KEYPHRASES: Record<string, string> = {
+  home: "istanbul photographer",
+  packages: "istanbul photoshoot packages",
+  locations: "istanbul photoshoot locations",
+  about: "istanbul portrait photographer",
+  contact: "book istanbul photographer",
+  blog: "istanbul photography guide",
+};
+
+function detectPlatform(url: string): string {
+  const lower = url.toLowerCase();
+  if (lower.includes("instagram.com")) return "instagram";
+  if (lower.includes("facebook.com")) return "facebook";
+  if (lower.includes("youtube.com")) return "youtube";
+  if (lower.includes("tiktok.com")) return "tiktok";
+  if (lower.includes("pinterest.com")) return "pinterest";
+  if (lower.includes("linkedin.com")) return "linkedin";
+  if (lower.includes("tripadvisor.")) return "tripadvisor";
+  if (lower.includes("getyourguide.")) return "getyourguide";
+  if (lower.includes("trustindex.")) return "trustindex";
+  return "website";
+}
+
+export function buildDefaultSiteAuthor(
+  baseUrl: string,
+  locale: string,
+): NonNullable<ContentAnalysisInput["author"]> {
+  const aboutSlug = CORE_PAGE_LOCALIZED_SLUGS.about?.[locale] || "about";
+  const profiles = getBrandSocialProfiles().map((url) => ({
+    platform: detectPlatform(url),
+    url,
+  }));
+
+  return {
+    name: "Uğur Cankurt",
+    url: `${baseUrl}/${locale}/${aboutSlug}`,
+    jobTitle: "Founder & Lead Portrait Photographer",
+    bio: "Istanbul-based portrait, couple, and editorial photographer shooting across Sultanahmet, Galata, Ortaköy, and private Süleymaniye rooftops since 2011.",
+    knowsAbout: [
+      "Istanbul Portrait Photography",
+      "Flying Dress Rooftop Photoshoots",
+      "Couple & Honeymoon Photography",
+      "Surprise Marriage Proposal Photography",
+      "Editorial Travel Photography",
+    ],
+    worksFor: {
+      name: "Istanbul Portrait",
+      url: baseUrl,
+      logo: `${baseUrl}/logo.png`,
+    },
+    socialProfiles: profiles,
+  };
+}
+
+export function getDefaultCorePageKeyphrase(
+  slug: string,
+  locale: string,
+): string {
+  if (locale === "en") {
+    return CORE_PAGE_DEFAULT_KEYPHRASES[slug] || "";
+  }
+  return "";
+}
 
 function escapeHtmlText(text: string): string {
   return text
@@ -98,10 +163,7 @@ export function buildBlogAnalysisInput(
       publishDate: post.published_at || post.created_at,
       modifiedDate: post.updated_at || post.published_at || post.created_at,
       previouslyUsedKeyphrases: overrides?.previouslyUsedKeyphrases,
-      author: {
-        name: "Istanbul Portrait",
-        url: `${baseUrl}/${locale}/${CORE_PAGE_LOCALIZED_SLUGS.about?.[locale] || "about"}`,
-      },
+      author: buildDefaultSiteAuthor(baseUrl, locale),
     },
   };
 }
@@ -175,6 +237,7 @@ export function buildPackageAnalysisInput(
       canonicalUrl,
       siteUrl: baseUrl,
       modifiedDate: pkg.updated_at || pkg.created_at,
+      author: buildDefaultSiteAuthor(baseUrl, locale),
     },
   };
 }
@@ -243,6 +306,7 @@ export function buildLocationAnalysisInput(
       canonicalUrl,
       siteUrl: baseUrl,
       modifiedDate: loc.updated_at || loc.created_at,
+      author: buildDefaultSiteAuthor(baseUrl, locale),
     },
   };
 }
@@ -318,7 +382,9 @@ export function buildCorePageAnalysisInput(
     );
   }
 
-  const focusKeyphrase = overrides?.focusKeyphrase?.trim() || "";
+  const focusKeyphrase =
+    overrides?.focusKeyphrase?.trim() ||
+    getDefaultCorePageKeyphrase(page.slug, locale);
 
   return {
     path,
@@ -336,6 +402,7 @@ export function buildCorePageAnalysisInput(
       canonicalUrl,
       siteUrl: baseUrl,
       modifiedDate: page.updated_at || page.created_at,
+      author: buildDefaultSiteAuthor(baseUrl, locale),
     },
   };
 }

@@ -116,6 +116,7 @@ export default function SeoAnalyzerAdminPage() {
   const [isLoadingDetail, setIsLoadingDetail] = useState(false);
   const [detailKeyphrase, setDetailKeyphrase] = useState("");
   const [detailIntent, setDetailIntent] = useState<string>("auto");
+  const [detailSource, setDetailSource] = useState<"live" | "cms">("live");
 
   // Live URL audit state
   const [urlInput, setUrlInput] = useState("/en");
@@ -171,8 +172,14 @@ export default function SeoAnalyzerAdminPage() {
     item: AnalyzableEntitySummary,
     overrideKeyphrase?: string,
     overrideIntent?: string,
+    overrideSource?: "live" | "cms",
   ) => {
+    const canUseLive = item.status === "active" || item.status === "published";
+    const source: "live" | "cms" =
+      overrideSource ?? (canUseLive ? "live" : "cms");
+
     setSelectedItem(item);
+    setDetailSource(source);
     if (overrideKeyphrase === undefined) {
       setDetailKeyphrase(item.focusKeyphrase || "");
     }
@@ -183,22 +190,41 @@ export default function SeoAnalyzerAdminPage() {
     try {
       const targetIntent =
         overrideIntent !== undefined ? overrideIntent : "auto";
+      const resolvedKeyphrase =
+        (overrideKeyphrase ?? item.focusKeyphrase)?.trim() || undefined;
+      const payload =
+        source === "live"
+          ? {
+              mode: "url" as const,
+              pathOrUrl: item.path,
+              focusKeyphrase: resolvedKeyphrase,
+              expectedIntent:
+                targetIntent !== "auto"
+                  ? (targetIntent as ExpectedIntent)
+                  : undefined,
+              pageProfile:
+                item.type === "blog"
+                  ? ("article" as const)
+                  : ("service" as const),
+              respectLocaleChecks,
+            }
+          : {
+              mode: "entity" as const,
+              type: item.type,
+              id: item.id,
+              locale,
+              focusKeyphrase: resolvedKeyphrase,
+              expectedIntent:
+                targetIntent !== "auto"
+                  ? (targetIntent as ExpectedIntent)
+                  : undefined,
+              respectLocaleChecks,
+            };
+
       const res = await fetch("/api/admin/seo-analysis", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          mode: "entity",
-          type: item.type,
-          id: item.id,
-          locale,
-          focusKeyphrase:
-            (overrideKeyphrase ?? item.focusKeyphrase)?.trim() || undefined,
-          expectedIntent:
-            targetIntent !== "auto"
-              ? (targetIntent as ExpectedIntent)
-              : undefined,
-          respectLocaleChecks,
-        }),
+        body: JSON.stringify(payload),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -953,8 +979,34 @@ export default function SeoAnalyzerAdminPage() {
                 </Button>
               )}
             </DialogTitle>
-            <DialogDescription className="font-mono text-xs">
-              {selectedItem ? `${baseUrl}${selectedItem.path}` : ""}
+            <DialogDescription className="font-mono text-xs flex flex-wrap items-center gap-2">
+              <span>
+                {selectedItem ? `${baseUrl}${selectedItem.path}` : ""}
+              </span>
+              {selectedItem && (
+                <Badge variant="secondary" className="text-[10px] font-sans">
+                  {detailSource === "live" ? "Live HTML" : "CMS Data"}
+                </Badge>
+              )}
+              {selectedItem &&
+                (selectedItem.status === "active" ||
+                  selectedItem.status === "published") && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      openItemDetail(
+                        selectedItem,
+                        detailKeyphrase,
+                        detailIntent,
+                        detailSource === "live" ? "cms" : "live",
+                      )
+                    }
+                    className="text-primary hover:underline font-sans text-[11px]"
+                  >
+                    Switch to{" "}
+                    {detailSource === "live" ? "CMS Data" : "Live HTML"}
+                  </button>
+                )}
             </DialogDescription>
           </DialogHeader>
 
@@ -1006,6 +1058,7 @@ export default function SeoAnalyzerAdminPage() {
                         selectedItem,
                         detailKeyphrase,
                         detailIntent,
+                        detailSource,
                       )
                     }
                   >
