@@ -223,6 +223,12 @@ export async function LocationDetailPageContent({
   const heroLead =
     generateSeoDescription(dynamicDesc, 160, locale) || dynamicDesc;
 
+  const isRooftopLocation =
+    locSignals.includes("rooftop") || locSignals.includes("suleymaniye");
+  const locationPhraseEn = isRooftopLocation
+    ? "Istanbul rooftop terrace"
+    : "Istanbul photoshoot location";
+
   const locDetailCopyByLocale: Record<
     string,
     {
@@ -251,19 +257,19 @@ export async function LocationDetailPageContent({
       faqs: [
         {
           question: `When is the best time for a photoshoot at ${dynamicTitle}?`,
-          answer: `In most cases, ${dynamicBestTime || "sunrise or golden hour"} delivers the softest natural light and fewest crowds at ${dynamicTitle}. Starting early keeps backgrounds clean and colors warm.`,
+          answer: `In most cases, ${dynamicBestTime || "sunrise or golden hour"} gives the softest light and fewest crowds at this ${locationPhraseEn}. Starting early keeps backgrounds clean and colors warm. Since 2011, our team has timed shoots at ${dynamicTitle} around foot traffic. That way, you enjoy calm pacing and natural portraits.`,
         },
         {
           question: `How long should I plan for ${dynamicTitle}?`,
-          answer: `Plan 20 to 45 minutes at ${dynamicTitle} for a focused session. However, pairing it with a nearby neighborhood in a 1.5-hour shoot gives you more variety without rushing.`,
+          answer: `Plan 30 to 45 minutes at ${dynamicTitle} for varied angles and relaxed posing. However, pairing it with a nearby neighborhood in a 1.5-hour route adds richer variety. In our experience since 2011, short walking transitions keep everyone comfortable. As a result, couples and families stay natural on camera.`,
         },
         {
           question: `What should I wear for photos at ${dynamicTitle}?`,
-          answer: `Choose solid, contrasting tones that stand out against the architecture and sky. For example, warm neutrals, ivory, navy, crimson, or emerald all photograph cleanly at ${dynamicTitle}.`,
+          answer: `Choose solid, contrasting tones that stand out against the architecture at ${dynamicTitle}. For example, ivory, beige, navy, crimson, or emerald look sharp in changing light. Avoid busy logos or tiny stripes. In most cases, breathable layers and comfortable shoes make moving between angles easy during your shoot.`,
         },
         {
           question: `How fast do we receive edited photos from ${dynamicTitle}?`,
-          answer: `Every booking includes a private online gallery with color-graded, high-resolution final photos delivered within 48 hours. You can view and download your images before flying home.`,
+          answer: `Every booking at ${dynamicTitle} includes a private online gallery delivered within 48 hours. Each selected image receives careful color grading, balanced light, and natural retouching by our team. Therefore, you receive high-resolution files from this ${locationPhraseEn} quickly. You can easily download and share them before flying home.`,
         },
       ],
     },
