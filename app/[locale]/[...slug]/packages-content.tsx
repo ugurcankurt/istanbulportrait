@@ -1,3 +1,4 @@
+import { ExternalLink } from "lucide-react";
 import dynamic from "next/dynamic";
 import { getTranslations } from "next-intl/server";
 import { BreadcrumbNav } from "@/components/breadcrumb-nav";
@@ -10,6 +11,7 @@ const PackagesSection = dynamic(() =>
 
 import { SchemaInjector } from "@/components/schema-injector";
 import { pagesContentService } from "@/lib/pages-content-service";
+import { calculateDiscountedPrice } from "@/lib/pricing";
 import {
   getCachedActiveDiscounts,
   getCachedActivePackages,
@@ -17,7 +19,9 @@ import {
 import { reviewsService } from "@/lib/reviews-service";
 import {
   buildCollectionPageSchema,
+  buildFAQSchema,
   enrichSeoDescription,
+  GOOGLE_BUSINESS_PROFILE_URL,
   generateSeoDescription,
   getBaseUrl,
   normalizeSchemaUrl,
@@ -82,6 +86,245 @@ export async function PackagesPageContent({
     }),
   });
 
+  // Compute live EUR price range from active Istanbul packages
+  const istanbulPkgs = dbPackages.filter(
+    (pkg) => !pkg.slug.toLowerCase().includes("cappadocia"),
+  );
+  const livePrices = (istanbulPkgs.length > 0 ? istanbulPkgs : dbPackages)
+    .map((pkg) => calculateDiscountedPrice(pkg.price, activeDiscounts).price)
+    .filter((p) => !Number.isNaN(p) && p > 0);
+  const minPrice = livePrices.length > 0 ? Math.min(...livePrices) : 120;
+  const maxPrice = livePrices.length > 0 ? Math.max(...livePrices) : 350;
+
+  const packageFaqCopyByLocale: Record<
+    string,
+    {
+      heading: string;
+      subtitle: string;
+      trustLabel: string;
+      faqs: Array<{ question: string; answer: string }>;
+    }
+  > = {
+    en: {
+      heading: "Frequently Asked Questions About Istanbul Photoshoot Packages",
+      subtitle:
+        "Quick answers on live pricing, deposits, dresses, locations, and photo delivery before you reserve.",
+      trustLabel: "Verified Reviews & Booking Partners",
+      faqs: [
+        {
+          question: "How much do Istanbul photoshoot packages cost in 2026?",
+          answer: `Our Istanbul photoshoot packages currently start from €${minPrice} and go up to €${maxPrice}, depending on session length, locations, and add-ons. All live prices are displayed transparently in EUR with zero hidden fees.`,
+        },
+        {
+          question: "Do I need to pay an upfront deposit to reserve a package?",
+          answer:
+            "No upfront deposit is required for standard bookings. You reserve your preferred date and time online, then pay directly in cash on the day of your photoshoot. However, optional seasonal offers are applied automatically to the listed rate.",
+        },
+        {
+          question:
+            "Are flying dresses included in rooftop photoshoot packages?",
+          answer:
+            "Yes, flying dress options are available for our private Süleymaniye rooftop sessions. Adjustable wrap designs fit a wide range of sizes comfortably. In addition, our team helps style and toss the dress during the shoot for dramatic motion.",
+        },
+        {
+          question: "How fast will I receive my edited photos?",
+          answer:
+            "After your session, you receive a private online gallery to preview your frames and choose your favorites. Color-graded, high-resolution final photos are delivered within 48 hours so you can share them while still in Istanbul.",
+        },
+        {
+          question:
+            "Which package is best for couples, solo travelers, or families?",
+          answer:
+            "For solo travelers and short trips, a 1-location Sultanahmet or rooftop package works best. Couples and families usually prefer a 2-location route such as Hagia Sophia and Ortaköy. Meanwhile, surprise proposals benefit from a private reserved rooftop terrace.",
+        },
+        {
+          question: "What happens if it rains on the day of my photoshoot?",
+          answer:
+            "We monitor the Istanbul forecast closely before every session. If heavy rain is expected, we reschedule your shoot to another open slot during your stay at no extra fee. Alternatively, clear umbrellas create cinematic cobblestone portraits.",
+        },
+      ],
+    },
+    de: {
+      heading: "Häufige Fragen zu unseren Istanbul-Fotoshooting-Paketen",
+      subtitle:
+        "Antworten zu Preisen, Anzahlung, Kleidern, Locations und Lieferzeit vor Ihrer Buchung.",
+      trustLabel: "Verifizierte Bewertungen & Partner",
+      faqs: [
+        {
+          question: "Was kosten die Istanbul-Fotoshooting-Pakete 2026?",
+          answer: `Unsere Pakete starten aktuell ab €${minPrice} bis €${maxPrice}, je nach Dauer und Locations. Alle Preise sind transparent in EUR ohne versteckte Gebühren angegeben.`,
+        },
+        {
+          question: "Ist eine Anzahlung erforderlich?",
+          answer:
+            "Nein, für Standardbuchungen ist keine Vorauszahlung nötig. Sie reservieren online und bezahlen bequem bar am Tag des Shootings.",
+        },
+        {
+          question: "Sind Flying-Dress-Kleider bei Rooftop-Paketen inklusive?",
+          answer:
+            "Ja, für unsere privaten Süleymaniye-Terrassen stehen verstellbare Flying-Dress-Kleider für verschiedene Größen bereit. Unser Team unterstützt Sie direkt beim Styling.",
+        },
+        {
+          question: "Wie schnell erhalte ich die bearbeiteten Fotos?",
+          answer:
+            "Ihre farblich abgestimmten, hochauflösenden Bilder werden innerhalb von 48 Stunden in einer privaten Online-Galerie geliefert.",
+        },
+        {
+          question: "Was passiert bei Regen am Tag des Shootings?",
+          answer:
+            "Bei starkem Regen verschieben wir das Shooting kostenlos auf einen anderen freien Termin während Ihres Aufenthalts.",
+        },
+      ],
+    },
+    fr: {
+      heading: "Questions fréquentes sur nos forfaits séance photo à Istanbul",
+      subtitle:
+        "Tarifs, acompte, robes volantes, lieux et délais de livraison avant de réserver.",
+      trustLabel: "Avis vérifiés & partenaires",
+      faqs: [
+        {
+          question: "Combien coûtent les forfaits photo à Istanbul en 2026 ?",
+          answer: `Nos forfaits débutent actuellement à €${minPrice} jusqu'à €${maxPrice}, selon la durée et le nombre de lieux. Tous les tarifs sont affichés en EUR sans frais cachés.`,
+        },
+        {
+          question: "Faut-il verser un acompte à la réservation ?",
+          answer:
+            "Aucun acompte n'est demandé pour les réservations standard. Vous réservez en ligne et réglez en espèces le jour de la séance.",
+        },
+        {
+          question: "Les robes volantes sont-elles incluses ?",
+          answer:
+            "Oui, des robes volantes ajustables sont disponibles pour nos terrasses privées de Süleymaniye, avec aide au style sur place.",
+        },
+        {
+          question: "Quel est le délai de livraison des photos retouchées ?",
+          answer:
+            "Votre galerie privée haute résolution est livrée sous 48 heures afin de partager vos photos dès votre séjour.",
+        },
+        {
+          question: "Que se passe-t-il en cas de pluie ?",
+          answer:
+            "En cas de forte pluie, nous reportons votre séance sans frais supplémentaires sur un autre créneau disponible pendant votre voyage.",
+        },
+      ],
+    },
+    es: {
+      heading: "Preguntas frecuentes sobre paquetes de fotos en Estambul",
+      subtitle:
+        "Respuestas rápidas sobre precios, depósito, vestidos voladores, ubicaciones y entrega.",
+      trustLabel: "Reseñas verificadas y socios",
+      faqs: [
+        {
+          question:
+            "¿Cuánto cuestan los paquetes de sesión de fotos en Estambul?",
+          answer: `Nuestros paquetes van desde €${minPrice} hasta €${maxPrice}, según la duración y las ubicaciones. Todos los precios se muestran en EUR sin cargos ocultos.`,
+        },
+        {
+          question: "¿Se requiere un depósito por adelantado?",
+          answer:
+            "No. Reservas tu fecha en línea y pagas en efectivo directamente el día de la sesión.",
+        },
+        {
+          question: "¿Se incluyen los vestidos voladores en las terrazas?",
+          answer:
+            "Sí, disponemos de vestidos voladores ajustables para nuestras terrazas privadas de Süleymaniye, además de ayuda para colocarlos en cada toma.",
+        },
+        {
+          question: "¿En cuánto tiempo recibiré mis fotos editadas?",
+          answer:
+            "Recibes tu galería privada en alta resolución y con corrección de color en un plazo de 48 horas.",
+        },
+        {
+          question: "¿Qué pasa si llueve el día de la sesión?",
+          answer:
+            "Si se prevé lluvia intensa, reprogramamos tu sesión sin coste adicional durante tu estancia.",
+        },
+      ],
+    },
+    ru: {
+      heading: "Частые вопросы о пакетах фотосессий в Стамбуле",
+      subtitle:
+        "Ответы о ценах, предоплате, летящих платьях, локациях и сроках передачи фото.",
+      trustLabel: "Проверенные отзывы и партнёры",
+      faqs: [
+        {
+          question: "Сколько стоят пакеты фотосессий в Стамбуле в 2026 году?",
+          answer: `Цены начинаются от €${minPrice} и доходят до €${maxPrice} в зависимости от длительности и числа локаций. Все цены указаны в евро без скрытых доплат.`,
+        },
+        {
+          question: "Нужно ли вносить предоплату?",
+          answer:
+            "Нет, для стандартного бронирования предоплата не требуется — вы бронируете дату онлайн и оплачиваете наличными в день съёмки.",
+        },
+        {
+          question: "Входят ли летящие платья в съёмку на крыше?",
+          answer:
+            "Да, для частных террас Сулеймание доступны платья с регулируемой посадкой, а наша команда помогает с их укладкой во время съёмки.",
+        },
+        {
+          question: "Как быстро я получу готовые фотографии?",
+          answer:
+            "Обработанная галерея в высоком разрешении будет готова в течение 48 часов.",
+        },
+        {
+          question: "Что делать, если в день съёмки пойдёт дождь?",
+          answer:
+            "При сильном дожде мы бесплатно перенесём съёмку на другой свободный слот во время вашей поездки.",
+        },
+      ],
+    },
+    ro: {
+      heading: "Întrebări frecvente despre pachetele foto din Istanbul",
+      subtitle:
+        "Răspunsuri rapide despre prețuri, avans, rochii zburătoare, locații și livrare.",
+      trustLabel: "Recenzii verificate & parteneri",
+      faqs: [
+        {
+          question: "Cât costă pachetele de ședințe foto în Istanbul?",
+          answer: `Pachetele noastre pornesc de la €${minPrice} și ajung până la €${maxPrice}, în funcție de durată și locații. Toate prețurile sunt afișate transparent în EUR, fără taxe ascunse.`,
+        },
+        {
+          question: "Este necesar un avans la rezervare?",
+          answer:
+            "Nu este necesar avans pentru rezervările standard. Rezervi online și plătești numerar în ziua ședinței foto.",
+        },
+        {
+          question: "Sunt incluse rochiile flying dress pe acoperiș?",
+          answer:
+            "Da, pentru terasele private Süleymaniye punem la dispoziție rochii ajustabile și asistență la stilizare pe parcursul ședinței.",
+        },
+        {
+          question: "În cât timp primesc fotografiile editate?",
+          answer:
+            "Galeria privată de înaltă rezoluție este livrată în maximum 48 de ore.",
+        },
+        {
+          question: "Ce se întâmplă dacă plouă în ziua ședinței?",
+          answer:
+            "În caz de ploaie puternică, reprogramăm gratuit ședința într-un alt interval disponibil în timpul sejurului tău.",
+        },
+      ],
+    },
+  };
+
+  const faqCopy = packageFaqCopyByLocale[locale] || packageFaqCopyByLocale.en;
+  const faqSchema = buildFAQSchema(faqCopy.faqs);
+
+  const trustLinks = [
+    {
+      label: "GetYourGuide",
+      href: "https://www.getyourguide.com/istanbul-portrait-s76671/",
+    },
+    {
+      label: "Trustindex Reviews",
+      href: "https://www.trustindex.io/reviews/istanbulportrait.com",
+    },
+    {
+      label: "Google Reviews",
+      href: GOOGLE_BUSINESS_PROFILE_URL,
+    },
+  ];
+
   // Slim packages to current locale + en fallback to cut ~140 KB of unused 9-locale JSON from RSC HTML
   const slimPackages = dbPackages.map((pkg) => ({
     ...pkg,
@@ -107,6 +350,7 @@ export async function PackagesPageContent({
   return (
     <div>
       <SchemaInjector schema={collectionSchema} />
+      {faqSchema && <SchemaInjector schema={faqSchema} />}
       <BreadcrumbNav customLastLabel={dynamicTitle || undefined} />
       <PageHeroSection title={dynamicTitle} subtitle={dynamicSubtitle} />
       <div className="section-contain-auto">
@@ -152,6 +396,60 @@ export async function PackagesPageContent({
           },
         ]}
       />
+
+      {/* SSR-visible FAQ Section (matches FAQPage JSON-LD for Google PAA & AI Answers) */}
+      <section
+        id="packages-faq"
+        className="py-10 sm:py-14 border-t border-border/40 bg-muted/10"
+      >
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-5xl">
+          <div className="text-left mb-6 sm:mb-8 max-w-3xl">
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-serif font-normal tracking-tight leading-tight mb-2">
+              {faqCopy.heading}
+            </h2>
+            <p className="text-sm sm:text-base text-muted-foreground font-light leading-relaxed">
+              {faqCopy.subtitle}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+            {faqCopy.faqs.map((faq) => (
+              <div
+                key={faq.question}
+                className="rounded-2xl border border-border/50 bg-background/70 p-5 sm:p-6 shadow-sm"
+              >
+                <h3 className="text-base sm:text-lg font-serif font-normal text-foreground leading-snug mb-2">
+                  {faq.question}
+                </h3>
+                <p className="text-sm text-muted-foreground font-light leading-relaxed">
+                  {faq.answer}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          {/* Verified External Booking & Review Platforms */}
+          <div className="mt-8 pt-6 border-t border-border/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">
+              {faqCopy.trustLabel}
+            </p>
+            <div className="flex flex-wrap items-center gap-3">
+              {trustLinks.map((item) => (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-background/70 px-3.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-primary/40 hover:text-primary"
+                >
+                  <span>{item.label}</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
