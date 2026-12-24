@@ -328,7 +328,7 @@ function Step1Summary({
       </div>
 
       {/* CTA */}
-      <div className="pt-4 shrink-0">
+      <div className="pt-4 shrink-0 space-y-2">
         <Button
           type="submit"
           disabled={isSubmitting}
@@ -340,6 +340,22 @@ function Step1Summary({
             t("buttons.complete_booking") || "Complete Booking"
           )}
         </Button>
+        <p className="text-[11px] text-center text-muted-foreground flex items-center justify-center gap-1.5">
+          <Lock className="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
+          <span>
+            {locale === "de"
+              ? "0 € heute fällig · Keine Karte nötig · Barzahlung am Shooting-Tag"
+              : locale === "fr"
+                ? "0 € aujourd'hui · Sans carte · Paiement en espèces le jour J"
+                : locale === "es"
+                  ? "0 € hoy · Sin tarjeta · Pago en efectivo el día de la sesión"
+                  : locale === "ru"
+                    ? "0 € сегодня · Без карты · Оплата наличными в день съёмки"
+                    : locale === "ro"
+                      ? "0 € astăzi · Fără card · Plată numerar în ziua ședinței"
+                      : "€0 due today · No card required · Pay in cash on shoot day"}
+          </span>
+        </p>
       </div>
     </form>
   );

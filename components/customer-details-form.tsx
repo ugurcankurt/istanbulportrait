@@ -165,7 +165,20 @@ export function CustomerDetailsForm({
                       <PhoneInput
                         value={field.value}
                         onChange={field.onChange}
-                        defaultCountry="TR"
+                        defaultCountry={
+                          (
+                            {
+                              en: "US",
+                              de: "DE",
+                              fr: "FR",
+                              es: "ES",
+                              ru: "RU",
+                              ro: "RO",
+                            } as const
+                          )[
+                            locale as "en" | "de" | "fr" | "es" | "ru" | "ro"
+                          ] || "US"
+                        }
                         placeholder={tplaceholders("phone_number")}
                         numberInputProps={{
                           name: "customerPhone",

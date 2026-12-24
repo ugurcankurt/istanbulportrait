@@ -207,7 +207,7 @@ export function BookingCard({
     }
 
     const startTime = Date.now();
-    const duration = 3000;
+    const duration = 350;
 
     const tick = () => {
       const elapsed = Date.now() - startTime;
@@ -217,7 +217,7 @@ export function BookingCard({
       if (elapsed < duration) {
         requestAnimationFrame(tick);
       } else {
-        // Progress complete — show success state briefly
+        // Progress complete — show brief confirmation then reveal actions
         setCheckState("success");
         setCheckingProgress(100);
 
@@ -234,7 +234,7 @@ export function BookingCard({
         setTimeout(() => {
           setCheckState("ready");
           setCheckingProgress(0);
-        }, 900);
+        }, 250);
       }
     };
 
@@ -758,6 +758,18 @@ export function BookingCard({
           </div>
         )}
 
+        {/* Total Price Summary for Per Person Packages — shown directly above CTA */}
+        {isPerPerson && peopleCount > 0 && (
+          <div className="flex items-center justify-between p-3 bg-primary/5 rounded-lg border border-primary/10">
+            <span className="text-sm font-medium text-foreground">
+              {t("total_price") || "Total Price"} ({peopleCount} 👤)
+            </span>
+            <span className="text-lg font-bold text-primary">
+              {formatPrice(displayPrice * peopleCount)}
+            </span>
+          </div>
+        )}
+
         {/* Check Availability — 3 states: idle / checking / success */}
         {checkState === "checking" && (
           <div className="w-full h-11 rounded-md border border-primary/30 bg-primary/5 flex items-center justify-between px-4 overflow-hidden relative">
@@ -841,18 +853,6 @@ export function BookingCard({
             >
               {tCheckout("buttons.continue")}
             </Button>
-          </div>
-        )}
-
-        {/* Total Price Summary for Per Person Packages */}
-        {isPerPerson && peopleCount > 0 && (
-          <div className="flex items-center justify-between p-3 mt-2 bg-primary/5 rounded-lg border border-primary/10">
-            <span className="text-sm font-medium text-foreground">
-              {t("total_price") || "Total Price"} ({peopleCount} 👤)
-            </span>
-            <span className="text-lg font-bold text-primary">
-              {formatPrice(displayPrice * peopleCount)}
-            </span>
           </div>
         )}
 

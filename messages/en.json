@@ -29,7 +29,7 @@
     "title": "Get In Touch",
     "subtitle": "Ready to book your Istanbul photoshoot?",
     "sectionTitle": "Get In Touch",
-    "sectionDescription": "Ready to book your Istanbul photoshoot? Let's discuss your photography needs and create something beautiful together",
+    "sectionDescription": "Share your travel dates and preferred vibe — we'll reply with the best light hours and route.",
     "cta_description": "Ready to capture your memories in Istanbul? Browse our packages and book your session directly online.",
     "experience_description": "15+ years of experience capturing Istanbul's beauty since 2011",
     "premium_locations": "Premium Locations",
@@ -61,7 +61,7 @@
   "checkout": {
     "title": "Book Your Session",
     "description": "Complete your booking for the perfect Istanbul photoshoot experience",
-    "payment_description": "Review your booking details and complete payment",
+    "payment_description": "Review your booking details to confirm. €0 due today — pay in cash on shoot day.",
     "booking_summary": "Booking Summary",
     "modal_description": "Fill in your details to book",
     "booking": {
@@ -372,7 +372,7 @@
     "sessions": "Sessions Completed",
     "clients": "Happy Clients",
     "satisfaction": "Client Satisfaction",
-    "description": "I am a local Istanbul portrait photographer shooting since 2011 with 15+ years of experience capturing rooftop sessions, couples, solo travelers, families, and surprise proposals in natural light."
+    "description": "Founded by Uğur Cankurt in 2011. Our Istanbul team shoots private rooftop flying dress sessions, couples, families, and surprise proposals in natural light."
   },
   "api_errors": {
     "rate_limit": "Too many requests. Please try again later.",
@@ -488,7 +488,7 @@
   },
   "reviews": {
     "title": "What Clients Say About Us",
-    "subtitle": "Real reviews from satisfied photography clients who chose us for their Istanbul photoshoot experience",
+    "subtitle": "Verified Google reviews from travelers who booked a photoshoot in Istanbul.",
     "total_reviews": "reviews",
     "view_all": "View all reviews on Google",
     "loading": "Loading reviews...",

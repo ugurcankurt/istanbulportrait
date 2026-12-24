@@ -4,9 +4,11 @@ import {
   RiFacebookCircleLine as Facebook,
   RiGoogleLine as Google,
   RiInstagramLine as Instagram,
+  RiWhatsappLine as WhatsApp,
 } from "@remixicon/react";
 import { Clock, ExternalLink, Mail, MapPin, Phone } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   CANONICAL_FACEBOOK_URL,
@@ -14,6 +16,7 @@ import {
   GOOGLE_BUSINESS_PROFILE_URL,
   normalizeSocialUrl,
 } from "@/lib/seo-utils";
+import { cn } from "@/lib/utils";
 
 export function ContactSection({ settings }: { settings?: any } = {}) {
   const t = useTranslations("contact");
@@ -28,6 +31,25 @@ export function ContactSection({ settings }: { settings?: any } = {}) {
     normalizeSocialUrl(settings?.facebook_url) || CANONICAL_FACEBOOK_URL;
   const mapQuery = `${settings?.site_name || "Istanbul Portrait"}, ${addressString}`;
   const mapUrl = `https://maps.google.com/maps?q=${encodeURIComponent(mapQuery)}&hl=${encodeURIComponent(locale)}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
+  const whatsappDigits = (
+    settings?.whatsapp_number ||
+    settings?.contact_phone ||
+    "905367093724"
+  ).replace(/[^\d]/g, "");
+  const whatsappCtaLabel =
+    (
+      {
+        en: "Chat on WhatsApp (Fastest Reply)",
+        de: "Auf WhatsApp schreiben (Schnellste Antwort)",
+        fr: "Discuter sur WhatsApp (Réponse rapide)",
+        es: "Chatear por WhatsApp (Respuesta rápida)",
+        ru: "Написать в WhatsApp (Быстрый ответ)",
+        ro: "Scrie-ne pe WhatsApp (Răspuns rapid)",
+      } as Record<string, string>
+    )[locale] || "Chat on WhatsApp (Fastest Reply)";
+  const whatsappHref = `https://wa.me/${whatsappDigits}?text=${encodeURIComponent(
+    "Hi! I would like to ask about booking a photoshoot in Istanbul.",
+  )}`;
 
   return (
     <section className="py-8 sm:py-12 bg-gradient-to-b from-background to-muted/20">
@@ -125,34 +147,54 @@ export function ContactSection({ settings }: { settings?: any } = {}) {
                     </div>
                   </div>
 
-                  <div className="pt-4 border-t border-border/50 flex flex-wrap gap-2.5">
+                  <div className="pt-4 border-t border-border/50 space-y-3">
                     <a
-                      href={instagramUrl}
+                      href={whatsappHref}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 rounded-full border border-border/60 bg-background/70 px-3.5 py-2 text-xs sm:text-sm font-medium text-foreground/90 hover:border-primary/40 hover:text-primary transition-colors"
+                      onClick={() =>
+                        import("@/lib/analytics").then(({ trackContact }) =>
+                          trackContact("whatsapp"),
+                        )
+                      }
+                      className={cn(
+                        buttonVariants({ size: "lg" }),
+                        "w-full h-12 rounded-xl font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-md",
+                      )}
                     >
-                      <Instagram className="w-4 h-4" />
-                      <span>@istanbulportrait</span>
+                      <WhatsApp className="w-5 h-5 mr-2" />
+                      <span>{whatsappCtaLabel}</span>
                     </a>
-                    <a
-                      href={facebookUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 rounded-full border border-border/60 bg-background/70 px-3.5 py-2 text-xs sm:text-sm font-medium text-foreground/90 hover:border-primary/40 hover:text-primary transition-colors"
-                    >
-                      <Facebook className="w-4 h-4" />
-                      <span>Facebook</span>
-                    </a>
-                    <a
-                      href={GOOGLE_BUSINESS_PROFILE_URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 rounded-full border border-border/60 bg-background/70 px-3.5 py-2 text-xs sm:text-sm font-medium text-foreground/90 hover:border-primary/40 hover:text-primary transition-colors"
-                    >
-                      <Google className="w-4 h-4" />
-                      <span>Google Business</span>
-                    </a>
+
+                    <div className="flex flex-wrap gap-2.5">
+                      <a
+                        href={instagramUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 rounded-full border border-border/60 bg-background/70 px-3.5 py-2 text-xs sm:text-sm font-medium text-foreground/90 hover:border-primary/40 hover:text-primary transition-colors"
+                      >
+                        <Instagram className="w-4 h-4" />
+                        <span>@istanbulportrait</span>
+                      </a>
+                      <a
+                        href={facebookUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 rounded-full border border-border/60 bg-background/70 px-3.5 py-2 text-xs sm:text-sm font-medium text-foreground/90 hover:border-primary/40 hover:text-primary transition-colors"
+                      >
+                        <Facebook className="w-4 h-4" />
+                        <span>Facebook</span>
+                      </a>
+                      <a
+                        href={GOOGLE_BUSINESS_PROFILE_URL}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 rounded-full border border-border/60 bg-background/70 px-3.5 py-2 text-xs sm:text-sm font-medium text-foreground/90 hover:border-primary/40 hover:text-primary transition-colors"
+                      >
+                        <Google className="w-4 h-4" />
+                        <span>Google Business</span>
+                      </a>
+                    </div>
                   </div>
                 </div>
               </CardContent>
