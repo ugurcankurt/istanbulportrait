@@ -430,6 +430,8 @@ export default async function HomePage({
           packagesHref={`/${packagesParentSlug}`}
           locationsHref={`/${locationsParentSlug}`}
           isChristmas={settings.theme_color === "christmas"}
+          aggregateRating={aggregateRating}
+          locale={locale}
         />
 
         <div>

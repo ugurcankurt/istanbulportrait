@@ -30,7 +30,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
-
+import { revalidateLocationsCacheAction } from "@/lib/actions/revalidate-locations";
 import { CORE_PAGE_LOCALIZED_SLUGS } from "@/lib/core-page-slugs";
 import { type LocationDB, locationsService } from "@/lib/locations-service";
 import { generateNativeSlug } from "@/lib/slug-generator";
@@ -404,9 +404,11 @@ export function LocationForm({ initialData }: LocationFormProps) {
 
       if (initialData?.id) {
         await locationsService.updateLocation(initialData.id, payload);
+        await revalidateLocationsCacheAction().catch(() => {});
         toast.success("Location updated successfully", { id: "save-loc" });
       } else {
         await locationsService.createLocation(payload);
+        await revalidateLocationsCacheAction().catch(() => {});
         toast.success("Location created successfully", { id: "save-loc" });
       }
 

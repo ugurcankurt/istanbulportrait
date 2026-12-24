@@ -19,13 +19,10 @@ export function CoreWebVitals() {
           onLCP((metric) => {
             if (window.gtag) {
               window.gtag("event", "web_vital", {
-                event_category: "Web Vitals",
-                event_label: "LCP",
+                metric_name: "LCP",
+                metric_rating: metric.rating,
+                metric_delta: Math.round(metric.delta),
                 value: Math.round(metric.value),
-                custom_map: {
-                  metric_rating: metric.rating,
-                  metric_delta: Math.round(metric.delta),
-                },
                 non_interaction: true,
               });
             }
@@ -35,13 +32,10 @@ export function CoreWebVitals() {
           onINP((metric) => {
             if (window.gtag) {
               window.gtag("event", "web_vital", {
-                event_category: "Web Vitals",
-                event_label: "INP",
+                metric_name: "INP",
+                metric_rating: metric.rating,
+                metric_delta: Math.round(metric.delta),
                 value: Math.round(metric.value),
-                custom_map: {
-                  metric_rating: metric.rating,
-                  metric_delta: Math.round(metric.delta),
-                },
                 non_interaction: true,
               });
             }
@@ -51,13 +45,10 @@ export function CoreWebVitals() {
           onCLS((metric) => {
             if (window.gtag) {
               window.gtag("event", "web_vital", {
-                event_category: "Web Vitals",
-                event_label: "CLS",
+                metric_name: "CLS",
+                metric_rating: metric.rating,
+                metric_delta: Math.round(metric.delta * 1000),
                 value: Math.round(metric.value * 1000), // CLS values are very small
-                custom_map: {
-                  metric_rating: metric.rating,
-                  metric_delta: Math.round(metric.delta * 1000),
-                },
                 non_interaction: true,
               });
             }
@@ -67,13 +58,10 @@ export function CoreWebVitals() {
           onFCP((metric: Metric) => {
             if (window.gtag) {
               window.gtag("event", "web_vital", {
-                event_category: "Web Vitals",
-                event_label: "FCP",
+                metric_name: "FCP",
+                metric_rating: metric.rating,
+                metric_delta: Math.round(metric.delta),
                 value: Math.round(metric.value),
-                custom_map: {
-                  metric_rating: metric.rating,
-                  metric_delta: Math.round(metric.delta),
-                },
                 non_interaction: true,
               });
             }
@@ -83,13 +71,10 @@ export function CoreWebVitals() {
           onTTFB((metric: Metric) => {
             if (window.gtag) {
               window.gtag("event", "web_vital", {
-                event_category: "Web Vitals",
-                event_label: "TTFB",
+                metric_name: "TTFB",
+                metric_rating: metric.rating,
+                metric_delta: Math.round(metric.delta),
                 value: Math.round(metric.value),
-                custom_map: {
-                  metric_rating: metric.rating,
-                  metric_delta: Math.round(metric.delta),
-                },
                 non_interaction: true,
               });
             }

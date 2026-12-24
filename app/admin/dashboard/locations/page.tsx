@@ -45,6 +45,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { revalidateLocationsCacheAction } from "@/lib/actions/revalidate-locations";
 import { type LocationDB, locationsService } from "@/lib/locations-service";
 import { deleteLocationImage } from "@/lib/storage-utils";
 
@@ -94,6 +95,7 @@ export default function LocationsAdminPage() {
       }
 
       await locationsService.deleteLocation(locationToDelete.id);
+      await revalidateLocationsCacheAction().catch(() => {});
 
       toast.success("Location deleted successfully", { id: "delete-loc" });
       setLocations(locations.filter((l) => l.id !== locationToDelete.id));

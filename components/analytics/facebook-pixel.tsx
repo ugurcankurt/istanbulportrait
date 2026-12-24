@@ -74,68 +74,33 @@ function FacebookPixelInner({ pixelId }: { pixelId?: string | null }) {
     const handlePixel = async () => {
       if (!pixelId || !ensureFbqStub()) return;
 
-      const {
-        getUserDataForAdvancedMatching,
-        saveUserDataForAdvancedMatching,
-      } = await import("@/lib/analytics");
+      const { getUserDataForAdvancedMatching } = await import(
+        "@/lib/analytics"
+      );
       const userData = getUserDataForAdvancedMatching();
       const hashed: Record<string, string> = {};
 
-      // Check URL for advanced matching parameters passed from email campaigns
-      const updatedUserData = { ...userData };
-      let hasUrlUserData = false;
-
-      const urlEm = searchParams.get("em");
-      const urlPh = searchParams.get("ph");
-      const urlFn = searchParams.get("fn");
-      const urlLn = searchParams.get("ln");
-
-      if (urlEm) {
-        updatedUserData.email = urlEm;
-        hasUrlUserData = true;
-      }
-      if (urlPh) {
-        updatedUserData.phone = urlPh;
-        hasUrlUserData = true;
-      }
-      if (urlFn) {
-        updatedUserData.firstName = urlFn;
-        hasUrlUserData = true;
-      }
-      if (urlLn) {
-        updatedUserData.lastName = urlLn;
-        hasUrlUserData = true;
-      }
-
-      if (hasUrlUserData) {
-        saveUserDataForAdvancedMatching(updatedUserData);
-      }
-
+      // Never read raw PII (email/phone/name) from URL query parameters to prevent
+      // PII leakage into GA4 page_location, server logs, and HTTP referrers.
       if (
-        updatedUserData &&
+        userData &&
         !advancedMatchingSentRef.current &&
         !window._fbqAdvancedMatchingSent
       ) {
-        if (updatedUserData.email)
-          hashed.em = await hashCustomerData(updatedUserData.email);
-        if (updatedUserData.phone)
-          hashed.ph = await hashPhoneNumber(updatedUserData.phone);
-        if (updatedUserData.firstName)
-          hashed.fn = await hashCustomerData(updatedUserData.firstName);
-        if (updatedUserData.lastName)
-          hashed.ln = await hashCustomerData(updatedUserData.lastName);
-        if (updatedUserData.city)
-          hashed.ct = await hashCustomerData(updatedUserData.city);
-        if (updatedUserData.state)
-          hashed.st = await hashCustomerData(updatedUserData.state);
-        if (updatedUserData.zip)
-          hashed.zp = await hashCustomerData(updatedUserData.zip);
-        if (updatedUserData.country)
-          hashed.country = await hashCustomerData(updatedUserData.country);
-        if (updatedUserData.dob)
-          hashed.db = await hashCustomerData(updatedUserData.dob);
-        if (updatedUserData.gender)
-          hashed.ge = await hashCustomerData(updatedUserData.gender);
+        if (userData.email) hashed.em = await hashCustomerData(userData.email);
+        if (userData.phone) hashed.ph = await hashPhoneNumber(userData.phone);
+        if (userData.firstName)
+          hashed.fn = await hashCustomerData(userData.firstName);
+        if (userData.lastName)
+          hashed.ln = await hashCustomerData(userData.lastName);
+        if (userData.city) hashed.ct = await hashCustomerData(userData.city);
+        if (userData.state) hashed.st = await hashCustomerData(userData.state);
+        if (userData.zip) hashed.zp = await hashCustomerData(userData.zip);
+        if (userData.country)
+          hashed.country = await hashCustomerData(userData.country);
+        if (userData.dob) hashed.db = await hashCustomerData(userData.dob);
+        if (userData.gender)
+          hashed.ge = await hashCustomerData(userData.gender);
 
         if (Object.keys(hashed).length > 0) {
           window.fbq("set", "autoConfig", false, pixelId);

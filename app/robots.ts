@@ -12,6 +12,7 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
     "/storage/",
     "/_next/image",
     "/llms.txt",
+    "/pricing.md",
     "/.well-known/ai-catalog.json",
     "/api/packages",
     "/api/booking/availability",

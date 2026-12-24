@@ -1,8 +1,51 @@
+import { Star } from "lucide-react";
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import { FestiveHeroBokeh } from "@/components/festive-hero-bokeh";
 import { HeroClientWrapper } from "@/components/hero-client-wrapper";
 import type { DiscountDB } from "@/lib/discount-service";
+
+const HERO_TRUST_COPY: Record<
+  string,
+  { reviews: string; since: string; deposit: string; delivery: string }
+> = {
+  en: {
+    reviews: "Google Reviews",
+    since: "Since 2011",
+    deposit: "€0 Upfront Deposit",
+    delivery: "48h Delivery",
+  },
+  de: {
+    reviews: "Google-Bewertungen",
+    since: "Seit 2011",
+    deposit: "0 € Anzahlung",
+    delivery: "Lieferung in 48 Std.",
+  },
+  fr: {
+    reviews: "Avis Google",
+    since: "Depuis 2011",
+    deposit: "0 € d'acompte",
+    delivery: "Livraison 48h",
+  },
+  es: {
+    reviews: "Reseñas Google",
+    since: "Desde 2011",
+    deposit: "0 € anticipo",
+    delivery: "Entrega en 48h",
+  },
+  ru: {
+    reviews: "Отзывов в Google",
+    since: "С 2011 года",
+    deposit: "Без предоплаты",
+    delivery: "Фото за 48 ч",
+  },
+  ro: {
+    reviews: "Recenzii Google",
+    since: "Din 2011",
+    deposit: "Fără avans",
+    delivery: "Livrare în 48h",
+  },
+};
 
 export async function HeroSection({
   title,
@@ -12,6 +55,8 @@ export async function HeroSection({
   packagesHref,
   locationsHref,
   isChristmas = false,
+  aggregateRating,
+  locale = "en",
 }: {
   title?: string;
   subtitle?: string;
@@ -20,8 +65,11 @@ export async function HeroSection({
   packagesHref?: string;
   locationsHref?: string;
   isChristmas?: boolean;
+  aggregateRating?: { average: number; count: number } | null;
+  locale?: string;
 } = {}) {
   const tui = await getTranslations("ui");
+  const trust = HERO_TRUST_COPY[locale] || HERO_TRUST_COPY.en;
 
   return (
     <section className="relative min-h-[55vh] sm:min-h-[80vh] overflow-hidden flex items-center justify-center">
@@ -56,6 +104,34 @@ export async function HeroSection({
             packagesHref={packagesHref}
             locationsHref={locationsHref}
           >
+            {/* First-screen trust proof bar (mobile & desktop above the fold) */}
+            <div className="inline-flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-full border border-white/25 bg-black/40 backdrop-blur-md px-3.5 py-1.5 text-xs sm:text-sm text-white/95 mb-4 sm:mb-5">
+              {aggregateRating && aggregateRating.count > 0 && (
+                <>
+                  <span className="inline-flex items-center gap-1 font-medium">
+                    <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                    {aggregateRating.average.toFixed(1)} (
+                    {aggregateRating.count} {trust.reviews})
+                  </span>
+                  <span aria-hidden="true" className="text-white/40">
+                    ·
+                  </span>
+                </>
+              )}
+              <span>{trust.since}</span>
+              <span aria-hidden="true" className="text-white/40">
+                ·
+              </span>
+              <span>{trust.deposit}</span>
+              <span
+                aria-hidden="true"
+                className="hidden sm:inline text-white/40"
+              >
+                ·
+              </span>
+              <span className="hidden sm:inline">{trust.delivery}</span>
+            </div>
+
             {/* Main Title - Server Rendered for LCP */}
             <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-[3.25rem] xl:text-[3.75rem] font-serif font-normal mb-4 sm:mb-5 leading-[1.12] tracking-[-0.025em] drop-shadow-2xl text-white text-balance max-w-2xl">
               {title}

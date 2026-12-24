@@ -374,12 +374,12 @@ export default async function LocaleLayout({
                     />
                     <main className="flex-1">{children}</main>
 
-                    {/* Non-critical Analytics — deferred until first interaction to minimize main-thread work */}
+                    {/* Non-critical Analytics — deferred until first interaction and gated by user consent */}
                     <InteractionLoader>
-                      <DeferredAnalytics
-                        clarityId={settings.clarity_project_id}
-                      />
                       <ConsentGate consent="accepted_all">
+                        <DeferredAnalytics
+                          clarityId={settings.clarity_project_id}
+                        />
                         <YandexMetrica
                           id={settings.yandex_metrica_id || undefined}
                         />

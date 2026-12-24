@@ -207,6 +207,9 @@ export async function GET() {
   lines.push("## AI Agent & Machine-Readable Resources");
   lines.push("");
   lines.push(
+    `- [Structured Pricing (Markdown)](${baseUrl}/pricing.md): Clean, machine-readable EUR pricing, durations, inclusions, and booking terms for AI agents.`,
+  );
+  lines.push(
     `- [AI Resource Catalog (ARD)](${baseUrl}/.well-known/ai-catalog.json): Agentic Resource Discovery (ARD 1.0) manifest for autonomous AI agents.`,
   );
   lines.push(

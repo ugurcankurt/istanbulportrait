@@ -90,9 +90,12 @@ export function HeroClientWrapper({
               "flex items-center justify-center gap-2 w-auto min-w-[140px] sm:min-w-[160px] h-11 sm:h-13 px-6 sm:px-8 rounded-full font-semibold text-sm sm:text-base",
             )}
             onClick={() => {
-              import("@/lib/analytics").then(({ trackEvent }) =>
-                trackEvent("cta_click", "Hero", "View Packages"),
-              );
+              if (typeof window !== "undefined" && window.gtag) {
+                window.gtag("event", "cta_clicked", {
+                  button_text: packagesButtonText,
+                  location: "hero_primary",
+                });
+              }
             }}
           >
             {packagesButtonText}
@@ -107,9 +110,12 @@ export function HeroClientWrapper({
               "w-auto min-w-[140px] sm:min-w-[160px] h-11 sm:h-13 px-6 sm:px-8 rounded-full border-[0.5px] border-white/40 bg-white/5 backdrop-blur-sm hover:bg-white/10 text-white font-semibold text-sm sm:text-base",
             )}
             onClick={() => {
-              import("@/lib/analytics").then(({ trackEvent }) =>
-                trackEvent("cta_click", "Hero", "Check Locations"),
-              );
+              if (typeof window !== "undefined" && window.gtag) {
+                window.gtag("event", "cta_clicked", {
+                  button_text: checkLocationsButtonText,
+                  location: "hero_secondary",
+                });
+              }
             }}
           >
             {checkLocationsButtonText}

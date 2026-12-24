@@ -289,6 +289,13 @@ export default async function proxy(request: NextRequest) {
   }
 
   const response = intlMiddleware(request);
+  const localeSegment = pathname.split("/")[1]?.toLowerCase();
+  if (
+    localeSegment &&
+    (routing.locales as readonly string[]).includes(localeSegment)
+  ) {
+    response.headers.set("Content-Language", localeSegment);
+  }
   return applyAttributionCookies(response);
 }
 
