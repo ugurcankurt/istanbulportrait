@@ -15,6 +15,69 @@ export const GOOGLE_BUSINESS_REVIEW_URL =
   "https://g.page/r/CQbrbmj8_EInEBM/review";
 
 /**
+ * Verified third-party editorial press mentions and creative credits where
+ * Istanbul Portrait / Uğur Cankurt is credited. Rendered visibly on `/about`
+ * and exposed via Schema.org `subjectOf` (NOT `sameAs`).
+ */
+export const BRAND_PRESS_FEATURES = [
+  {
+    kind: "article",
+    role: "photographer",
+    headline: "Fashion and The City: Ogwa Iweze Explores Sultanahmet Square",
+    url: "https://www.bellanaijastyle.com/ogwa-iweze-explores-sultanhmet-square/",
+    publisherName: "BellaNaija Style",
+    publisherUrl: "https://www.bellanaijastyle.com",
+  },
+  {
+    kind: "article",
+    role: "photographer",
+    headline:
+      "Ten Enchanting Destinations For A Romantic Getaway In The Middle East And Africa",
+    url: "https://dwpinsider.com/ten-enchanting-destinations-for-a-romantic-getaway-in-the-middle-east-and-africa/",
+    publisherName: "DWP Insider",
+    publisherUrl: "https://dwpinsider.com",
+  },
+  {
+    kind: "video",
+    role: "director",
+    headline: "Tekin — Nikotin (Official Music Video)",
+    url: "https://www.youtube.com/watch?v=YrfhSHaHJMA",
+    publisherName: "YouTube",
+    publisherUrl: "https://www.youtube.com",
+  },
+] as const;
+
+export function getPressSubjectOfSchema() {
+  return BRAND_PRESS_FEATURES.map((feature) =>
+    feature.kind === "video"
+      ? {
+          "@type": "VideoObject",
+          name: feature.headline,
+          url: feature.url,
+          publisher: {
+            "@type": "Organization",
+            name: feature.publisherName,
+            url: feature.publisherUrl,
+          },
+          director: {
+            "@type": "Person",
+            name: "Uğur Cankurt",
+          },
+        }
+      : {
+          "@type": "Article",
+          headline: feature.headline,
+          url: feature.url,
+          publisher: {
+            "@type": "Organization",
+            name: feature.publisherName,
+            url: feature.publisherUrl,
+          },
+        },
+  );
+}
+
+/**
  * Normalizes Instagram & Facebook URLs to their canonical `www.` HTTPS form
  * so schema `sameAs` and UI links avoid 301 redirect hops.
  */
@@ -38,7 +101,8 @@ export function normalizeSocialUrl(url?: string | null): string {
 
 /**
  * Single source of truth for Istanbul Portrait's verified brand entity profiles
- * (Instagram, Facebook, Google Business Profile, YouTube, TikTok, LinkedIn, Trustpilot).
+ * (Instagram, Facebook, Google Business Profile, YouTube, TikTok, LinkedIn,
+ * Trustpilot, Trustindex, GetYourGuide).
  */
 export function getBrandSocialProfiles(
   settings?: Partial<SiteSettings> | null,
@@ -54,6 +118,8 @@ export function getBrandSocialProfiles(
         normalizeSocialUrl(settings?.tiktok_url),
         "https://www.linkedin.com/company/istanbulportrait",
         "https://www.trustpilot.com/review/istanbulportrait.com",
+        "https://www.trustindex.io/reviews/istanbulportrait.com",
+        "https://www.getyourguide.com/istanbul-portrait-s76671/",
       ].filter(Boolean),
     ),
   );
@@ -761,6 +827,7 @@ export function buildOrganizationSchema(
       ],
     },
     sameAs: getBrandSocialProfiles(settings),
+    subjectOf: getPressSubjectOfSchema(),
   };
 }
 
@@ -1172,6 +1239,7 @@ export function buildAboutPageSchema({
           ...(founderPerson.sameAs && founderPerson.sameAs.length > 0
             ? { sameAs: founderPerson.sameAs }
             : {}),
+          subjectOf: getPressSubjectOfSchema(),
         }
       : organizationSchema || {
           "@type": "Organization",

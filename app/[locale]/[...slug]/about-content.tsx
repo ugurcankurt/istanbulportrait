@@ -1,3 +1,4 @@
+import { ExternalLink } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { AboutSection } from "@/components/about-section";
 import { BreadcrumbNav } from "@/components/breadcrumb-nav";
@@ -7,6 +8,7 @@ import { SeoEditorialSection } from "@/components/seo-editorial-section";
 import { pagesContentService } from "@/lib/pages-content-service";
 import { getCachedCompletedBookingsCount } from "@/lib/public-cache";
 import {
+  BRAND_PRESS_FEATURES,
   buildAboutPageSchema,
   enrichSeoDescription,
   getBaseUrl,
@@ -69,6 +71,43 @@ export async function AboutPageContent({
       : undefined,
   });
 
+  const pressLabelsByLocale: Record<
+    string,
+    { label: string; photographer: string; director: string }
+  > = {
+    en: {
+      label: "Featured In & Credits",
+      photographer: "Credited as local photographer",
+      director: "Directed by Uğur Cankurt",
+    },
+    de: {
+      label: "Bekannt aus & Referenzen",
+      photographer: "Genannt als lokaler Fotograf",
+      director: "Regie: Uğur Cankurt",
+    },
+    fr: {
+      label: "Vu dans & Crédits",
+      photographer: "Crédité comme photographe local",
+      director: "Réalisé par Uğur Cankurt",
+    },
+    es: {
+      label: "Publicado en & Créditos",
+      photographer: "Acreditado como fotógrafo local",
+      director: "Dirigido por Uğur Cankurt",
+    },
+    ru: {
+      label: "Упоминания в прессе и проекты",
+      photographer: "Указан как местный фотограф",
+      director: "Режиссёр: Угур Джанкурт",
+    },
+    ro: {
+      label: "Menționat în & Proiecte",
+      photographer: "Menționat ca fotograf local",
+      director: "Regizat de Uğur Cankurt",
+    },
+  };
+  const pressLabels = pressLabelsByLocale[locale] || pressLabelsByLocale.en;
+
   return (
     <div>
       <SchemaInjector schema={aboutSchema} />
@@ -107,6 +146,45 @@ export async function AboutPageContent({
           }
         />
       </div>
+
+      {/* Verified Editorial Press Mentions (matches JSON-LD subjectOf) */}
+      <section className="py-10 sm:py-12 border-t border-border/40">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-4xl">
+          <p className="text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground text-center mb-5">
+            {pressLabels.label}
+          </p>
+          <div className="grid grid-cols-1 gap-4">
+            {BRAND_PRESS_FEATURES.map((feature) => (
+              <a
+                key={feature.url}
+                href={feature.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-border/50 bg-background/60 px-6 py-5 transition-colors hover:border-primary/40 hover:bg-muted/30"
+              >
+                <div className="space-y-1 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                    <span className="font-semibold text-foreground">
+                      {feature.publisherName}
+                    </span>
+                    <span>·</span>
+                    <span>
+                      {feature.role === "director"
+                        ? pressLabels.director
+                        : pressLabels.photographer}
+                    </span>
+                  </div>
+                  <p className="text-sm sm:text-base font-serif text-foreground group-hover:text-primary transition-colors">
+                    {feature.headline}
+                  </p>
+                </div>
+                <ExternalLink className="w-4 h-4 text-muted-foreground group-hover:text-primary shrink-0 transition-colors" />
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+
       <SeoEditorialSection
         id="photographer-credentials"
         title={tHub("about.title")}
