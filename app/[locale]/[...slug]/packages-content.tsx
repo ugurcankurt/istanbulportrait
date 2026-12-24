@@ -1,5 +1,6 @@
 import { ExternalLink } from "lucide-react";
 import dynamic from "next/dynamic";
+import NextLink from "next/link";
 import { getTranslations } from "next-intl/server";
 import { BreadcrumbNav } from "@/components/breadcrumb-nav";
 import { PageHeroSection } from "@/components/page-hero-section";
@@ -310,6 +311,117 @@ export async function PackagesPageContent({
   const faqCopy = packageFaqCopyByLocale[locale] || packageFaqCopyByLocale.en;
   const faqSchema = buildFAQSchema(faqCopy.faqs);
 
+  const tableCopyByLocale: Record<
+    string,
+    {
+      heading: string;
+      subtitle: string;
+      colPackage: string;
+      colDuration: string;
+      colLocations: string;
+      colPrice: string;
+      perPerson: string;
+      flatRate: string;
+      markdownLabel: string;
+    }
+  > = {
+    en: {
+      heading: "Istanbul Photoshoot Packages Comparison (2026 EUR Rates)",
+      subtitle:
+        "Compare durations, locations, and all-inclusive EUR pricing side by side. €0 upfront deposit — pay in cash on shoot day.",
+      colPackage: "Package",
+      colDuration: "Duration",
+      colLocations: "Locations",
+      colPrice: "2026 Price (EUR)",
+      perPerson: "/ person",
+      flatRate: "/ session",
+      markdownLabel: "Plain-text pricing (/pricing.md)",
+    },
+    de: {
+      heading: "Vergleich der Istanbul-Fotoshooting-Pakete (Preise 2026)",
+      subtitle:
+        "Vergleichen Sie Dauer, Locations und transparente EUR-Preise direkt miteinander.",
+      colPackage: "Paket",
+      colDuration: "Dauer",
+      colLocations: "Locations",
+      colPrice: "Preis (EUR)",
+      perPerson: "/ Person",
+      flatRate: "/ Session",
+      markdownLabel: "Preisliste (/pricing.md)",
+    },
+    fr: {
+      heading: "Comparatif des forfaits séance photo à Istanbul (Tarifs 2026)",
+      subtitle:
+        "Comparez la durée, les lieux et les tarifs en EUR en un coup d'œil.",
+      colPackage: "Forfait",
+      colDuration: "Durée",
+      colLocations: "Lieux",
+      colPrice: "Tarif (EUR)",
+      perPerson: "/ pers.",
+      flatRate: "/ séance",
+      markdownLabel: "Tarifs Markdown (/pricing.md)",
+    },
+    es: {
+      heading: "Comparativa de paquetes de fotos en Estambul (Precios 2026)",
+      subtitle: "Compara duración, ubicaciones y precios transparentes en EUR.",
+      colPackage: "Paquete",
+      colDuration: "Duración",
+      colLocations: "Ubicaciones",
+      colPrice: "Precio (EUR)",
+      perPerson: "/ persona",
+      flatRate: "/ sesión",
+      markdownLabel: "Precios (/pricing.md)",
+    },
+    ru: {
+      heading: "Сравнение пакетов фотосессий в Стамбуле (Цены 2026)",
+      subtitle:
+        "Сравните длительность, количество локаций и прозрачные цены в евро.",
+      colPackage: "Пакет",
+      colDuration: "Длительность",
+      colLocations: "Локации",
+      colPrice: "Цена (EUR)",
+      perPerson: "/ чел.",
+      flatRate: "/ съёмка",
+      markdownLabel: "Прайс (/pricing.md)",
+    },
+    ro: {
+      heading: "Comparație pachete ședințe foto Istanbul (Tarife 2026)",
+      subtitle:
+        "Compară durata, numărul de locații și prețurile transparente în EUR.",
+      colPackage: "Pachet",
+      colDuration: "Durată",
+      colLocations: "Locații",
+      colPrice: "Preț (EUR)",
+      perPerson: "/ pers.",
+      flatRate: "/ ședință",
+      markdownLabel: "Lista de prețuri (/pricing.md)",
+    },
+  };
+  const tableCopy = tableCopyByLocale[locale] || tableCopyByLocale.en;
+  const comparisonRows = (
+    istanbulPkgs.length > 0 ? istanbulPkgs : dbPackages
+  ).map((pkg) => {
+    const title = pkg.title?.[locale] || pkg.title?.en || pkg.slug;
+    const pkgSlug = pkg.title?.[locale]
+      ? generateNativeSlug(pkg.title[locale]) || pkg.slug
+      : pkg.title?.en
+        ? generateNativeSlug(pkg.title.en) || pkg.slug
+        : pkg.slug;
+    const discounted = calculateDiscountedPrice(pkg.price, activeDiscounts);
+    const effectivePrice = discounted.isDiscounted
+      ? Number(discounted.price.toFixed(0))
+      : pkg.price;
+    return {
+      id: pkg.id,
+      title,
+      href: `/${locale}/${parentSegment}/${pkgSlug}`,
+      duration: pkg.duration?.[locale] || pkg.duration?.en || "1 Hour",
+      locations: pkg.locations || 1,
+      price: effectivePrice,
+      isPerPerson: Boolean(pkg.is_per_person),
+    };
+  });
+
   const trustLinks = [
     {
       label: "GetYourGuide",
@@ -396,6 +508,85 @@ export async function PackagesPageContent({
           },
         ]}
       />
+
+      {/* SSR Package Price & Duration Comparison Table (AI & Search Extractable) */}
+      {comparisonRows.length > 0 && (
+        <section
+          id="packages-comparison"
+          className="py-10 sm:py-12 border-t border-border/40 bg-background"
+        >
+          <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-5xl">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
+              <div className="max-w-3xl">
+                <h2 className="text-2xl sm:text-3xl font-serif font-normal tracking-tight leading-tight mb-2">
+                  {tableCopy.heading}
+                </h2>
+                <p className="text-sm sm:text-base text-muted-foreground font-light leading-relaxed">
+                  {tableCopy.subtitle}
+                </p>
+              </div>
+              <a
+                href="/pricing.md"
+                className="text-xs font-mono text-muted-foreground hover:text-primary underline underline-offset-4 shrink-0"
+              >
+                {tableCopy.markdownLabel}
+              </a>
+            </div>
+
+            <div className="overflow-x-auto rounded-2xl border border-border/50 bg-background/80 shadow-sm">
+              <table className="w-full text-left text-sm">
+                <thead className="border-b border-border/50 bg-muted/40 text-xs uppercase tracking-wider text-muted-foreground">
+                  <tr>
+                    <th className="px-4 py-3 font-medium">
+                      {tableCopy.colPackage}
+                    </th>
+                    <th className="px-4 py-3 font-medium">
+                      {tableCopy.colDuration}
+                    </th>
+                    <th className="px-4 py-3 font-medium">
+                      {tableCopy.colLocations}
+                    </th>
+                    <th className="px-4 py-3 font-medium text-right">
+                      {tableCopy.colPrice}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border/40">
+                  {comparisonRows.map((row) => (
+                    <tr
+                      key={row.id}
+                      className="hover:bg-muted/20 transition-colors"
+                    >
+                      <td className="px-4 py-3 font-medium text-foreground">
+                        <NextLink
+                          href={row.href}
+                          className="hover:text-primary hover:underline underline-offset-4"
+                        >
+                          {row.title}
+                        </NextLink>
+                      </td>
+                      <td className="px-4 py-3 text-muted-foreground">
+                        {row.duration}
+                      </td>
+                      <td className="px-4 py-3 text-muted-foreground">
+                        {row.locations}
+                      </td>
+                      <td className="px-4 py-3 font-semibold text-foreground text-right whitespace-nowrap">
+                        €{row.price}{" "}
+                        <span className="text-xs font-normal text-muted-foreground">
+                          {row.isPerPerson
+                            ? tableCopy.perPerson
+                            : tableCopy.flatRate}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* SSR-visible FAQ Section (matches FAQPage JSON-LD for Google PAA & AI Answers) */}
       <section

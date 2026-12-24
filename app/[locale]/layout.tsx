@@ -270,6 +270,18 @@ export default async function LocaleLayout({
           href="/.well-known/ai-catalog.json"
           type="application/ai-catalog+json"
         />
+        <link
+          rel="alternate"
+          href="/pricing.md"
+          type="text/markdown"
+          title="Pricing (Markdown)"
+        />
+        <link
+          rel="alternate"
+          href="/llms.txt"
+          type="text/plain"
+          title="LLM Site Context"
+        />
       </head>
       <body className="antialiased font-sans" suppressHydrationWarning>
         {settings.custom_head_scripts && (
