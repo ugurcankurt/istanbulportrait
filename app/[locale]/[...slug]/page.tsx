@@ -523,12 +523,12 @@ export async function generateMetadata(props: {
         locTitleLower.includes("foto") ||
         locTitleLower.includes("фото");
       const locSeoSuffixByLocale: Record<string, string> = {
-        en: "Photoshoot in Istanbul: Best Spots & Times",
-        de: "Fotoshooting in Istanbul: Beste Spots & Zeiten",
-        fr: "Séance Photo à Istanbul : Meilleurs Spots & Horaires",
-        es: "Sesión de Fotos en Estambul: Mejores Lugares y Horarios",
-        ru: "Фотосессия в Стамбуле: лучшие ракурсы и время",
-        ro: "Ședință Foto în Istanbul: Cele Mai Bune Locuri & Ore",
+        en: "Photoshoot Guide & Times",
+        de: "Fotoshooting Guide & Zeiten",
+        fr: "Guide Photo & Horaires",
+        es: "Guía de Fotos y Horarios",
+        ru: "Гид по фотосессии",
+        ro: "Ghid Foto & Ore Ideale",
       };
       dynamicTitle =
         rawLocTitle && !hasPhotoIntent

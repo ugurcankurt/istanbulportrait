@@ -17,6 +17,7 @@ import {
 } from "@/lib/public-cache";
 import { reviewsService } from "@/lib/reviews-service";
 import {
+  buildFAQSchema,
   buildTouristAttractionSchema,
   generateSeoDescription,
   normalizeSchemaUrl,
@@ -222,9 +223,168 @@ export async function LocationDetailPageContent({
   const heroLead =
     generateSeoDescription(dynamicDesc, 160, locale) || dynamicDesc;
 
+  const locDetailCopyByLocale: Record<
+    string,
+    {
+      factsTitle: string;
+      colDetail: string;
+      colInfo: string;
+      rowBestTime: string;
+      rowSetting: string;
+      rowCoords: string;
+      rowAccess: string;
+      accessVal: string;
+      faqTitle: string;
+      faqs: Array<{ question: string; answer: string }>;
+    }
+  > = {
+    en: {
+      factsTitle: `Quick Facts: ${dynamicTitle}`,
+      colDetail: "Detail",
+      colInfo: "Information",
+      rowBestTime: "Best Time to Visit",
+      rowSetting: "Photo Styles",
+      rowCoords: "Map Coordinates",
+      rowAccess: "Session Guidance",
+      accessVal: "Private route & posing by local Istanbul photographer",
+      faqTitle: `Frequently Asked Questions About ${dynamicTitle}`,
+      faqs: [
+        {
+          question: `When is the best time for a photoshoot at ${dynamicTitle}?`,
+          answer: `In most cases, ${dynamicBestTime || "sunrise or golden hour"} delivers the softest natural light and fewest crowds at ${dynamicTitle}. Starting early keeps backgrounds clean and colors warm.`,
+        },
+        {
+          question: `How long should I plan for ${dynamicTitle}?`,
+          answer: `Plan 20 to 45 minutes at ${dynamicTitle} for a focused session. However, pairing it with a nearby neighborhood in a 1.5-hour shoot gives you more variety without rushing.`,
+        },
+        {
+          question: `What should I wear for photos at ${dynamicTitle}?`,
+          answer: `Choose solid, contrasting tones that stand out against the architecture and sky. For example, warm neutrals, ivory, navy, crimson, or emerald all photograph cleanly at ${dynamicTitle}.`,
+        },
+        {
+          question: `How fast do we receive edited photos from ${dynamicTitle}?`,
+          answer: `Every booking includes a private online gallery with color-graded, high-resolution final photos delivered within 48 hours. You can view and download your images before flying home.`,
+        },
+      ],
+    },
+    de: {
+      factsTitle: `Kurzübersicht: ${dynamicTitle}`,
+      colDetail: "Detail",
+      colInfo: "Information",
+      rowBestTime: "Beste Uhrzeit",
+      rowSetting: "Fotostile",
+      rowCoords: "Koordinaten",
+      rowAccess: "Begleitung",
+      accessVal: "Route & Posing durch lokalen Fotografen",
+      faqTitle: `Häufige Fragen zu ${dynamicTitle}`,
+      faqs: [
+        {
+          question: `Wann ist die beste Zeit für ein Shooting bei ${dynamicTitle}?`,
+          answer: `${dynamicBestTime || "Sonnenaufgang oder Golden Hour"} bietet das weichste Licht und die wenigsten Besucher.`,
+        },
+        {
+          question: `Wie schnell erhalte ich meine fertigen Fotos?`,
+          answer: `Ihre hochauflösende Online-Galerie wird innerhalb von 48 Stunden geliefert.`,
+        },
+      ],
+    },
+    fr: {
+      factsTitle: `Infos pratiques : ${dynamicTitle}`,
+      colDetail: "Détail",
+      colInfo: "Information",
+      rowBestTime: "Meilleur horaire",
+      rowSetting: "Styles photo",
+      rowCoords: "Coordonnées",
+      rowAccess: "Accompagnement",
+      accessVal: "Itinéraire & poses par un photographe local",
+      faqTitle: `Questions fréquentes sur ${dynamicTitle}`,
+      faqs: [
+        {
+          question: `Quel est le meilleur moment pour ${dynamicTitle} ?`,
+          answer: `${dynamicBestTime || "Le lever du soleil ou l'heure dorée"} offre la lumière la plus douce et le moins de foule.`,
+        },
+        {
+          question: "Quel est le délai de livraison des photos ?",
+          answer:
+            "Votre galerie privée haute résolution est livrée sous 48 heures.",
+        },
+      ],
+    },
+    es: {
+      factsTitle: `Datos rápidos: ${dynamicTitle}`,
+      colDetail: "Detalle",
+      colInfo: "Información",
+      rowBestTime: "Mejor horario",
+      rowSetting: "Estilos de foto",
+      rowCoords: "Coordenadas",
+      rowAccess: "Guía incluida",
+      accessVal: "Ruta y poses con fotógrafo local",
+      faqTitle: `Preguntas frecuentes sobre ${dynamicTitle}`,
+      faqs: [
+        {
+          question: `¿Cuál es la mejor hora para fotos en ${dynamicTitle}?`,
+          answer: `${dynamicBestTime || "El amanecer o la hora dorada"} ofrece la luz más suave y menos visitantes.`,
+        },
+        {
+          question: "¿Cuándo recibimos las fotos editadas?",
+          answer:
+            "Tu galería privada en alta resolución se entrega en 48 horas.",
+        },
+      ],
+    },
+    ru: {
+      factsTitle: `Коротко о локации: ${dynamicTitle}`,
+      colDetail: "Параметр",
+      colInfo: "Значение",
+      rowBestTime: "Лучшее время",
+      rowSetting: "Стиль съёмки",
+      rowCoords: "Координаты",
+      rowAccess: "Сопровождение",
+      accessVal: "Маршрут и позирование с местным фотографом",
+      faqTitle: `Частые вопросы о ${dynamicTitle}`,
+      faqs: [
+        {
+          question: `Когда лучше снимать в ${dynamicTitle}?`,
+          answer: `${dynamicBestTime || "Рассвет или золотой час"} дают самый мягкий свет и минимум туристов.`,
+        },
+        {
+          question: "Как быстро будут готовы фото?",
+          answer: "Обработанная галерея передаётся в течение 48 часов.",
+        },
+      ],
+    },
+    ro: {
+      factsTitle: `Informații utile: ${dynamicTitle}`,
+      colDetail: "Detaliu",
+      colInfo: "Informație",
+      rowBestTime: "Cel mai bun interval",
+      rowSetting: "Stiluri foto",
+      rowCoords: "Coordonate",
+      rowAccess: "Asistență",
+      accessVal: "Rută și pozare cu fotograf local",
+      faqTitle: `Întrebări frecvente despre ${dynamicTitle}`,
+      faqs: [
+        {
+          question: `Când este cel mai bun moment pentru ${dynamicTitle}?`,
+          answer: `${dynamicBestTime || "Răsăritul sau ora de aur"} oferă cea mai plăcută lumină și puțini vizitatori.`,
+        },
+        {
+          question: "În cât timp primim fotografiile editate?",
+          answer:
+            "Galeria privată de înaltă rezoluție este livrată în 48 de ore.",
+        },
+      ],
+    },
+  };
+
+  const locDetailCopy =
+    locDetailCopyByLocale[locale] || locDetailCopyByLocale.en;
+  const faqSchema = buildFAQSchema(locDetailCopy.faqs);
+
   return (
     <div className="min-h-screen">
       <SchemaInjector schema={touristAttractionSchema} />
+      {faqSchema && <SchemaInjector schema={faqSchema} />}
 
       <BreadcrumbNav
         customLastLabel={dynamicTitle}
@@ -495,6 +655,90 @@ export async function LocationDetailPageContent({
                   </Link>
                 </CardContent>
               </Card>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Structured Quick Facts + SSR FAQ Section (matches FAQPage JSON-LD) */}
+      <section className="py-10 sm:py-12 border-t border-border/30 bg-muted/10">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-5xl space-y-10">
+          <div>
+            <h2 className="text-xl sm:text-2xl font-serif font-normal tracking-tight mb-4">
+              {locDetailCopy.factsTitle}
+            </h2>
+            <div className="overflow-x-auto rounded-2xl border border-border/50 bg-background/70 shadow-sm">
+              <table className="w-full text-left text-sm">
+                <thead className="border-b border-border/50 bg-muted/40 text-xs uppercase tracking-wider text-muted-foreground">
+                  <tr>
+                    <th className="px-4 py-3 font-medium">
+                      {locDetailCopy.colDetail}
+                    </th>
+                    <th className="px-4 py-3 font-medium">
+                      {locDetailCopy.colInfo}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border/40">
+                  <tr>
+                    <td className="px-4 py-3 font-medium text-foreground">
+                      {locDetailCopy.rowBestTime}
+                    </td>
+                    <td className="px-4 py-3 text-muted-foreground">
+                      {dynamicBestTime || "Sunrise / Golden Hour"}
+                    </td>
+                  </tr>
+                  {location.tags && location.tags.length > 0 && (
+                    <tr>
+                      <td className="px-4 py-3 font-medium text-foreground">
+                        {locDetailCopy.rowSetting}
+                      </td>
+                      <td className="px-4 py-3 text-muted-foreground">
+                        {location.tags.join(", ")}
+                      </td>
+                    </tr>
+                  )}
+                  <tr>
+                    <td className="px-4 py-3 font-medium text-foreground">
+                      {locDetailCopy.rowAccess}
+                    </td>
+                    <td className="px-4 py-3 text-muted-foreground">
+                      {locDetailCopy.accessVal}
+                    </td>
+                  </tr>
+                  {location.coordinates?.lat && location.coordinates?.lng && (
+                    <tr>
+                      <td className="px-4 py-3 font-medium text-foreground">
+                        {locDetailCopy.rowCoords}
+                      </td>
+                      <td className="px-4 py-3 font-mono text-xs text-muted-foreground">
+                        {location.coordinates.lat}, {location.coordinates.lng}
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <h2 className="text-xl sm:text-2xl font-serif font-normal tracking-tight mb-5">
+              {locDetailCopy.faqTitle}
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+              {locDetailCopy.faqs.map((faq) => (
+                <div
+                  key={faq.question}
+                  className="rounded-2xl border border-border/50 bg-background/70 p-5 shadow-sm"
+                >
+                  <h3 className="text-base sm:text-lg font-serif font-normal text-foreground leading-snug mb-2">
+                    {faq.question}
+                  </h3>
+                  <p className="text-sm text-muted-foreground font-light leading-relaxed">
+                    {faq.answer}
+                  </p>
+                </div>
+              ))}
             </div>
           </div>
         </div>
