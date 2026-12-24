@@ -14,14 +14,16 @@ import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import {
   CANONICAL_FACEBOOK_URL,
   CANONICAL_INSTAGRAM_URL,
   GOOGLE_BUSINESS_PROFILE_URL,
+  getBaseUrl,
   normalizeSocialUrl,
 } from "@/lib/seo-utils";
 import type { PublicSiteSettings, SiteSettings } from "@/lib/settings-service";
+import { cn } from "@/lib/utils";
 import type { BlogAuthor as BlogAuthorType, Locale } from "@/types/blog";
 
 interface BlogAuthorProps {
@@ -71,7 +73,9 @@ export function BlogAuthor({
     googleBusiness: GOOGLE_BUSINESS_PROFILE_URL,
     twitter: author?.social_links?.twitter,
     linkedin: author?.social_links?.linkedin,
-    website: author?.social_links?.website || siteSettings?.app_base_url,
+    website:
+      author?.social_links?.website ||
+      `${getBaseUrl(siteSettings?.app_base_url)}/${locale}`,
   };
 
   return (
@@ -138,124 +142,101 @@ export function BlogAuthor({
 
           <div className="flex flex-wrap gap-2 pt-2 justify-center md:justify-start">
             {socialLinks.instagram && (
-              <Button
-                nativeButton={false}
-                render={
-                  <a
-                    href={socialLinks.instagram}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  />
-                }
-                variant="outline"
-                size="sm"
-                className="gap-2"
+              <a
+                href={socialLinks.instagram}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={cn(
+                  buttonVariants({ variant: "outline", size: "sm" }),
+                  "gap-2",
+                )}
               >
                 <Instagram className="w-4 h-4" />
                 Instagram
-              </Button>
+              </a>
             )}
             {socialLinks.facebook && (
-              <Button
-                nativeButton={false}
-                render={
-                  <a
-                    href={socialLinks.facebook}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  />
-                }
-                variant="outline"
-                size="sm"
-                className="gap-2"
+              <a
+                href={socialLinks.facebook}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={cn(
+                  buttonVariants({ variant: "outline", size: "sm" }),
+                  "gap-2",
+                )}
               >
                 <Facebook className="w-4 h-4" />
                 Facebook
-              </Button>
+              </a>
             )}
             {socialLinks.googleBusiness && (
-              <Button
-                nativeButton={false}
-                render={
-                  <a
-                    href={socialLinks.googleBusiness}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  />
-                }
-                variant="outline"
-                size="sm"
-                className="gap-2"
+              <a
+                href={socialLinks.googleBusiness}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={cn(
+                  buttonVariants({ variant: "outline", size: "sm" }),
+                  "gap-2",
+                )}
               >
                 <Google className="w-4 h-4" />
                 Google Business
-              </Button>
+              </a>
             )}
             {socialLinks.twitter && (
-              <Button
-                nativeButton={false}
-                render={
-                  <a
-                    href={socialLinks.twitter}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  />
-                }
-                variant="outline"
-                size="sm"
-                className="gap-2"
+              <a
+                href={socialLinks.twitter}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={cn(
+                  buttonVariants({ variant: "outline", size: "sm" }),
+                  "gap-2",
+                )}
               >
                 <Twitter className="w-4 h-4" />
                 Twitter
-              </Button>
+              </a>
             )}
             {socialLinks.linkedin && (
-              <Button
-                nativeButton={false}
-                render={
-                  <a
-                    href={socialLinks.linkedin}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  />
-                }
-                variant="outline"
-                size="sm"
-                className="gap-2"
+              <a
+                href={socialLinks.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={cn(
+                  buttonVariants({ variant: "outline", size: "sm" }),
+                  "gap-2",
+                )}
               >
                 <Linkedin className="w-4 h-4" />
                 LinkedIn
-              </Button>
+              </a>
             )}
             {socialLinks.website && (
-              <Button
-                nativeButton={false}
-                render={
-                  <a
-                    href={socialLinks.website}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  />
-                }
-                variant="outline"
-                size="sm"
-                className="gap-2"
+              <a
+                href={socialLinks.website}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={cn(
+                  buttonVariants({ variant: "outline", size: "sm" }),
+                  "gap-2",
+                )}
               >
                 <Globe className="w-4 h-4" />
                 Website
-              </Button>
+              </a>
             )}
             {aboutUrl && (
-              <Button
-                nativeButton={false}
-                render={<NextLink href={aboutUrl} rel="author" />}
-                variant="outline"
-                size="sm"
-                className="gap-2"
+              <NextLink
+                href={aboutUrl}
+                rel="author"
+                className={cn(
+                  buttonVariants({ variant: "outline", size: "sm" }),
+                  "gap-2",
+                )}
               >
                 {t("profile_link")}
                 <ArrowRight className="w-4 h-4 rtl:rotate-180" />
-              </Button>
+              </NextLink>
             )}
           </div>
         </div>

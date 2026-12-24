@@ -4,16 +4,7 @@
  */
 
 // Supported locales
-export type Locale =
-  | "en"
-  | "ar"
-  | "ru"
-  | "es"
-  | "zh"
-  | "fr"
-  | "de"
-  | "ro"
-  | "tr";
+export type Locale = "en" | "ru" | "es" | "fr" | "de" | "ro";
 
 // Blog post status
 export type BlogStatus = "draft" | "published" | "archived";
@@ -134,14 +125,11 @@ export interface BlogPostWithRelations extends BlogPost {
 export interface BlogPostWithAllTranslations extends BlogPost {
   translations: {
     en: BlogPostTranslation | null;
-    ar: BlogPostTranslation | null;
     ru: BlogPostTranslation | null;
     es: BlogPostTranslation | null;
-    zh: BlogPostTranslation | null;
     fr: BlogPostTranslation | null;
     de: BlogPostTranslation | null;
     ro: BlogPostTranslation | null;
-    tr: BlogPostTranslation | null;
   };
   categories?: Array<{
     category: BlogCategory & { translation: BlogCategoryTranslation };

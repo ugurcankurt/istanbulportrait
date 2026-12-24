@@ -2,7 +2,7 @@ import { createNavigation } from "next-intl/navigation";
 import { defineRouting } from "next-intl/routing";
 
 export const routing = defineRouting({
-  locales: ["en", "ar", "ru", "es", "zh", "fr", "de", "ro", "tr"],
+  locales: ["en", "ru", "es", "fr", "de", "ro"],
   defaultLocale: "en",
   localeDetection: false,
   // Disable NEXT_LOCALE Set-Cookie header so Vercel Edge CDN can cache ISR responses
@@ -32,14 +32,11 @@ export const routing = defineRouting({
     "/account/payments": "/account/payments",
     "/checkout": {
       en: "/checkout",
-      ar: "/الدفع",
       ru: "/оплата",
       es: "/pago",
-      zh: "/结算",
       fr: "/paiement",
       de: "/kasse",
       ro: "/finalizare",
-      tr: "/odeme",
     },
   },
 });

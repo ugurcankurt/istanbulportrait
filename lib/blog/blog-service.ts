@@ -5,6 +5,7 @@
 
 import { unstable_cache } from "next/cache";
 import { cache } from "react";
+import { routing } from "@/i18n/routing";
 import { toStorageProxyPath } from "@/lib/seo-utils";
 import { generateSlugFromTitle } from "@/lib/slug-generator";
 import { supabaseAdmin } from "@/lib/supabase";
@@ -652,8 +653,9 @@ export const getPublishedBlogPostCountsByLocale = cache(
         const { data, error } = await query;
         if (error || !data) return counts;
 
+        const activeLocales = new Set<string>(routing.locales);
         for (const row of data as Array<{ locale?: string }>) {
-          if (row.locale) {
+          if (row.locale && activeLocales.has(row.locale)) {
             counts[row.locale] = (counts[row.locale] || 0) + 1;
           }
         }
@@ -761,12 +763,13 @@ export const getBlogPostById = cache(
 /**
  * Get blog post by ID with ALL translations (for editing)
  */
-export const getBlogPostByIdWithAllTranslations = cache(
-  async (id: string): Promise<BlogPostWithAllTranslations | null> => {
-    const { data, error } = await supabaseAdmin
-      .from("blog_posts")
-      .select(
-        `
+const fetchBlogPostByIdWithAllTranslationsDirect = async (
+  id: string,
+): Promise<BlogPostWithAllTranslations | null> => {
+  const { data, error } = await supabaseAdmin
+    .from("blog_posts")
+    .select(
+      `
       *,
       translations:blog_post_translations(
         id,
@@ -806,61 +809,67 @@ export const getBlogPostByIdWithAllTranslations = cache(
         social_links
       )
     `,
-      )
-      .eq("id", id)
-      .single();
+    )
+    .eq("id", id)
+    .single();
 
-    if (error) {
-      console.error("Error fetching blog post with all translations:", error);
-      return null;
-    }
+  if (error) {
+    console.error("Error fetching blog post with all translations:", error);
+    return null;
+  }
 
-    // Transform translations array to locale-keyed object
-    const translationsArray = data.translations || [];
-    const translationsObj = {
-      en: translationsArray.find((t: any) => t.locale === "en") || null,
-      ar: translationsArray.find((t: any) => t.locale === "ar") || null,
-      ru: translationsArray.find((t: any) => t.locale === "ru") || null,
-      es: translationsArray.find((t: any) => t.locale === "es") || null,
-      zh: translationsArray.find((t: any) => t.locale === "zh") || null,
-      fr: translationsArray.find((t: any) => t.locale === "fr") || null,
-      de: translationsArray.find((t: any) => t.locale === "de") || null,
-      ro: translationsArray.find((t: any) => t.locale === "ro") || null,
-      tr: translationsArray.find((t: any) => t.locale === "tr") || null,
-    };
+  // Transform translations array to locale-keyed object (6 active global locales)
+  const translationsArray = data.translations || [];
+  const translationsObj = {
+    en: translationsArray.find((t: any) => t.locale === "en") || null,
+    ru: translationsArray.find((t: any) => t.locale === "ru") || null,
+    es: translationsArray.find((t: any) => t.locale === "es") || null,
+    fr: translationsArray.find((t: any) => t.locale === "fr") || null,
+    de: translationsArray.find((t: any) => t.locale === "de") || null,
+    ro: translationsArray.find((t: any) => t.locale === "ro") || null,
+  };
 
-    // Transform categories and tags
-    const transformedCategories = (data.categories || [])
-      .filter((cat: any) => cat.category)
-      .map((cat: any) => ({
-        category: {
-          ...cat.category,
-          translation: Array.isArray(cat.category.translation)
-            ? cat.category.translation[0]
-            : cat.category.translation,
-        },
-      }));
+  // Transform categories and tags
+  const transformedCategories = (data.categories || [])
+    .filter((cat: any) => cat.category)
+    .map((cat: any) => ({
+      category: {
+        ...cat.category,
+        translation: Array.isArray(cat.category.translation)
+          ? cat.category.translation[0]
+          : cat.category.translation,
+      },
+    }));
 
-    const transformedTags = (data.tags || [])
-      .filter((tag: any) => tag.tag)
-      .map((tag: any) => ({
-        tag: {
-          ...tag.tag,
-          translation: Array.isArray(tag.tag.translation)
-            ? tag.tag.translation[0]
-            : tag.tag.translation,
-        },
-      }));
+  const transformedTags = (data.tags || [])
+    .filter((tag: any) => tag.tag)
+    .map((tag: any) => ({
+      tag: {
+        ...tag.tag,
+        translation: Array.isArray(tag.tag.translation)
+          ? tag.tag.translation[0]
+          : tag.tag.translation,
+      },
+    }));
 
-    const transformedPost = {
-      ...data,
-      translations: translationsObj,
-      categories: transformedCategories,
-      tags: transformedTags,
-      author: data.author,
-    };
+  const transformedPost = {
+    ...data,
+    translations: translationsObj,
+    categories: transformedCategories,
+    tags: transformedTags,
+    author: data.author,
+  };
 
-    return transformedPost as unknown as BlogPostWithAllTranslations;
+  return transformedPost as unknown as BlogPostWithAllTranslations;
+};
+
+export const getBlogPostByIdWithAllTranslations = cache(
+  async (id: string): Promise<BlogPostWithAllTranslations | null> => {
+    return unstable_cache(
+      () => fetchBlogPostByIdWithAllTranslationsDirect(id),
+      ["blog-post-all-trans-v1", id],
+      { revalidate: 120, tags: ["blog"] },
+    )();
   },
 );
 
@@ -1142,9 +1151,9 @@ export async function incrementViewCount(postId: string): Promise<void> {
 /**
  * Get all categories
  */
-export async function getBlogCategories(
+const fetchBlogCategoriesDirect = async (
   locale: Locale = "en",
-): Promise<BlogCategoryListResponse> {
+): Promise<BlogCategoryListResponse> => {
   const { data, error } = await supabaseAdmin
     .from("blog_categories")
     .select(
@@ -1172,7 +1181,17 @@ export async function getBlogCategories(
   return {
     categories: categories as BlogCategoryWithTranslation[],
   };
-}
+};
+
+export const getBlogCategories = cache(
+  async (locale: Locale = "en"): Promise<BlogCategoryListResponse> => {
+    return unstable_cache(
+      () => fetchBlogCategoriesDirect(locale),
+      ["blog-categories-v1", locale],
+      { revalidate: 120, tags: ["blog"] },
+    )();
+  },
+);
 
 /**
  * Create category
@@ -1247,10 +1266,10 @@ export async function getBlogCategoryById(
 /**
  * Get category by slug
  */
-export async function getBlogCategoryBySlug(
+const fetchBlogCategoryBySlugDirect = async (
   slug: string,
   locale: Locale = "en",
-): Promise<BlogCategoryWithTranslation | null> {
+): Promise<BlogCategoryWithTranslation | null> => {
   let decodedSlug = slug;
   try {
     decodedSlug = decodeURIComponent(slug).trim();
@@ -1336,14 +1355,27 @@ export async function getBlogCategoryBySlug(
     ...rest,
     translation: selectedTranslation,
   } as unknown as BlogCategoryWithTranslation;
-}
+};
+
+export const getBlogCategoryBySlug = cache(
+  async (
+    slug: string,
+    locale: Locale = "en",
+  ): Promise<BlogCategoryWithTranslation | null> => {
+    return unstable_cache(
+      () => fetchBlogCategoryBySlugDirect(slug, locale),
+      ["blog-category-slug-v1", locale, slug],
+      { revalidate: 120, tags: ["blog"] },
+    )();
+  },
+);
 
 /**
  * Get category by ID with ALL translations (for editing)
  */
-export async function getCategoryByIdWithAllTranslations(
+const fetchCategoryByIdWithAllTranslationsDirect = async (
   id: string,
-): Promise<any> {
+): Promise<any> => {
   const { data, error } = await supabaseAdmin
     .from("blog_categories")
     .select(
@@ -1368,25 +1400,32 @@ export async function getCategoryByIdWithAllTranslations(
     return null;
   }
 
-  // Transform translations array to locale-keyed object
+  // Transform translations array to locale-keyed object (6 active global locales)
   const translationsArray = data.translations || [];
   const translationsObj = {
     en: translationsArray.find((t: any) => t.locale === "en") || null,
-    ar: translationsArray.find((t: any) => t.locale === "ar") || null,
     ru: translationsArray.find((t: any) => t.locale === "ru") || null,
     es: translationsArray.find((t: any) => t.locale === "es") || null,
-    zh: translationsArray.find((t: any) => t.locale === "zh") || null,
     fr: translationsArray.find((t: any) => t.locale === "fr") || null,
     de: translationsArray.find((t: any) => t.locale === "de") || null,
     ro: translationsArray.find((t: any) => t.locale === "ro") || null,
-    tr: translationsArray.find((t: any) => t.locale === "tr") || null,
   };
 
   return {
     ...data,
     translations: translationsObj,
   };
-}
+};
+
+export const getCategoryByIdWithAllTranslations = cache(
+  async (id: string): Promise<any> => {
+    return unstable_cache(
+      () => fetchCategoryByIdWithAllTranslationsDirect(id),
+      ["blog-category-all-trans-v1", id],
+      { revalidate: 120, tags: ["blog"] },
+    )();
+  },
+);
 
 /**
  * Update category
@@ -1588,10 +1627,10 @@ export async function getBlogTagById(
 /**
  * Get tag by slug
  */
-export async function getBlogTagBySlug(
+const fetchBlogTagBySlugDirect = async (
   slug: string,
   locale: Locale = "en",
-): Promise<BlogTagWithTranslation | null> {
+): Promise<BlogTagWithTranslation | null> => {
   let decodedSlug = slug;
   try {
     decodedSlug = decodeURIComponent(slug).trim();
@@ -1677,7 +1716,20 @@ export async function getBlogTagBySlug(
     ...rest,
     translation: selectedTranslation,
   } as BlogTagWithTranslation;
-}
+};
+
+export const getBlogTagBySlug = cache(
+  async (
+    slug: string,
+    locale: Locale = "en",
+  ): Promise<BlogTagWithTranslation | null> => {
+    return unstable_cache(
+      () => fetchBlogTagBySlugDirect(slug, locale),
+      ["blog-tag-slug-v1", locale, slug],
+      { revalidate: 120, tags: ["blog"] },
+    )();
+  },
+);
 
 /**
  * Get tag by ID with ALL translations (for editing)
@@ -1706,18 +1758,15 @@ export async function getTagByIdWithAllTranslations(id: string): Promise<any> {
     return null;
   }
 
-  // Transform translations array to locale-keyed object
+  // Transform translations array to locale-keyed object (6 active global locales)
   const translationsArray = data.translations || [];
   const translationsObj = {
     en: translationsArray.find((t: any) => t.locale === "en") || null,
-    ar: translationsArray.find((t: any) => t.locale === "ar") || null,
     ru: translationsArray.find((t: any) => t.locale === "ru") || null,
     es: translationsArray.find((t: any) => t.locale === "es") || null,
-    zh: translationsArray.find((t: any) => t.locale === "zh") || null,
     fr: translationsArray.find((t: any) => t.locale === "fr") || null,
     de: translationsArray.find((t: any) => t.locale === "de") || null,
     ro: translationsArray.find((t: any) => t.locale === "ro") || null,
-    tr: translationsArray.find((t: any) => t.locale === "tr") || null,
   };
 
   return {

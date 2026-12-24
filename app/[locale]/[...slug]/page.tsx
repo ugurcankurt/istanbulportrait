@@ -8,7 +8,7 @@ export const dynamicParams = true;
 export async function generateStaticParams() {
   const { CORE_PAGE_LOCALIZED_SLUGS } = await import("@/lib/core-page-slugs");
   const { generateNativeSlug } = await import("@/lib/slug-generator");
-  const prebuildLocales = ["en", "tr"] as const;
+  const prebuildLocales = ["en"] as const;
   const coreKeys = [
     "packages",
     "locations",
@@ -111,12 +111,14 @@ import {
 } from "@/lib/core-page-slugs";
 import { locationsService } from "@/lib/locations-service";
 import { packagesService } from "@/lib/packages-service";
+import { getCachedActivePackages } from "@/lib/public-cache";
 import {
   constructOpenGraph,
   enrichSeoDescription,
   formatPageTitle,
   generateSeoDescription,
   optimizeSeoImage,
+  toHreflangCode,
 } from "@/lib/seo-utils";
 import { AboutPageContent } from "./about-content";
 import { BlogCategoryContent } from "./blog-category-content";
@@ -131,7 +133,6 @@ import { PrivacyPageContent } from "./privacy-content";
 
 export async function generateMetadata(props: {
   params: Promise<{ locale: string; slug: string[] }>;
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }): Promise<Metadata> {
   const params = await props.params;
   const { routing } = await import("@/i18n/routing");
@@ -173,16 +174,16 @@ export async function generateMetadata(props: {
     routing.locales.forEach((loc) => {
       const resolved = resolver(loc);
       if (resolved) {
-        langs[loc] = encodeURI(`${baseUrl}/${loc}${resolved}`);
+        langs[toHreflangCode(loc)] = encodeURI(`${baseUrl}/${loc}${resolved}`);
       }
     });
     const enResolved = resolver("en");
     if (enResolved) {
       langs["x-default"] = encodeURI(`${baseUrl}/en${enResolved}`);
     } else {
-      const availableLocales = Object.keys(langs);
-      if (availableLocales.length > 0) {
-        langs["x-default"] = langs[availableLocales[0]];
+      const availableUrls = Object.values(langs);
+      if (availableUrls.length > 0) {
+        langs["x-default"] = availableUrls[0];
       }
     }
     return { languages: langs };
@@ -224,7 +225,7 @@ export async function generateMetadata(props: {
 
     // If it's the packages page and no cover image is explicitly defined, fallback to the first active package's image
     if (dbPage.slug === "packages" && !dbPage.cover_image) {
-      const activePackages = await packagesService.getActivePackages();
+      const activePackages = await getCachedActivePackages();
       if (
         activePackages &&
         activePackages.length > 0 &&
@@ -519,20 +520,15 @@ export async function generateMetadata(props: {
       const hasPhotoIntent =
         locTitleLower.includes("photoshoot") ||
         locTitleLower.includes("photo") ||
-        locTitleLower.includes("fotoğraf") ||
-        locTitleLower.includes("фото") ||
-        locTitleLower.includes("تصوير") ||
-        locTitleLower.includes("摄影");
+        locTitleLower.includes("foto") ||
+        locTitleLower.includes("фото");
       const locSeoSuffixByLocale: Record<string, string> = {
-        en: "Photoshoot & Istanbul Photographer",
-        tr: "Fotoğraf Çekimi & İstanbul Fotoğrafçısı",
-        de: "Fotoshooting & Fotograf in Istanbul",
-        fr: "Séance Photo & Photographe à Istanbul",
-        es: "Sesión de Fotos & Fotógrafo en Estambul",
-        ru: "Фотосессия и фотограф в Стамбуле",
-        ar: "جلسة تصوير ومصور في إسطنبول",
-        zh: "伊斯坦布尔旅拍摄影",
-        ro: "Ședință Foto & Fotograf în Istanbul",
+        en: "Photoshoot in Istanbul: Best Spots & Times",
+        de: "Fotoshooting in Istanbul: Beste Spots & Zeiten",
+        fr: "Séance Photo à Istanbul : Meilleurs Spots & Horaires",
+        es: "Sesión de Fotos en Estambul: Mejores Lugares y Horarios",
+        ru: "Фотосессия в Стамбуле: лучшие ракурсы и время",
+        ro: "Ședință Foto în Istanbul: Cele Mai Bune Locuri & Ore",
       };
       dynamicTitle =
         rawLocTitle && !hasPhotoIntent
@@ -660,7 +656,6 @@ export async function generateMetadata(props: {
 
 export default async function GenericCorePage(props: {
   params: Promise<{ locale: string; slug: string[] }>;
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   const params = await props.params;
   setRequestLocale(params.locale);
@@ -775,18 +770,8 @@ export default async function GenericCorePage(props: {
       );
 
     if (resolvable && !matches) {
-      const sp = await props.searchParams;
-      const qs = new URLSearchParams();
-      for (const [key, value] of Object.entries(sp || {})) {
-        if (Array.isArray(value)) {
-          for (const v of value) qs.append(key, v);
-        } else if (value !== undefined) {
-          qs.set(key, value);
-        }
-      }
-      const query = qs.toString();
       permanentRedirect(
-        `${encodeURI(`/${params.locale}/${expectedSegments.join("/")}`)}${query ? `?${query}` : ""}`,
+        encodeURI(`/${params.locale}/${expectedSegments.join("/")}`),
       );
     }
   }
@@ -800,8 +785,6 @@ export default async function GenericCorePage(props: {
           <BlogCategoryContent
             // biome-ignore lint/suspicious/noExplicitAny: Props mismatch
             params={props.params as any}
-            // biome-ignore lint/suspicious/noExplicitAny: Props mismatch
-            searchParams={props.searchParams as any}
             type={resolvedType}
             slug={slugArray[2]}
           />
@@ -843,8 +826,6 @@ export default async function GenericCorePage(props: {
               // biome-ignore lint/suspicious/noExplicitAny: Props mismatch
               Promise.resolve({ locale: params.locale, slug: rootSlug }) as any
             }
-            // biome-ignore lint/suspicious/noExplicitAny: Props mismatch
-            searchParams={props.searchParams as any}
           />
         );
       case "contact":

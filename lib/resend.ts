@@ -96,7 +96,7 @@ export const renderEmailLayout = (
   locale: string = "en",
   settings: SiteSettings,
 ) => {
-  const isRTL = locale === "ar";
+  const isRTL = false;
   const colors = getEmailColors(settings);
   const siteName = settings.site_name || "Website";
   const orgName = settings.organization_name || siteName;

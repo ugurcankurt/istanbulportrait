@@ -89,21 +89,26 @@ export function ResumeViewingCard({
 
   const format = useFormatter();
 
-  if (visitedPackages.length === 0) return null;
+  const resolvedVisited =
+    packages.length > 0
+      ? visitedPackages.filter((v) => packages.some((p) => p.slug === v.id))
+      : [];
+
+  if (resolvedVisited.length === 0) return null;
 
   const today = new Date();
 
   // Only enable loop and duplication if we have enough items to avoid seeing the same item twice in the same view
-  const isLoopable = visitedPackages.length > 3;
+  const isLoopable = resolvedVisited.length > 3;
 
   // Ensure we have enough items for a smooth infinite loop when loop is enabled
   // If we have few items (but enough to loop), repeat them to fill the carousel
   const displayPackages =
-    isLoopable && visitedPackages.length < 8
-      ? Array.from({ length: Math.ceil(8 / visitedPackages.length) }).flatMap(
-          () => visitedPackages,
+    isLoopable && resolvedVisited.length < 8
+      ? Array.from({ length: Math.ceil(8 / resolvedVisited.length) }).flatMap(
+          () => resolvedVisited,
         )
-      : visitedPackages;
+      : resolvedVisited;
 
   const content = (
     <div
@@ -136,8 +141,9 @@ export function ResumeViewingCard({
             {displayPackages.map((visited, index) => {
               const packageId = visited.id as PackageId;
               const packageDb = packages.find((p) => p.slug === packageId);
+              if (!packageDb) return null;
 
-              const basePrice = packageDb ? Number(packageDb.price) : 150;
+              const basePrice = Number(packageDb.price);
               const pricing = calculateDiscountedPrice(
                 basePrice,
                 activeDiscounts,
@@ -147,20 +153,20 @@ export function ResumeViewingCard({
 
               // Use dynamic translations
               const locFeatures =
-                packageDb?.features[locale] || packageDb?.features.en || [];
+                packageDb.features[locale] || packageDb.features.en || [];
               const locName =
-                packageDb?.title[locale] ||
-                packageDb?.title.en ||
-                packageDb?.slug ||
+                packageDb.title[locale] ||
+                packageDb.title.en ||
+                packageDb.slug ||
                 packageId;
               const locDuration =
-                packageDb?.duration[locale] || packageDb?.duration.en || "";
+                packageDb.duration[locale] || packageDb.duration.en || "";
               const locPhotos = extractPhotosCount(locFeatures);
-              const packageImage = packageDb?.cover_image || "";
+              const packageImage = packageDb.cover_image || "";
 
-              const nativeSlug = packageDb?.title[locale]
-                ? generateNativeSlug(packageDb.title[locale])
-                : packageDb?.slug || packageId;
+              const nativeSlug = packageDb.title[locale]
+                ? generateNativeSlug(packageDb.title[locale]) || packageDb.slug
+                : packageDb.slug;
 
               return (
                 <CarouselItem
@@ -169,6 +175,7 @@ export function ResumeViewingCard({
                 >
                   <Link
                     href={`/${locale}${packagesHref ? (packagesHref.startsWith("/") ? packagesHref : `/${packagesHref}`) : "/packages"}/${nativeSlug}`}
+                    prefetch={false}
                     className="group block w-full"
                   >
                     <Card className="relative flex flex-row overflow-hidden p-2 gap-4 border-[0.5px] border-border/50 bg-white text-black transition-all duration-500 shadow-lg hover:shadow-xl rounded-[2rem] h-[120px] sm:h-[140px]">
@@ -240,7 +247,7 @@ export function ResumeViewingCard({
               );
             })}
           </CarouselContent>
-          {visitedPackages.length > 3 && (
+          {resolvedVisited.length > 3 && (
             <>
               <CarouselPrevious className="hidden xl:flex bg-white/10 border-white/20 hover:bg-white/20 text-white" />
               <CarouselNext className="hidden xl:flex bg-white/10 border-white/20 hover:bg-white/20 text-white" />

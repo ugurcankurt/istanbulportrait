@@ -5,8 +5,9 @@ import { AlertCircle } from "lucide-react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/utils";
 
 interface BeholdPost {
   id: string;
@@ -138,6 +139,7 @@ export function InstagramFeed({ header, instagramUrl }: InstagramFeedProps) {
                   href={post.permalink}
                   target="_blank"
                   rel="noopener noreferrer"
+                  aria-label={postAlt}
                   className="group relative block aspect-square overflow-hidden rounded-xl bg-muted"
                 >
                   {post.mediaType === "VIDEO" && shouldPlayVideos ? (
@@ -172,26 +174,19 @@ export function InstagramFeed({ header, instagramUrl }: InstagramFeedProps) {
         )}
 
         <div className="mt-10 text-center">
-          <Button
-            nativeButton={false}
-            variant="outline"
-            className="px-8"
-            render={
-              <a
-                href={
-                  instagramUrl?.replace(
-                    /^https?:\/\/instagram\.com\//i,
-                    "https://www.instagram.com/",
-                  ) ||
-                  `https://www.instagram.com/${username || "istanbulportrait"}`
-                }
-                target="_blank"
-                rel="noopener noreferrer"
-              />
+          <a
+            href={
+              instagramUrl?.replace(
+                /^https?:\/\/instagram\.com\//i,
+                "https://www.instagram.com/",
+              ) || `https://www.instagram.com/${username || "istanbulportrait"}`
             }
+            target="_blank"
+            rel="noopener noreferrer"
+            className={cn(buttonVariants({ variant: "outline" }), "px-8")}
           >
             {tui("instagram_feed.visit_profile")}
-          </Button>
+          </a>
         </div>
       </div>
     </section>

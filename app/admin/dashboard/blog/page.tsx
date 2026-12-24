@@ -267,14 +267,11 @@ export default function BlogManagementPage() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="en">English</SelectItem>
-                <SelectItem value="ar">Arabic</SelectItem>
                 <SelectItem value="ru">Russian</SelectItem>
                 <SelectItem value="es">Spanish</SelectItem>
-                <SelectItem value="zh">Chinese</SelectItem>
                 <SelectItem value="fr">French</SelectItem>
                 <SelectItem value="de">German</SelectItem>
                 <SelectItem value="ro">Romanian</SelectItem>
-                <SelectItem value="tr">Turkish</SelectItem>
               </SelectContent>
             </Select>
 
@@ -474,10 +471,7 @@ export default function BlogManagementPage() {
                               <DropdownMenuLabel>Actions</DropdownMenuLabel>
                               {(() => {
                                 const pathnames: Record<string, string> = {
-                                  ar: "/مُدونة",
                                   ru: "/блог",
-                                  zh: "/博客",
-                                  tr: "/blog",
                                   es: "/blog",
                                   fr: "/blog",
                                   de: "/blog",

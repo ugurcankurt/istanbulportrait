@@ -31,7 +31,7 @@ const NewsletterSection = dynamic(() =>
 import type { Metadata } from "next";
 import { SchemaInjector } from "@/components/schema-injector";
 import { getPublishedBlogPosts } from "@/lib/blog/blog-service";
-import { locationsService } from "@/lib/locations-service";
+import { getLocationsData } from "@/lib/locations-service";
 import { pagesContentService } from "@/lib/pages-content-service";
 import { calculateDiscountedPrice } from "@/lib/pricing";
 import {
@@ -45,8 +45,11 @@ import {
   constructOpenGraph,
   enrichSeoDescription,
   formatPageTitle,
+  generateSeoDescription,
   getBaseUrl,
   optimizeSeoImage,
+  resolveSchemaImage,
+  toHreflangCode,
 } from "@/lib/seo-utils";
 import { settingsService } from "@/lib/settings-service";
 import type { Locale } from "@/types/blog";
@@ -97,7 +100,7 @@ export async function generateMetadata({
   const baseUrl = getBaseUrl(settings.app_base_url);
   const languages: Record<string, string> = {};
   routing.locales.forEach((loc) => {
-    languages[loc] = `${baseUrl}/${loc}`;
+    languages[toHreflangCode(loc)] = `${baseUrl}/${loc}`;
   });
   languages["x-default"] = `${baseUrl}/en`;
 
@@ -161,7 +164,7 @@ export default async function HomePage({
     reviewsService.getAggregateRating(),
     reviewsService.fetchGoogleReviews(locale),
     getCachedActivePackages(),
-    locationsService.getLocations(),
+    getLocationsData(),
     getPublishedBlogPosts({
       page: 1,
       limit: 3,
@@ -311,7 +314,7 @@ export default async function HomePage({
     updated_at: undefined,
   }));
 
-  // Slim location props passed to Client LocationCard (keep only current locale + en fallback)
+  // Slim location props passed to Client LocationCard (keep only concise excerpt for current locale + en fallback)
   const slimLocations = (activeLocations || []).slice(0, 8).map((loc) => ({
     ...loc,
     title: {
@@ -319,9 +322,13 @@ export default async function HomePage({
       ...(loc.title?.[locale] ? { [locale]: loc.title[locale] } : {}),
     },
     description: {
-      en: loc.description?.en || "",
+      en: generateSeoDescription(loc.description?.en, 150, "en") || "",
       ...(loc.description?.[locale]
-        ? { [locale]: loc.description[locale] }
+        ? {
+            [locale]:
+              generateSeoDescription(loc.description[locale], 150, locale) ||
+              "",
+          }
         : {}),
     },
     best_time: {
@@ -334,6 +341,28 @@ export default async function HomePage({
   }));
 
   const baseUrl = getBaseUrl(settings.app_base_url);
+  const seenGalleryUrls = new Set<string>();
+  const uniqueGalleryImages = (istanbulPackages || [])
+    .flatMap((pkg) => {
+      const pkgTitle = pkg.title[locale] || pkg.title.en || pkg.slug;
+      const list: Array<{ url: string; caption: string }> = [];
+      if (pkg.cover_image) {
+        list.push({ url: pkg.cover_image, caption: pkgTitle });
+      }
+      if (pkg.gallery_images && Array.isArray(pkg.gallery_images)) {
+        pkg.gallery_images.slice(0, 2).forEach((src) => {
+          list.push({ url: src, caption: pkgTitle });
+        });
+      }
+      return list;
+    })
+    .filter((img) => {
+      const normalized = resolveSchemaImage(img.url);
+      if (!normalized || seenGalleryUrls.has(normalized)) return false;
+      seenGalleryUrls.add(normalized);
+      return true;
+    })
+    .slice(0, 12);
 
   return (
     <>
@@ -348,7 +377,7 @@ export default async function HomePage({
             "Istanbul Portrait Photography",
             "istanbulportrait.com",
           ],
-          url: `${baseUrl}/`,
+          url: `${baseUrl}/${locale}`,
           inLanguage: locale,
           publisher: {
             "@type": "Organization",
@@ -371,7 +400,7 @@ export default async function HomePage({
           activeDiscountPct,
         )}
       />
-      {istanbulPackages && istanbulPackages.length > 0 && (
+      {uniqueGalleryImages.length > 0 && (
         <SchemaInjector
           schema={buildImageGallerySchema({
             name: `${settings.site_name || "Istanbul Portrait"} — ${getDynamicTitle("home-portfolio", tGallery("title"))}`,
@@ -381,27 +410,7 @@ export default async function HomePage({
             ),
             url: `${baseUrl}/${locale}`,
             creatorName: settings.founder_name || "Uğur Cankurt",
-            images: istanbulPackages
-              .flatMap((pkg) => {
-                const pkgTitle = pkg.title[locale] || pkg.title.en || pkg.slug;
-                const list = [];
-                if (pkg.cover_image) {
-                  list.push({
-                    url: pkg.cover_image,
-                    caption: pkgTitle,
-                  });
-                }
-                if (pkg.gallery_images && Array.isArray(pkg.gallery_images)) {
-                  pkg.gallery_images.slice(0, 2).forEach((src) => {
-                    list.push({
-                      url: src,
-                      caption: pkgTitle,
-                    });
-                  });
-                }
-                return list;
-              })
-              .slice(0, 12),
+            images: uniqueGalleryImages,
           })}
         />
       )}

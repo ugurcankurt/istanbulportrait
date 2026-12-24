@@ -34,7 +34,6 @@ export async function HeroSection({
             fill
             className="object-cover"
             preload
-            fetchPriority="high"
             quality={60}
             sizes="100vw"
             placeholder="blur"

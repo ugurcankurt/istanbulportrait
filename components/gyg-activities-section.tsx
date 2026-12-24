@@ -4,13 +4,10 @@ import { useLocale, useTranslations } from "next-intl";
 
 const localeMap: Record<string, string> = {
   en: "en-US",
-  tr: "tr-TR",
   de: "de-DE",
   fr: "fr-FR",
   es: "es-ES",
   ru: "ru-RU",
-  zh: "zh-CN",
-  ar: "ar-AE",
   ro: "ro-RO",
 };
 

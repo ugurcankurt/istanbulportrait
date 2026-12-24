@@ -1,3 +1,4 @@
+import { revalidatePath, revalidateTag } from "next/cache";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { isServerAdmin } from "@/lib/auth-server";
@@ -77,6 +78,9 @@ export async function POST(request: NextRequest) {
     }
 
     const category = await createBlogCategory(validationResult.data);
+
+    revalidateTag("blog", "max");
+    revalidatePath("/", "layout");
 
     return NextResponse.json({ success: true, category });
   } catch (error: unknown) {

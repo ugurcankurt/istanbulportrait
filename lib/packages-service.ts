@@ -22,10 +22,8 @@ function normalizeAsciiPackageSlug(slug: string): string {
 // Types matching our Supabase schema
 export interface PackageTranslations {
   en: string;
-  ar?: string;
   ru?: string;
   es?: string;
-  zh?: string;
   de?: string;
   fr?: string;
   ro?: string;

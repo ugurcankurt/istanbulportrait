@@ -43,29 +43,6 @@ export const EMAIL_TRANSLATIONS: Record<string, any> = {
     questions: "Есть вопросы? Свяжитесь с нами:",
     addons: "Дополнительные услуги",
   },
-  tr: {
-    subject: "Rezervasyon Onayı",
-    title: "Rezervasyon Onaylandı",
-    greeting: "Merhaba {name},",
-    thankYou:
-      "Bizimle rezervasyon yaptığınız için teşekkürler! Rezervasyonunuz başarıyla onaylandı.",
-    detailsTitle: "Rezervasyon Detayları",
-    bookingId: "Rezervasyon Kodu",
-    package: "Paket",
-    peopleCount: "Kişi Sayısı",
-    date: "Tarih",
-    time: "Saat",
-    total: "Toplam Tutar",
-    originalPrice: "İndirimsiz Fiyat",
-    discount: "Uygulanan İndirim",
-    depositPaid: "Ödenen Depozito (Online)",
-    remainingCash: "Kalan Ödeme (Nakit)",
-    whatsNext: "Sırada Ne Var?",
-    whatsNextDesc:
-      "Çekim lokasyonunu ve diğer detayları netleştirmek için seansınızdan 24 saat önce sizinle iletişime geçeceğiz.",
-    questions: "İletişim bilgilerimiz:",
-    addons: "Ekstra Hizmetler",
-  },
   de: {
     subject: "Buchungsbestätigung",
     title: "Buchungsbestätigung",
@@ -157,48 +134,6 @@ export const EMAIL_TRANSLATIONS: Record<string, any> = {
     questions: "Aveți întrebări? Contactați-ne la",
     addons: "Servicii suplimentare",
   },
-  ar: {
-    subject: "تأكيد الحجز",
-    title: "تم تأكيد الحجز",
-    greeting: "مرحباً {name}،",
-    thankYou: "شكراً لحجزك معنا! تم تأكيد حجزك بنجاح.",
-    detailsTitle: "تفاصيل الحجز",
-    bookingId: "رقم الحجز",
-    package: "الباقة",
-    peopleCount: "عدد الأشخاص",
-    date: "التاريخ",
-    time: "الوقت",
-    total: "المبلغ الإجمالي",
-    originalPrice: "السعر الأصلي",
-    discount: "الخصم المطبق",
-    depositPaid: "العربون المدفوع (عبر الإنترنت)",
-    remainingCash: "المتبقي (نقداً في الموقع)",
-    whatsNext: "ماذا بعد؟",
-    whatsNextDesc: "سنتصل بك قبل 24 ساعة من موعد جلستك لتأكيد الموقع.",
-    questions: "هل لديك أسئلة؟ اتصل بنا على",
-    addons: "الخدمات الإضافية",
-  },
-  zh: {
-    subject: "预订确认",
-    title: "预订已确认",
-    greeting: "你好，{name}，",
-    thankYou: "感谢您与我们预订！您的预订已确认。",
-    detailsTitle: "预订详情",
-    bookingId: "预订编号",
-    package: "套餐",
-    peopleCount: "人数",
-    date: "日期",
-    time: "时间",
-    total: "总金额",
-    originalPrice: "原价",
-    discount: "已享受折扣",
-    depositPaid: "已付定金（在线支付）",
-    remainingCash: "尾款（现场现金支付）",
-    whatsNext: "接下来呢？",
-    whatsNextDesc: "我们将在拍摄前24小时与您联系，以确认地点。",
-    questions: "有任何问题吗？请联系我们：",
-    addons: "额外服务",
-  },
 };
 
 export const NEWSLETTER_TRANSLATIONS: Record<string, any> = {
@@ -219,16 +154,6 @@ export const NEWSLETTER_TRANSLATIONS: Record<string, any> = {
     body2: "Используйте этот код при оформлении заказа, чтобы получить скидку:",
     button: "Забронировать сессию сейчас",
     questions: "Нужна помощь? Ответьте на это письмо или свяжитесь с нами:",
-  },
-  tr: {
-    title: "Istanbul Portrait'e Hoş Geldiniz! 🎉",
-    greeting: "Merhaba,",
-    body1:
-      "Bültenimize abone olduğunuz için teşekkürler! Söz verdiğimiz gibi, bir sonraki fotoğraf çekiminizde geçerli olan size özel indirim kodunuz burada.",
-    body2:
-      "Aşağıdaki indirim kodunu ödeme sayfasında kullanarak fırsatı yakalayabilirsiniz:",
-    button: "Çekiminizi Hemen Ayırtın",
-    questions: "Sorularınız mı var? Bize ulaşın:",
   },
   de: {
     title: "Willkommen bei Istanbul Portrait! 🎉",
@@ -268,24 +193,6 @@ export const NEWSLETTER_TRANSLATIONS: Record<string, any> = {
     button: "Rezervați acum sesiunea",
     questions: "Aveți nevoie de ajutor? Contactați-ne la",
   },
-  ar: {
-    title: "مرحباً بك في إسطنبول بورتريت! 🎉",
-    greeting: "مرحباً،",
-    body1:
-      "شكراً لاشتراكك في نشرتنا الإخبارية! إليك كود الخصم الحصري لجلستك القادمة معنا.",
-    body2: "استخدم هذا الكود عند الدفع للحصول على الخصم:",
-    button: "احجز جلستك الآن",
-    questions: "هل تحتاج مساعدة؟ اتصل بنا على",
-  },
-  zh: {
-    title: "欢迎来到伊斯坦布尔肖像！ 🎉",
-    greeting: "你好，",
-    body1:
-      "感谢您订阅我们的新闻邮件！正如承诺的那样，这是您下次拍照的独家促销代码。",
-    body2: "在结账时使用此代码以获取您的折扣：",
-    button: "现在预订您的拍摄",
-    questions: "需要帮助吗？请联系我们：",
-  },
 };
 
 export const ABANDONED_TRANSLATIONS: Record<string, any> = {
@@ -310,17 +217,6 @@ export const ABANDONED_TRANSLATIONS: Record<string, any> = {
       "Чтобы закрепить за собой место, пожалуйста, завершите оплату. Места быстро заканчиваются, не упустите свой шанс!",
     button: "Завершить Бронирование",
     questions: "Нужна помощь? Напишите нам:",
-  },
-  tr: {
-    subject: "Acele Edin! Rezervasyonunuz iptal olmadan tamamlayın ⏳",
-    title: "Rezervasyonunuzu Tamamlayın",
-    greeting: "Merhaba {name},",
-    body1:
-      "Sanki bir şeyleri yarım bıraktınız! <strong>{date}</strong> tarihi <strong>{time}</strong> saati için oluşturduğunuz <strong>{package}</strong> paketi rezervasyonunuz neredeyse hazır.",
-    body2:
-      "Yerinizi garantiye almak için lütfen ödeme adımını tamamlayarak rezervasyonunuzu kesinleştirin. Kontenjanlarımız çok hızlı doluyor, bu fırsatı kaçırmayın!",
-    button: "Rezervasyonumu Tamamla",
-    questions: "Yardıma mı ihtiyacınız var? Bize ulaşın:",
   },
   de: {
     subject: "Beeilen Sie sich! Schließen Sie Ihre Buchung ab ⏳",
@@ -366,27 +262,6 @@ export const ABANDONED_TRANSLATIONS: Record<string, any> = {
     button: "Finalizez Rezervarea",
     questions: "Aveți nevoie de ajutor? Contactați-ne la:",
   },
-  ar: {
-    subject: "أسرع! أكمل حجزك قبل أن تفقده ⏳",
-    title: "أكمل حجزك",
-    greeting: "مرحباً {name}،",
-    body1:
-      "لقد لاحظنا أنك تركت شيئاً! حجزك لباقة <strong>{package}</strong> في تاريخ <strong>{date}</strong> الساعة <strong>{time}</strong> جاهز تقريباً.",
-    body2:
-      "لضمان مكانك، يرجى إكمال الحجز بالدفع. الأماكن تمتلئ بسرعة، لا تفوت فرصتك!",
-    button: "أكمل حجزي",
-    questions: "تحتاج مساعدة؟ رد على هذا البريد:",
-  },
-  zh: {
-    subject: "快点！在丢掉前完成您的预订 ⏳",
-    title: "完成您的预订",
-    greeting: "你好 {name}，",
-    body1:
-      "我们注意到您遗漏了一些东西！您预订的 <strong>{package}</strong> 套餐，日期 <strong>{date}</strong> 时间 <strong>{time}</strong> 已经基本准备就绪。",
-    body2: "为了保证您的名额，请完成结账。名额爆满，请确保不要错过！",
-    button: "完成我的预订",
-    questions: "需要帮助吗？请联系我们：",
-  },
 };
 
 export const RAW_PHOTOS_READY_TRANSLATIONS: Record<string, any> = {
@@ -411,17 +286,6 @@ export const RAW_PHOTOS_READY_TRANSLATIONS: Record<string, any> = {
       "Пожалуйста, войдите в свой клиентский портал, просмотрите галерею и выберите фотографии, которые вы хотите получить в профессиональной обработке.",
     button: "Смотреть галерею",
     questions: "Нужна помощь с выбором фото? Свяжитесь с нами:",
-  },
-  tr: {
-    subject: "Ham Fotoğraflarınız Hazır! 📸",
-    title: "Ham Fotoğraflar Yüklendi",
-    greeting: "Merhaba {name},",
-    body1:
-      "Harika haber! Son fotoğraf çekiminizden elde edilen ham (raw) fotoğraflar kişisel galerinize başarıyla yüklendi.",
-    body2:
-      "Lütfen müşteri portalınıza giriş yapın, galerinizi görüntüleyin ve profesyonel olarak düzenlenmesini istediğiniz fotoğrafları seçin.",
-    button: "Galerimi Görüntüle",
-    questions: "Fotoğrafları seçerken yardıma mı ihtiyacınız var? Bize ulaşın:",
   },
   de: {
     subject: "Ihre Rohfotos sind fertig! 📸",
@@ -469,26 +333,6 @@ export const RAW_PHOTOS_READY_TRANSLATIONS: Record<string, any> = {
     questions:
       "Ai nevoie de ajutor în selectarea fotografiilor? Contactează-ne la",
   },
-  ar: {
-    subject: "صورك الخام جاهزة! 📸",
-    title: "تم رفع الصور الخام",
-    greeting: "مرحباً {name}،",
-    body1:
-      "أخبار رائعة! تم رفع الصور الخام من جلسة التصوير الأخيرة الخاصة بك بنجاح إلى معرضك الشخصي.",
-    body2:
-      "يرجى تسجيل الدخول إلى بوابة العميل الخاصة بك، وعرض معرضك، واختيار الصور التي ترغب في تعديلها باحترافية.",
-    button: "عرض معرضي",
-    questions: "هل تحتاج مساعدة في اختيار صورك؟ اتصل بنا على",
-  },
-  zh: {
-    subject: "您的原片已准备就绪！📸",
-    title: "原片已上传",
-    greeting: "你好 {name}，",
-    body1: "好消息！您最近拍摄的原片已成功上传到您的个人照片库。",
-    body2: "请登录您的客户门户，查看图库，并选择您希望进行专业精修的照片。",
-    button: "查看我的图库",
-    questions: "在选择照片时需要帮助吗？请联系我们：",
-  },
 };
 
 export const FINAL_EDITS_READY_TRANSLATIONS: Record<string, any> = {
@@ -514,18 +358,6 @@ export const FINAL_EDITS_READY_TRANSLATIONS: Record<string, any> = {
       "Вы можете просмотреть и скачать ваши прекрасные воспоминания прямо из клиентского портала.",
     button: "Скачать мои фото",
     questions: "Если у вас есть вопросы или отзывы, свяжитесь с нами:",
-  },
-  tr: {
-    subject: "Düzenlenmiş Son Fotoğraflarınız Hazır! ✨",
-    title: "Fotoğraflarınız Hazır",
-    greeting: "Merhaba {name},",
-    body1:
-      "Profesyonel olarak düzenlenmiş son fotoğraflarınızın hazır olduğunu size bildirmekten büyük mutluluk duyuyoruz!",
-    body2:
-      "Bu güzel anılarınızı doğrudan müşteri portalınız üzerinden görüntüleyebilir ve indirebilirsiniz.",
-    button: "Fotoğraflarımı İndir",
-    questions:
-      "Herhangi bir sorunuz veya geri bildiriminiz varsa, bize ulaşmaktan çekinmeyin:",
   },
   de: {
     subject: "Ihre final bearbeiteten Fotos sind fertig! ✨",
@@ -574,25 +406,6 @@ export const FINAL_EDITS_READY_TRANSLATIONS: Record<string, any> = {
     button: "Descarcă Fotografiile Mele",
     questions: "Dacă ai întrebări sau feedback, nu ezita să ne contactezi la",
   },
-  ar: {
-    subject: "صورك النهائية المعدلة جاهزة! ✨",
-    title: "تم رفع التعديلات النهائية",
-    greeting: "مرحباً {name}،",
-    body1:
-      "يسعدنا إخبارك أن صورك النهائية المعدلة باحترافية أصبحت جاهزة الآن وفي انتظارك!",
-    body2: "يمكنك عرض وتنزيل ذكرياتك الجميلة مباشرة من بوابة العميل الخاصة بك.",
-    button: "تنزيل صوري",
-    questions: "إذا كان لديك أي أسئلة أو تعليقات، فلا تتردد في الاتصال بنا على",
-  },
-  zh: {
-    subject: "您的最终精修照片已准备就绪！✨",
-    title: "精修照片已上传",
-    greeting: "你好 {name}，",
-    body1: "我们非常高兴地通知您，您经过专业精修的最终照片现已准备就绪！",
-    body2: "您可以直接从客户门户查看并下载您的美好回忆。",
-    button: "下载我的照片",
-    questions: "如果您有任何疑问或反馈，请随时联系我们：",
-  },
 };
 
 export const CANCELLATION_TRANSLATIONS: Record<string, any> = {
@@ -621,19 +434,6 @@ export const CANCELLATION_TRANSLATIONS: Record<string, any> = {
       "Поскольку вы выбрали оплату наличными, депозит не взимался, и возврат средств не требуется.",
     button: "Забронировать новую сессию",
     questions: "Если у вас есть вопросы, свяжитесь с нами:",
-  },
-  tr: {
-    subject: "Rezervasyonunuz İptal Edildi ve İadeniz Yapıldı ❌",
-    title: "Rezervasyon İptal Edildi",
-    greeting: "Merhaba {name},",
-    body1:
-      "<strong>{date}</strong> tarihi <strong>{time}</strong> saati için oluşturduğunuz <strong>{package}</strong> paketi rezervasyonunuz iptal edilmiştir.",
-    body2:
-      "Online olarak yaptığınız <strong>{deposit}</strong> tutarındaki depozito ödemesi, ödeme yaptığınız karta başarıyla iade edilmiştir. İadenin hesabınıza yansıması bankanıza bağlı olarak 3-7 iş günü sürebilir.",
-    body2_cash:
-      "Nakit ödeme seçeneğini tercih ettiğiniz için herhangi bir ön ödeme alınmamıştır ve iade işlemi gerekmemektedir.",
-    button: "Yeni Rezervasyon Yap",
-    questions: "Herhangi bir sorunuz varsa bize ulaşın:",
   },
   de: {
     subject: "Buchung storniert & erstattet ❌",
@@ -687,31 +487,6 @@ export const CANCELLATION_TRANSLATIONS: Record<string, any> = {
     button: "Rezervați o Nouă Sesiune",
     questions: "Dacă aveți întrebări, nu ezitați să ne contactați la",
   },
-  ar: {
-    subject: "تم إلغاء الحجز واسترداد المبلغ ❌",
-    title: "تم إلغاء الحجز",
-    greeting: "مرحباً {name}،",
-    body1:
-      "تم إلغاء حجزك لباقة <strong>{package}</strong> في تاريخ <strong>{date}</strong> الساعة <strong>{time}</strong>.",
-    body2:
-      "تم استرداد مبلغ العربون <strong>{deposit}</strong> الذي دفعته عبر الإنترنت بنجاح إلى طريقة الدفع الأصلية. يرجى الانتظار من 3 إلى 7 أيام عمل حتى يظهر المبلغ في حسابك.",
-    body2_cash:
-      "نظراً لاختيارك خيار الدفع نقداً، لم يتم خصم أي عربون ولا يلزم استرداد أي مبلغ.",
-    button: "حجز جلسة جديدة",
-    questions: "إذا كان لديك أي أسئلة، لا تتردد في الاتصال بنا على",
-  },
-  zh: {
-    subject: "预订已取消并退款 ❌",
-    title: "预订已取消",
-    greeting: "你好 {name}，",
-    body1:
-      "您在 <strong>{date}</strong> <strong>{time}</strong> 预订的 <strong>{package}</strong> 套餐已被取消。",
-    body2:
-      "您在线支付的 <strong>{deposit}</strong> 定金已成功退还至您的原付款方式。资金可能需要 3-7 个工作日才能到达您的账户。",
-    body2_cash: "由于您选择了现金支付，因此未收取定金，无需退款。",
-    button: "预订新拍摄",
-    questions: "如果您有任何问题，请随时联系我们：",
-  },
 };
 
 export const RESCHEDULE_TRANSLATIONS: Record<string, any> = {
@@ -725,16 +500,5 @@ export const RESCHEDULE_TRANSLATIONS: Record<string, any> = {
       "Please make a note of your new session date and time. We look forward to seeing you!",
     button: "View Packages",
     questions: "If you have any questions, feel free to contact us at",
-  },
-  tr: {
-    subject: "Rezervasyonunuz Yeniden Planlandı 📅",
-    title: "Rezervasyon Güncellendi",
-    greeting: "Merhaba {name},",
-    body1:
-      "<strong>{package}</strong> paketi için rezervasyonunuz başarıyla <strong>{date}</strong> tarihi ve <strong>{time}</strong> saati olarak güncellenmiştir.",
-    body2:
-      "Lütfen yeni çekim tarihinizi ve saatinizi not ediniz. Sizi görmek için sabırsızlanıyoruz!",
-    button: "Paketleri İncele",
-    questions: "Herhangi bir sorunuz varsa bize ulaşın:",
   },
 };

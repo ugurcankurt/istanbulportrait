@@ -2,13 +2,14 @@ import type { MetadataRoute } from "next";
 import { routing } from "@/i18n/routing";
 import { getPublishedBlogPostCountsByLocale } from "@/lib/blog/blog-service";
 import { getBlogTaxonomySegment } from "@/lib/core-page-slugs";
-import { locationsService } from "@/lib/locations-service";
-import { packagesService } from "@/lib/packages-service";
+import { getLocationsData } from "@/lib/locations-service";
 import { pagesContentService } from "@/lib/pages-content-service";
+import { getCachedActivePackages } from "@/lib/public-cache";
 import {
   generateSeoDescription,
   getBaseUrl,
   resolveSchemaImage,
+  toHreflangCode,
 } from "@/lib/seo-utils";
 import { settingsService } from "@/lib/settings-service";
 import { generateNativeSlug } from "@/lib/slug-generator";
@@ -44,12 +45,14 @@ export default async function sitemap({
   ) => {
     const languages: Record<string, string> = {};
     available.forEach((loc) => {
-      languages[loc] = encodeURI(`${baseUrl}/${loc}${pathResolver(loc)}`);
+      languages[toHreflangCode(loc)] = encodeURI(
+        `${baseUrl}/${loc}${pathResolver(loc)}`,
+      );
     });
     // Fallback for unmatched languages
     const defaultLoc = available.includes("en") ? "en" : available[0];
     if (defaultLoc) {
-      languages["x-default"] = languages[defaultLoc];
+      languages["x-default"] = languages[toHreflangCode(defaultLoc)];
     }
     return { languages };
   };
@@ -78,13 +81,13 @@ export default async function sitemap({
       Math.max(
         homePage?.updated_at ? new Date(homePage.updated_at).getTime() : 0,
         homeHero?.updated_at ? new Date(homeHero.updated_at).getTime() : 0,
-      ) || new Date("2025-01-01").getTime();
+      ) || FALLBACK_LASTMOD.getTime();
     const homeLastMod = new Date(homeUpdatedTime);
 
     const homeCover = homePage?.cover_image || homeHero?.cover_image;
     const homeImage = homeCover ? cleanImage(homeCover) : null;
 
-    const activePackages = await packagesService.getActivePackages();
+    const activePackages = await getCachedActivePackages();
     const packageCoverImages = (activePackages || [])
       .map((p) => cleanImage(p.cover_image))
       .filter(Boolean);
@@ -101,8 +104,6 @@ export default async function sitemap({
       sitemapData.push({
         url: encodeURI(`${baseUrl}/${locale}`),
         lastModified: homeLastMod,
-        changeFrequency: "daily",
-        priority: 1.0,
         alternates: getAlternates(() => ""),
         ...(homeImages.length > 0 ? { images: homeImages } : {}),
       });
@@ -139,8 +140,6 @@ export default async function sitemap({
           lastModified: new Date(
             page.updated_at || page.created_at || FALLBACK_LASTMOD,
           ),
-          changeFrequency: "weekly",
-          priority: 0.8,
           alternates: getAlternates(
             (loc) =>
               `/${pagesContentService.getCorePageSegment(page, loc) || page.slug}`,
@@ -155,7 +154,7 @@ export default async function sitemap({
   }
 
   if (resolvedId === "packages") {
-    const activePackages = await packagesService.getActivePackages();
+    const activePackages = await getCachedActivePackages();
     const corePages = await pagesContentService.getAllPages();
     const packagesParent = corePages.find((p) => p.slug === "packages");
 
@@ -228,8 +227,6 @@ export default async function sitemap({
           lastModified: new Date(
             pkg.updated_at || FALLBACK_LASTMOD,
           ).toISOString(),
-          changeFrequency: "weekly",
-          priority: 0.9,
           alternates: getAlternates((loc) => {
             const tSeg =
               pagesContentService.getCorePageSegment(
@@ -250,7 +247,7 @@ export default async function sitemap({
   }
 
   if (resolvedId === "locations") {
-    const activeLocations = await locationsService.getLocations();
+    const activeLocations = await getLocationsData();
     const corePages = await pagesContentService.getAllPages();
     const locationsParent = corePages.find((p) => p.slug === "locations");
 
@@ -271,8 +268,6 @@ export default async function sitemap({
           lastModified: new Date(
             locItem.updated_at || locItem.created_at || FALLBACK_LASTMOD,
           ),
-          changeFrequency: "weekly",
-          priority: 0.7,
           alternates: getAlternates((loc) => {
             const tSeg =
               pagesContentService.getCorePageSegment(
@@ -306,16 +301,19 @@ export default async function sitemap({
         .not("published_at", "is", null);
 
       if (blogPosts && blogPosts.length > 0) {
+        const activeLocaleSet = new Set<string>(locales);
         const postIds = blogPosts.map((bp: any) => bp.id);
         const { data: translations } = await supabaseAdmin
           .from("blog_post_translations")
           .select("post_id, locale, slug")
           .in("post_id", postIds)
+          .in("locale", [...locales])
           .limit(5000);
 
         for (const bp of blogPosts) {
-          const postTranslations =
-            translations?.filter((t: any) => t.post_id === bp.id) || [];
+          const postTranslations = (
+            translations?.filter((t: any) => t.post_id === bp.id) || []
+          ).filter((t: any) => activeLocaleSet.has(t.locale));
           if (postTranslations.length === 0) continue;
 
           const translatedLocales = postTranslations.map((t: any) => t.locale);
@@ -343,7 +341,7 @@ export default async function sitemap({
                 (t: any) => t.locale === loc,
               )?.slug;
               if (bSlug) {
-                postAlternates[loc] = encodeURI(
+                postAlternates[toHreflangCode(loc)] = encodeURI(
                   `${baseUrl}/${loc}/${bSeg}/${bSlug}`,
                 );
               }
@@ -352,8 +350,10 @@ export default async function sitemap({
             if (postAlternates.en) {
               postAlternates["x-default"] = postAlternates.en;
             } else if (translatedLocales.length > 0) {
-              const firstLoc = translatedLocales[0];
-              postAlternates["x-default"] = postAlternates[firstLoc];
+              const firstKey = toHreflangCode(translatedLocales[0]);
+              if (postAlternates[firstKey]) {
+                postAlternates["x-default"] = postAlternates[firstKey];
+              }
             }
 
             sitemapData.push({
@@ -361,8 +361,6 @@ export default async function sitemap({
               lastModified: new Date(
                 bp.updated_at || bp.created_at || FALLBACK_LASTMOD,
               ),
-              changeFrequency: "monthly",
-              priority: 0.6,
               alternates: { languages: postAlternates },
               ...(bp.featured_image
                 ? { images: [cleanImage(bp.featured_image)] }
@@ -387,8 +385,11 @@ export default async function sitemap({
           "id, slug, updated_at, created_at, translations:blog_category_translations(locale, name), post_links:blog_post_categories(post:blog_posts(status, published_at, translations:blog_post_translations(locale)))",
         );
       if (blogCategories && blogCategories.length > 0) {
+        const activeLocaleSet = new Set<string>(locales);
         for (const bc of blogCategories) {
-          const catTranslations = bc.translations || [];
+          const catTranslations = (bc.translations || []).filter((t: any) =>
+            activeLocaleSet.has(t.locale),
+          );
           if (catTranslations.length === 0) continue;
 
           const publishedPostLocales = new Set<string>();
@@ -399,7 +400,9 @@ export default async function sitemap({
               linkedPost?.published_at
             ) {
               for (const tr of linkedPost.translations || []) {
-                if (tr?.locale) publishedPostLocales.add(tr.locale);
+                if (tr?.locale && activeLocaleSet.has(tr.locale)) {
+                  publishedPostLocales.add(tr.locale);
+                }
               }
             }
           }
@@ -435,13 +438,17 @@ export default async function sitemap({
               )?.name;
               const locCatSlug =
                 (locName && generateNativeSlug(locName)) || bc.slug;
-              catAlternates[loc] = encodeURI(
+              catAlternates[toHreflangCode(loc)] = encodeURI(
                 `${baseUrl}/${loc}/${bSeg}/${locTaxSeg}/${locCatSlug}`,
               );
             });
             if (catAlternates.en) catAlternates["x-default"] = catAlternates.en;
-            else if (indexableLocales.length > 0)
-              catAlternates["x-default"] = catAlternates[indexableLocales[0]];
+            else if (indexableLocales.length > 0) {
+              const firstKey = toHreflangCode(indexableLocales[0]);
+              if (catAlternates[firstKey]) {
+                catAlternates["x-default"] = catAlternates[firstKey];
+              }
+            }
 
             sitemapData.push({
               url: encodeURI(
@@ -450,8 +457,6 @@ export default async function sitemap({
               lastModified: new Date(
                 bc.updated_at || bc.created_at || FALLBACK_LASTMOD,
               ),
-              changeFrequency: "weekly",
-              priority: 0.5,
               alternates: { languages: catAlternates },
             });
           });

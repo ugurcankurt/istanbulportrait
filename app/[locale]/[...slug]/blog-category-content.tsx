@@ -173,12 +173,12 @@ export async function BlogCategoryContent({
                         {post.translation.title}
                       </h2>
                       <p className="text-[11px] sm:text-xs uppercase tracking-[0.16em] font-medium text-muted-foreground mb-3 flex flex-wrap items-center gap-2">
-                        <span>
+                        <time dateTime={post.published_at || post.created_at}>
                           {formatBlogDate(
                             post.published_at || post.created_at,
                             locale,
                           )}
-                        </span>
+                        </time>
                         <span>•</span>
                         <span>
                           {t("reading_time", {

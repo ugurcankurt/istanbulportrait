@@ -36,17 +36,7 @@ interface PageFormProps {
   initialData?: PageDB;
 }
 
-const SUPPORTED_LOCALES = [
-  "en",
-  "ar",
-  "ru",
-  "es",
-  "zh",
-  "de",
-  "fr",
-  "ro",
-  "tr",
-];
+const SUPPORTED_LOCALES = ["en", "ru", "es", "de", "fr", "ro"];
 
 export function PageForm({ initialData }: PageFormProps) {
   const router = useRouter();

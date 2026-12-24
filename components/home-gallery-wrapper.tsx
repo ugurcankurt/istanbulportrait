@@ -37,10 +37,6 @@ export async function HomeGalleryWrapper({
       portfolio: "Istanbul Photographer Portfolio",
       photoshoot: "Photoshoot in Istanbul",
     },
-    tr: {
-      portfolio: "İstanbul Fotoğrafçısı Portföyü",
-      photoshoot: "İstanbul Fotoğraf Çekimi",
-    },
     de: {
       portfolio: "Istanbul Fotograf Portfolio",
       photoshoot: "Fotoshooting in Istanbul",
@@ -57,17 +53,9 @@ export async function HomeGalleryWrapper({
       portfolio: "Портфолио фотографа в Стамбуле",
       photoshoot: "Фотосессия в Стамбуле",
     },
-    ar: {
-      portfolio: "معرض مصور في إسطنبول",
-      photoshoot: "جلسة تصوير في إسطنبول",
-    },
     ro: {
       portfolio: "Portofoliu Fotograf Istanbul",
       photoshoot: "Ședință Foto în Istanbul",
-    },
-    zh: {
-      portfolio: "伊斯坦布尔摄影师作品集",
-      photoshoot: "伊斯坦布尔旅拍写真",
     },
   };
   const altCopy = altCopyByLocale[locale] || altCopyByLocale.en;

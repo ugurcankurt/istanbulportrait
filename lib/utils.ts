@@ -12,15 +12,16 @@ export function cn(...inputs: ClassValue[]) {
  * @returns Formatted currency string
  */
 export function formatCurrency(amount: number, locale: string = "en"): string {
-  const currencyMap = {
+  const currencyMap: Record<string, { currency: string; symbol: string }> = {
     en: { currency: "EUR", symbol: "€" },
-    ar: { currency: "EUR", symbol: "€" }, // Could be localized to AED/SAR
-    ru: { currency: "EUR", symbol: "€" }, // Could be localized to RUB
-    es: { currency: "EUR", symbol: "€" }, // EUR is common in Spain
+    ru: { currency: "EUR", symbol: "€" },
+    es: { currency: "EUR", symbol: "€" },
+    fr: { currency: "EUR", symbol: "€" },
+    de: { currency: "EUR", symbol: "€" },
+    ro: { currency: "EUR", symbol: "€" },
   };
 
-  const { currency, symbol } =
-    currencyMap[locale as keyof typeof currencyMap] || currencyMap.en;
+  const { currency, symbol } = currencyMap[locale] || currencyMap.en;
 
   try {
     // Use Intl.NumberFormat for proper locale formatting
@@ -31,14 +32,10 @@ export function formatCurrency(amount: number, locale: string = "en"): string {
       maximumFractionDigits: 0,
     });
 
-    const formatted = formatter.format(amount);
-
-    // Convert to Arabic numerals if locale is Arabic
-    return localizeNumerals(formatted, locale);
+    return formatter.format(amount);
   } catch (_error) {
     // Fallback to manual formatting
-    const fallback = `${symbol}${amount}`;
-    return localizeNumerals(fallback, locale);
+    return `${symbol}${amount}`;
   }
 }
 
@@ -46,14 +43,16 @@ export function formatCurrency(amount: number, locale: string = "en"): string {
  * Convert our locale codes to Intl.NumberFormat compatible locales
  */
 function getIntlLocale(locale: string): string {
-  const localeMap = {
+  const localeMap: Record<string, string> = {
     en: "en-US",
-    ar: "ar-SA", // Saudi Arabia Arabic
-    ru: "ru-RU", // Russian
-    es: "es-ES", // Spain Spanish
+    ru: "ru-RU",
+    es: "es-ES",
+    fr: "fr-FR",
+    de: "de-DE",
+    ro: "ro-RO",
   };
 
-  return localeMap[locale as keyof typeof localeMap] || "en-US";
+  return localeMap[locale] || "en-US";
 }
 
 /**
@@ -74,8 +73,7 @@ export function formatPhoneNumber(
       ? `+90 ${match[1]} ${match[2]} ${match[3]} ${match[4]}`
       : phone;
 
-    // Convert to Arabic numerals if locale is Arabic
-    return localizeNumerals(formatted, locale);
+    return formatted;
   }
 
   // Domestic format
@@ -85,19 +83,17 @@ export function formatPhoneNumber(
       ? `${match[1]} ${match[2]} ${match[3]} ${match[4]}`
       : phone;
 
-    // Convert to Arabic numerals if locale is Arabic
-    return localizeNumerals(formatted, locale);
+    return formatted;
   }
 
-  // For any other phone format, just localize numerals
-  return localizeNumerals(phone, locale);
+  return phone;
 }
 
 /**
  * Get direction (ltr/rtl) based on locale
  */
-export function getTextDirection(locale: string): "ltr" | "rtl" {
-  return locale === "ar" ? "rtl" : "ltr";
+export function getTextDirection(_locale: string): "ltr" | "rtl" {
+  return "ltr";
 }
 
 /**
@@ -116,29 +112,8 @@ export function formatDate(date: Date, locale: string = "en"): string {
 }
 
 /**
- * Convert Latin numerals (0-9) to Arabic-Indic numerals (٠-٩)
- * Used for proper Arabic localization
+ * Identity helper retained for compatibility across active LTR locales.
  */
-export function convertToArabicNumerals(text: string): string {
-  const arabicNumerals: Record<string, string> = {
-    "0": "٠",
-    "1": "١",
-    "2": "٢",
-    "3": "٣",
-    "4": "٤",
-    "5": "٥",
-    "6": "٦",
-    "7": "٧",
-    "8": "٨",
-    "9": "٩",
-  };
-
-  return text.replace(/[0-9]/g, (match) => arabicNumerals[match] || match);
-}
-
-/**
- * Format text with Arabic numerals if locale is Arabic
- */
-export function localizeNumerals(text: string, locale: string): string {
-  return locale === "ar" ? convertToArabicNumerals(text) : text;
+export function localizeNumerals(text: string, _locale: string): string {
+  return text;
 }

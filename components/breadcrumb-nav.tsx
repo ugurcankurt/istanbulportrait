@@ -4,6 +4,7 @@ import { ChevronRight, Home } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
+import { Fragment } from "react";
 import { SchemaInjector } from "@/components/schema-injector";
 import {
   Breadcrumb,
@@ -283,7 +284,7 @@ export function BreadcrumbNav(props: BreadcrumbNavProps) {
           <Breadcrumb className="py-3 sm:py-4 overflow-hidden">
             <BreadcrumbList className="flex-nowrap overflow-x-auto whitespace-nowrap scrollbar-hide pb-1 -mb-1">
               {breadcrumbs.map((item, index) => (
-                <div key={index} className="flex items-center">
+                <Fragment key={item.href || `${item.label}-${index}`}>
                   {index > 0 && (
                     <BreadcrumbSeparator>
                       <ChevronRight className="h-4 w-4 rtl:rotate-180" />
@@ -309,7 +310,7 @@ export function BreadcrumbNav(props: BreadcrumbNavProps) {
                       </BreadcrumbLink>
                     )}
                   </BreadcrumbItem>
-                </div>
+                </Fragment>
               ))}
             </BreadcrumbList>
           </Breadcrumb>

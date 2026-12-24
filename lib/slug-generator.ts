@@ -1,6 +1,6 @@
 /**
  * Generates a URL-friendly slug from a title while strictly preserving native Unicode characters.
- * Perfect for local use in Russian (Cyrillic), Arabic, Chinese, and other alphabets.
+ * Perfect for local use in Russian (Cyrillic) and Latin-script languages.
  */
 export function generateNativeSlug(title?: string | null): string {
   if (!title) return "";

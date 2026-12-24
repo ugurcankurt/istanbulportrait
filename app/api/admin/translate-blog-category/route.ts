@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { isServerAdmin } from "@/lib/auth-server";
 
 // The supported languages (en is source)
-const TARGET_LOCALES = ["ar", "ru", "es", "zh", "de", "fr", "ro", "tr"];
+const TARGET_LOCALES = ["ru", "es", "de", "fr", "ro"];
 
 export async function POST(req: Request) {
   try {
@@ -39,11 +39,11 @@ Description: ${description || ""}
 
 Respond ONLY with a valid minified JSON object mapping each locale code to the translated object. Ensure the JSON format matches exactly this structure:
 {
-  "tr": {
+  "ru": {
     "name": "...",
     "description": "..."
   },
-  "ar": { ... }
+  "es": { ... }
 }
 
 Provide accurate, professional, context-aware translations suitable for a high-end photography blog. If Description is empty, leave it empty in the translations.

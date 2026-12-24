@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { routing } from "@/i18n/routing";
 import { pagesContentService } from "@/lib/pages-content-service";
 import { calculateDiscountedPrice } from "@/lib/pricing";
 import {
@@ -13,7 +14,12 @@ export const revalidate = 1800;
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
-  const locale = (searchParams.get("locale") || "en").toLowerCase();
+  const rawLocale = (searchParams.get("locale") || "en").toLowerCase();
+  const locale = routing.locales.includes(
+    rawLocale as (typeof routing.locales)[number],
+  )
+    ? rawLocale
+    : "en";
   const query = (searchParams.get("query") || "").trim().toLowerCase();
   const maxPriceParam = searchParams.get("maxPrice");
   const maxPrice = maxPriceParam ? Number(maxPriceParam) : null;

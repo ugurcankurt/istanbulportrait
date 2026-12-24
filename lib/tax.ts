@@ -134,14 +134,16 @@ export function formatTaxBreakdown(
  * Convert our locale codes to Intl.NumberFormat compatible locales
  */
 function getIntlLocale(locale: string): string {
-  const localeMap = {
+  const localeMap: Record<string, string> = {
     en: "en-US",
-    ar: "ar-SA",
     ru: "ru-RU",
     es: "es-ES",
+    fr: "fr-FR",
+    de: "de-DE",
+    ro: "ro-RO",
   };
 
-  return localeMap[locale as keyof typeof localeMap] || "en-US";
+  return localeMap[locale] || "en-US";
 }
 
 /**

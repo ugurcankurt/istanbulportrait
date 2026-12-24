@@ -2,6 +2,8 @@ import type { MetadataRoute } from "next";
 import { getBaseUrl } from "@/lib/seo-utils";
 import { settingsService } from "@/lib/settings-service";
 
+export const revalidate = 3600;
+
 export default async function robots(): Promise<MetadataRoute.Robots> {
   const settings = await settingsService.getSettings().catch(() => null);
   const baseUrl = getBaseUrl(settings?.app_base_url);
@@ -25,6 +27,9 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
     "/*?*booking=",
     "/*?*payment=",
     "/*?*search=",
+    "/*?*book=",
+    "/*?*sort=",
+    "/*?*filter=",
   ];
 
   return {

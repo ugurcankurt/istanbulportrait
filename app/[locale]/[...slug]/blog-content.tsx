@@ -6,6 +6,8 @@ import { BreadcrumbNav } from "@/components/breadcrumb-nav";
 import { PageHeroSection } from "@/components/page-hero-section";
 import { SchemaInjector } from "@/components/schema-injector";
 import { getPublishedBlogPosts } from "@/lib/blog/blog-service";
+import { getLocalizedCategorySlug } from "@/lib/blog/blog-utils";
+import { getBlogTaxonomySegment } from "@/lib/core-page-slugs";
 import { pagesContentService } from "@/lib/pages-content-service";
 import {
   buildCollectionPageSchema,
@@ -53,6 +55,41 @@ export async function BlogPageContent({
 
   const pageUrl = `${normalizeSchemaUrl(`${baseUrl}${canonicalPath}`)}${page > 1 ? `?page=${page}` : ""}`;
 
+  const categoryMap = new Map<
+    string,
+    {
+      id: string;
+      slug: string;
+      color: string;
+      icon?: string;
+      name: string;
+      count: number;
+    }
+  >();
+  for (const post of posts) {
+    for (const rel of post.categories || []) {
+      const cat = rel.category;
+      if (!cat) continue;
+      const existing = categoryMap.get(cat.id);
+      if (existing) {
+        existing.count += 1;
+      } else {
+        categoryMap.set(cat.id, {
+          id: cat.id,
+          slug: getLocalizedCategorySlug(cat),
+          color: cat.color,
+          icon: cat.icon ?? undefined,
+          name: cat.translation?.name || cat.slug,
+          count: 1,
+        });
+      }
+    }
+  }
+  const blogCategories = Array.from(categoryMap.values()).sort(
+    (a, b) => b.count - a.count,
+  );
+  const categorySegment = getBlogTaxonomySegment("category", locale);
+
   const collectionSchema = buildCollectionPageSchema({
     name: page > 1 ? `${dynamicTitle} - ${page}` : dynamicTitle,
     description: enrichSeoDescription(dynamicSubtitle, "blog", locale),
@@ -78,6 +115,29 @@ export async function BlogPageContent({
 
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 section-contain-auto">
         <div className="mx-auto">
+          {blogCategories.length > 0 && (
+            <nav
+              aria-label={t("categories")}
+              className="flex flex-wrap items-center gap-2 mb-8 sm:mb-10"
+            >
+              {blogCategories.map((cat) => (
+                <NextLink
+                  key={cat.id}
+                  href={`/${locale}/${parentSegment}/${categorySegment}/${cat.slug}`}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold tracking-wide bg-secondary/70 hover:bg-secondary text-foreground border border-border/60 shadow-sm transition-colors"
+                >
+                  <span
+                    className="h-2 w-2 rounded-full shrink-0"
+                    style={{ backgroundColor: cat.color }}
+                    aria-hidden="true"
+                  />
+                  {cat.icon && <span>{cat.icon}</span>}
+                  <span>{cat.name}</span>
+                </NextLink>
+              ))}
+            </nav>
+          )}
+
           {/* Blog Grid */}
           {posts.length === 0 ? (
             <div className="text-center py-12">

@@ -10,6 +10,7 @@ import {
   MapPin,
   Package,
   Puzzle,
+  SearchCheck,
   Settings,
   Ticket,
   TicketPercent,
@@ -88,6 +89,11 @@ const navigationGroups = [
       { name: "Blog", href: "/admin/dashboard/blog", icon: BookOpen },
       { name: "Pages", href: "/admin/dashboard/pages", icon: FileText },
       { name: "Locations", href: "/admin/dashboard/locations", icon: MapPin },
+      {
+        name: "SEO Analyzer",
+        href: "/admin/dashboard/seo",
+        icon: SearchCheck,
+      },
     ],
   },
   {

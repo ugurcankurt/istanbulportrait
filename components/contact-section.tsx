@@ -43,69 +43,71 @@ export function ContactSection({ settings }: { settings?: any } = {}) {
               </CardHeader>
               <CardContent className="flex-1 px-8 lg:px-12 pb-8 lg:pb-12 pt-0">
                 <div className="space-y-6 sm:space-y-8 mt-2">
-                  <div className="flex items-start space-x-4 sm:space-x-5 rtl:space-x-reverse">
-                    <div className="p-4 bg-primary/5 border-[0.5px] border-primary/20 shadow-sm rounded-[1.25rem] flex-shrink-0">
-                      <MapPin className="w-5 h-5 sm:w-6 sm:h-6 text-primary" />
+                  <address className="not-italic space-y-6 sm:space-y-8">
+                    <div className="flex items-start space-x-4 sm:space-x-5 rtl:space-x-reverse">
+                      <div className="p-4 bg-primary/5 border-[0.5px] border-primary/20 shadow-sm rounded-[1.25rem] flex-shrink-0">
+                        <MapPin className="w-5 h-5 sm:w-6 sm:h-6 text-primary" />
+                      </div>
+                      <div className="flex-1 min-w-0 pt-1">
+                        <h3 className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground mb-1.5">
+                          {tui("location")}
+                        </h3>
+                        <a
+                          href={GOOGLE_BUSINESS_PROFILE_URL}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-foreground/90 hover:text-primary transition-colors font-medium text-sm sm:text-base md:text-lg leading-relaxed inline-flex items-baseline gap-1.5"
+                        >
+                          <span>{addressString}</span>
+                          <ExternalLink className="w-3.5 h-3.5 shrink-0 opacity-70" />
+                        </a>
+                      </div>
                     </div>
-                    <div className="flex-1 min-w-0 pt-1">
-                      <h3 className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground mb-1.5">
-                        {tui("location")}
-                      </h3>
-                      <a
-                        href={GOOGLE_BUSINESS_PROFILE_URL}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-foreground/90 hover:text-primary transition-colors font-medium text-sm sm:text-base md:text-lg leading-relaxed inline-flex items-baseline gap-1.5"
-                      >
-                        <span>{addressString}</span>
-                        <ExternalLink className="w-3.5 h-3.5 shrink-0 opacity-70" />
-                      </a>
-                    </div>
-                  </div>
 
-                  <div className="flex items-start space-x-4 sm:space-x-5 rtl:space-x-reverse">
-                    <div className="p-4 bg-primary/5 border-[0.5px] border-primary/20 shadow-sm rounded-[1.25rem] flex-shrink-0">
-                      <Mail className="w-5 h-5 sm:w-6 sm:h-6 text-primary" />
+                    <div className="flex items-start space-x-4 sm:space-x-5 rtl:space-x-reverse">
+                      <div className="p-4 bg-primary/5 border-[0.5px] border-primary/20 shadow-sm rounded-[1.25rem] flex-shrink-0">
+                        <Mail className="w-5 h-5 sm:w-6 sm:h-6 text-primary" />
+                      </div>
+                      <div className="flex-1 min-w-0 pt-1">
+                        <h3 className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground mb-1.5">
+                          {tui("email")}
+                        </h3>
+                        <a
+                          href={`mailto:${settings?.contact_email || t("info.email")}`}
+                          className="text-foreground/90 hover:text-primary transition-colors text-sm sm:text-base md:text-lg break-all font-medium block"
+                          onClick={() =>
+                            import("@/lib/analytics").then(({ trackContact }) =>
+                              trackContact("Email"),
+                            )
+                          }
+                        >
+                          {settings?.contact_email || t("info.email")}
+                        </a>
+                      </div>
                     </div>
-                    <div className="flex-1 min-w-0 pt-1">
-                      <h3 className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground mb-1.5">
-                        {tui("email")}
-                      </h3>
-                      <a
-                        href={`mailto:${settings?.contact_email || t("info.email")}`}
-                        className="text-foreground/90 hover:text-primary transition-colors text-sm sm:text-base md:text-lg break-all font-medium block"
-                        onClick={() =>
-                          import("@/lib/analytics").then(({ trackContact }) =>
-                            trackContact("Email"),
-                          )
-                        }
-                      >
-                        {settings?.contact_email || t("info.email")}
-                      </a>
-                    </div>
-                  </div>
 
-                  <div className="flex items-start space-x-4 sm:space-x-5 rtl:space-x-reverse">
-                    <div className="p-4 bg-primary/5 border-[0.5px] border-primary/20 shadow-sm rounded-[1.25rem] flex-shrink-0">
-                      <Phone className="w-5 h-5 sm:w-6 sm:h-6 text-primary" />
+                    <div className="flex items-start space-x-4 sm:space-x-5 rtl:space-x-reverse">
+                      <div className="p-4 bg-primary/5 border-[0.5px] border-primary/20 shadow-sm rounded-[1.25rem] flex-shrink-0">
+                        <Phone className="w-5 h-5 sm:w-6 sm:h-6 text-primary" />
+                      </div>
+                      <div className="flex-1 min-w-0 pt-1">
+                        <h3 className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground mb-1.5">
+                          {tui("phone")}
+                        </h3>
+                        <a
+                          href={`tel:${settings?.contact_phone || t("info.phone")}`}
+                          className="text-foreground/90 hover:text-primary transition-colors text-sm sm:text-base md:text-lg phone-number font-medium block"
+                          onClick={() =>
+                            import("@/lib/analytics").then(({ trackContact }) =>
+                              trackContact("Phone"),
+                            )
+                          }
+                        >
+                          {settings?.contact_phone || t("info.phone")}
+                        </a>
+                      </div>
                     </div>
-                    <div className="flex-1 min-w-0 pt-1">
-                      <h3 className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground mb-1.5">
-                        {tui("phone")}
-                      </h3>
-                      <a
-                        href={`tel:${settings?.contact_phone || t("info.phone")}`}
-                        className="text-foreground/90 hover:text-primary transition-colors text-sm sm:text-base md:text-lg phone-number font-medium block"
-                        onClick={() =>
-                          import("@/lib/analytics").then(({ trackContact }) =>
-                            trackContact("Phone"),
-                          )
-                        }
-                      >
-                        {settings?.contact_phone || t("info.phone")}
-                      </a>
-                    </div>
-                  </div>
+                  </address>
 
                   <div className="flex items-start space-x-4 sm:space-x-5 rtl:space-x-reverse">
                     <div className="p-4 bg-primary/5 border-[0.5px] border-primary/20 shadow-sm rounded-[1.25rem] flex-shrink-0">

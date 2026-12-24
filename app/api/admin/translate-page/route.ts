@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { isServerAdmin } from "@/lib/auth-server";
 
-const TARGET_LOCALES = ["tr", "ar", "ru", "es", "zh", "de", "fr", "ro"];
+const TARGET_LOCALES = ["ru", "es", "de", "fr", "ro"];
 
 export async function POST(req: Request) {
   try {
@@ -42,12 +42,12 @@ ${content ? `Content Payload: ${JSON.stringify(content, null, 2)}` : ""}
 
 Respond ONLY with a valid minified JSON object mapping each locale code to the translated object. Ensure the JSON format matches exactly this structure:
 {
-  "tr": {
+  "ru": {
     "title": "...",
     "subtitle": "..."
     ${content ? `,"content": { /* matching the translated content structure */ }` : ""}
   },
-  "ar": { ... }
+  "es": { ... }
 }
 
 Provide accurate, professional, marketing-friendly translations suitable for a high-end photography business in Istanbul.

@@ -103,13 +103,15 @@ export default function EditBlogPostPage({
             {(currentPost as unknown as BlogPostWithAllTranslations)
               .translations?.en?.title ||
               (currentPost as unknown as BlogPostWithAllTranslations)
-                .translations?.ar?.title ||
-              (currentPost as unknown as BlogPostWithAllTranslations)
                 .translations?.ru?.title ||
               (currentPost as unknown as BlogPostWithAllTranslations)
                 .translations?.es?.title ||
               (currentPost as unknown as BlogPostWithAllTranslations)
                 .translations?.fr?.title ||
+              (currentPost as unknown as BlogPostWithAllTranslations)
+                .translations?.de?.title ||
+              (currentPost as unknown as BlogPostWithAllTranslations)
+                .translations?.ro?.title ||
               "Untitled Post"}
           </p>
         </div>

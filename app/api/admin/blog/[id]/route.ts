@@ -1,4 +1,4 @@
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { isServerAdmin } from "@/lib/auth-server";
@@ -147,7 +147,8 @@ export async function PATCH(
         );
       }
 
-      // Revalidate the entire site layout so updated blog data shows immediately on frontend
+      // Revalidate blog cache tag and site layout so updated blog data shows immediately on frontend
+      revalidateTag("blog", "max");
       revalidatePath("/", "layout");
 
       // Automatically notify IndexNow when a published blog post is updated or newly published
@@ -250,6 +251,9 @@ export async function DELETE(
           { status: 500 },
         );
       }
+
+      revalidateTag("blog", "max");
+      revalidatePath("/", "layout");
 
       return NextResponse.json({
         success: true,

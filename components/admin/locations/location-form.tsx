@@ -31,25 +31,17 @@ import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 
+import { CORE_PAGE_LOCALIZED_SLUGS } from "@/lib/core-page-slugs";
 import { type LocationDB, locationsService } from "@/lib/locations-service";
 import { generateNativeSlug } from "@/lib/slug-generator";
 import { deleteLocationImage, uploadLocationImage } from "@/lib/storage-utils";
+import { SeoAnalysisPanel } from "../seo/seo-analysis-panel";
 
 interface LocationFormProps {
   initialData?: LocationDB;
 }
 
-const SUPPORTED_LOCALES = [
-  "en",
-  "ar",
-  "ru",
-  "es",
-  "zh",
-  "de",
-  "fr",
-  "ro",
-  "tr",
-];
+const SUPPORTED_LOCALES = ["en", "ru", "es", "de", "fr", "ro"];
 
 export function LocationForm({ initialData }: LocationFormProps) {
   const router = useRouter();
@@ -61,6 +53,7 @@ export function LocationForm({ initialData }: LocationFormProps) {
     initialData?.gallery_images || [],
   );
   const [isTranslating, setIsTranslating] = useState(false);
+  const [activeTab, setActiveTab] = useState("en");
 
   const formattedInitialData = initialData
     ? {
@@ -126,6 +119,73 @@ export function LocationForm({ initialData }: LocationFormProps) {
   const watchTipsEn = form.watch("photography_tips.en") || [];
   const watchTitleEn = form.watch("title.en");
   const watchSlug = form.watch("slug");
+
+  // Live SEO analysis inputs for the active locale tab
+  const watchedLocTitles = form.watch("title") as
+    | Record<string, string>
+    | undefined;
+  const watchedLocDescriptions = form.watch("description") as
+    | Record<string, string>
+    | undefined;
+  const watchedLocBestTimes = form.watch("best_time") as
+    | Record<string, string>
+    | undefined;
+  const watchedLocTips = form.watch("photography_tips") as
+    | Record<string, Array<string | { value?: string }>>
+    | undefined;
+  const watchedLocTags = form.watch("tags") as
+    | Array<{ value?: string }>
+    | undefined;
+  const watchedLocCover = (form.watch("cover_image") as string | null) || "";
+  const watchedLocGallery =
+    (form.watch("gallery_images") as string[] | undefined) || [];
+
+  const activeLocTitle =
+    watchedLocTitles?.[activeTab] || watchedLocTitles?.en || "";
+  const activeLocDescription =
+    watchedLocDescriptions?.[activeTab] || watchedLocDescriptions?.en || "";
+  const activeLocBestTime =
+    watchedLocBestTimes?.[activeTab] || watchedLocBestTimes?.en || "";
+  const activeLocTips = (
+    watchedLocTips?.[activeTab] ||
+    watchedLocTips?.en ||
+    []
+  )
+    .map((t) => (typeof t === "string" ? t : t?.value || ""))
+    .filter((t) => t.trim().length > 0);
+  const activeLocTagList = (watchedLocTags || [])
+    .map((t) => t?.value || "")
+    .filter((t) => t.trim().length > 0);
+  const activeLocSlug =
+    generateNativeSlug(activeLocTitle) || (watchSlug as string) || "";
+  const activeLocParentSeg =
+    CORE_PAGE_LOCALIZED_SLUGS.locations?.[activeTab] || "locations";
+  const escapeLocHtml = (text: string) =>
+    text
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  const activeLocHtml = [
+    activeLocTitle ? `<h1>${escapeLocHtml(activeLocTitle)}</h1>` : "",
+    activeLocDescription ? `<p>${escapeLocHtml(activeLocDescription)}</p>` : "",
+    activeLocBestTime
+      ? `<h2>Best Time to Visit</h2><p>${escapeLocHtml(activeLocBestTime)}</p>`
+      : "",
+    activeLocTips.length > 0
+      ? `<h2>Photography Tips</h2><ul>${activeLocTips.map((tip) => `<li>${escapeLocHtml(tip)}</li>`).join("")}</ul>`
+      : "",
+    watchedLocCover
+      ? `<img src="${escapeLocHtml(watchedLocCover)}" alt="${escapeLocHtml(activeLocTitle)}" />`
+      : "",
+    ...watchedLocGallery.map(
+      (img, idx) =>
+        `<img src="${escapeLocHtml(img)}" alt="${escapeLocHtml(`${activeLocTitle} photography ${idx + 1}`)}" />`,
+    ),
+    `<p><a href="/${activeTab}/${activeLocParentSeg}">All Istanbul photoshoot locations</a></p>`,
+  ]
+    .filter(Boolean)
+    .join("\n");
 
   // Auto-generate slug from English title if slug is empty
   useEffect(() => {
@@ -657,8 +717,8 @@ export function LocationForm({ initialData }: LocationFormProps) {
           </div>
 
           {/* RIGHT COLUMN: Content translation */}
-          <div className="lg:col-span-2">
-            <Card className="h-full">
+          <div className="lg:col-span-2 space-y-6">
+            <Card>
               <CardHeader className="bg-muted/30 pb-4 border-b">
                 <CardTitle className="text-xl flex items-center gap-2">
                   Content Dictionary
@@ -676,7 +736,11 @@ export function LocationForm({ initialData }: LocationFormProps) {
                   the English fields structure.
                 </CardDescription>
               </CardHeader>
-              <Tabs defaultValue="en" className="w-full">
+              <Tabs
+                value={activeTab}
+                onValueChange={(val) => setActiveTab(val ?? "en")}
+                className="w-full"
+              >
                 <div className="px-6 pt-4 border-b">
                   <TabsList className="bg-transparent space-x-2 h-auto p-0 mb-4 overflow-x-auto w-full justify-start">
                     {SUPPORTED_LOCALES.map((locale) => (
@@ -811,6 +875,29 @@ export function LocationForm({ initialData }: LocationFormProps) {
                 ))}
               </Tabs>
             </Card>
+
+            <SeoAnalysisPanel
+              key={activeTab}
+              compact
+              pageProfile="service"
+              heading={`SEO Analysis (${activeTab.toUpperCase()})`}
+              input={{
+                title: activeLocTitle,
+                metaDescription: activeLocDescription.slice(0, 160),
+                content: activeLocHtml,
+                contentFormat: "html",
+                focusKeyphrase: activeLocTitle
+                  ? `${activeLocTitle} photoshoot`
+                  : "",
+                secondaryKeyphrases: activeLocTagList,
+                expectedIntent: "informational",
+                slug: activeLocSlug,
+                locale: activeTab,
+                canonicalUrl: activeLocSlug
+                  ? `https://istanbulportrait.com/${activeTab}/${activeLocParentSeg}/${activeLocSlug}`
+                  : undefined,
+              }}
+            />
           </div>
         </div>
       </form>

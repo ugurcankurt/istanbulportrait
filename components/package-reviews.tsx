@@ -61,14 +61,11 @@ export function PackageReviews({
       const date = new Date(dateString);
       const localeMap: Record<string, string> = {
         en: "en-US",
-        ar: "ar-SA",
         ru: "ru-RU",
         es: "es-ES",
-        zh: "zh-CN",
         fr: "fr-FR",
         de: "de-DE",
         ro: "ro-RO",
-        tr: "tr-TR",
       };
       return date.toLocaleDateString(localeMap[locale] || "en-US", {
         month: "long",
@@ -92,7 +89,6 @@ export function PackageReviews({
   return (
     <section
       id="reviews"
-      data-nosnippet
       className="pt-12 pb-6 sm:py-16 border-t border-slate-300 scroll-mt-24"
     >
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-16">
@@ -262,9 +258,16 @@ export function PackageReviews({
                               <CheckCircle className="w-3.5 h-3.5 text-blue-500 fill-blue-500/10" />
                             </span>
                           </div>
-                          <div className="text-xs text-muted-foreground font-medium tracking-wide">
+                          <time
+                            dateTime={
+                              !Number.isNaN(Date.parse(review.date))
+                                ? review.date
+                                : undefined
+                            }
+                            className="block text-xs text-muted-foreground font-medium tracking-wide"
+                          >
                             {formatDate(review.date)}
-                          </div>
+                          </time>
                         </div>
                       </div>
 

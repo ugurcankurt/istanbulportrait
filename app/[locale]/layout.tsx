@@ -235,17 +235,19 @@ export default async function LocaleLayout({
   ]);
 
   const publicSettings = settingsService.toPublicSettings(settings, locale);
-  const defaultCurrency = locale === "tr" ? "TRY" : "EUR";
+  const defaultCurrency = "EUR";
 
-  // Slim footer packages to only current locale + English fallback to shrink RSC payload on every page
-  const footerPackages = (activePackages || []).map((pkg) => ({
-    id: pkg.id,
-    slug: pkg.slug,
-    title: {
-      en: pkg.title?.en || pkg.slug,
-      ...(pkg.title?.[locale] ? { [locale]: pkg.title[locale] } : {}),
-    },
-  }));
+  // Keep site-wide footer topical equity Istanbul-focused and shrink RSC payload to current locale + en fallback
+  const footerPackages = (activePackages || [])
+    .filter((pkg) => !pkg.slug.toLowerCase().includes("cappadocia"))
+    .map((pkg) => ({
+      id: pkg.id,
+      slug: pkg.slug,
+      title: {
+        en: pkg.title?.en || pkg.slug,
+        ...(pkg.title?.[locale] ? { [locale]: pkg.title[locale] } : {}),
+      },
+    }));
 
   // Strip server-only and route-isolated namespaces from root RSC payload
   const clientMessages = Object.fromEntries(
@@ -256,8 +258,8 @@ export default async function LocaleLayout({
 
   return (
     <html
-      lang={locale === "zh" ? "zh-CN" : locale}
-      dir={locale === "ar" ? "rtl" : "ltr"}
+      lang={locale}
+      dir="ltr"
       data-scroll-behavior="smooth"
       className={`${fontSans.variable} ${fontHeading.variable} ${fontHeadingCyrillic.variable} ${geistMono.variable} theme-${settings.theme_color || "bronze"}`}
       suppressHydrationWarning
@@ -330,7 +332,13 @@ export default async function LocaleLayout({
             `,
           }}
         />
-        <SchemaInjector schema={buildOrganizationSchema(settings)} />
+        <SchemaInjector
+          schema={buildOrganizationSchema(
+            settings,
+            locale,
+            dynamicNavData.about?.path,
+          )}
+        />
 
         <ThemeProvider
           attribute="class"

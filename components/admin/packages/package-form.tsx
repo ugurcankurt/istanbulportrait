@@ -39,29 +39,22 @@ import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import type { AddonDB } from "@/lib/addons-service";
+import { CORE_PAGE_LOCALIZED_SLUGS } from "@/lib/core-page-slugs";
 import { type PackageDB, packagesService } from "@/lib/packages-service";
+import { generateNativeSlug } from "@/lib/slug-generator";
 import {
   deletePackageImage,
   uploadPackageImage,
   uploadPackageVideo,
 } from "@/lib/storage-utils";
+import { SeoAnalysisPanel } from "../seo/seo-analysis-panel";
 
 interface PackageFormProps {
   initialData?: PackageDB;
   availableAddons?: AddonDB[];
 }
 
-const SUPPORTED_LOCALES = [
-  "en",
-  "ar",
-  "ru",
-  "es",
-  "zh",
-  "de",
-  "fr",
-  "ro",
-  "tr",
-];
+const SUPPORTED_LOCALES = ["en", "ru", "es", "de", "fr", "ro"];
 
 export function PackageForm({
   initialData,
@@ -101,6 +94,83 @@ export function PackageForm({
   });
 
   const { control } = form;
+
+  // Live SEO analysis inputs for the active locale tab
+  const watchedSlug = (form.watch("slug") as string) || "";
+  const watchedPrice = form.watch("price") as number | undefined;
+  const watchedLocations = form.watch("locations") as number | undefined;
+  const watchedTitles = form.watch("title") as
+    | Record<string, string>
+    | undefined;
+  const watchedDescriptions = form.watch("description") as
+    | Record<string, string>
+    | undefined;
+  const watchedMetaDescriptions = form.watch("meta_description") as
+    | Record<string, string>
+    | undefined;
+  const watchedDurations = form.watch("duration") as
+    | Record<string, string>
+    | undefined;
+  const watchedFeatures = form.watch("features") as
+    | Record<string, string[]>
+    | undefined;
+  const watchedKeywords = form.watch("meta_keywords") as
+    | Record<string, string[]>
+    | undefined;
+  const watchedCoverImage = (form.watch("cover_image") as string | null) || "";
+  const watchedGalleryImages =
+    (form.watch("gallery_images") as string[] | undefined) || [];
+
+  const activePkgTitle = watchedTitles?.[activeTab] || watchedTitles?.en || "";
+  const activePkgDescription =
+    watchedDescriptions?.[activeTab] || watchedDescriptions?.en || "";
+  const activePkgMetaDescription =
+    watchedMetaDescriptions?.[activeTab] ||
+    watchedMetaDescriptions?.en ||
+    activePkgDescription;
+  const activePkgDuration =
+    watchedDurations?.[activeTab] || watchedDurations?.en || "";
+  const activePkgFeatures = (
+    watchedFeatures?.[activeTab] ||
+    watchedFeatures?.en ||
+    []
+  ).filter((f): f is string => typeof f === "string" && f.trim().length > 0);
+  const activePkgKeywords = (
+    watchedKeywords?.[activeTab] ||
+    watchedKeywords?.en ||
+    []
+  ).filter((k): k is string => typeof k === "string" && k.trim().length > 0);
+  const activePkgSlug = generateNativeSlug(activePkgTitle) || watchedSlug;
+  const escapeHtmlText = (text: string) =>
+    text
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  const activePkgParentSeg =
+    CORE_PAGE_LOCALIZED_SLUGS.packages?.[activeTab] || "packages";
+  const activePkgHtml = [
+    activePkgTitle ? `<h1>${escapeHtmlText(activePkgTitle)}</h1>` : "",
+    activePkgDescription
+      ? `<p>${escapeHtmlText(activePkgDescription)}</p>`
+      : "",
+    activePkgDuration
+      ? `<h2>Package Details</h2><p>Duration: ${escapeHtmlText(activePkgDuration)}. Price: €${watchedPrice ?? 0}. Locations: ${watchedLocations ?? 1}.</p>`
+      : "",
+    activePkgFeatures.length > 0
+      ? `<h2>What's Included</h2><ul>${activePkgFeatures.map((f) => `<li>${escapeHtmlText(f)}</li>`).join("")}</ul>`
+      : "",
+    watchedCoverImage
+      ? `<img src="${escapeHtmlText(watchedCoverImage)}" alt="${escapeHtmlText(activePkgTitle)}" />`
+      : "",
+    ...watchedGalleryImages.map(
+      (img, idx) =>
+        `<img src="${escapeHtmlText(img)}" alt="${escapeHtmlText(`${activePkgTitle} photo ${idx + 1}`)}" />`,
+    ),
+    `<p><a href="/${activeTab}/${activePkgParentSeg}">All packages</a></p>`,
+  ]
+    .filter(Boolean)
+    .join("\n");
 
   const {
     fields: featureFieldsEn,
@@ -1074,6 +1144,27 @@ export function PackageForm({
                 </Field>
               </CardContent>
             </Card>
+
+            <SeoAnalysisPanel
+              key={activeTab}
+              compact
+              pageProfile="service"
+              heading={`SEO Analysis (${activeTab.toUpperCase()})`}
+              input={{
+                title: activePkgTitle,
+                metaDescription: activePkgMetaDescription,
+                content: activePkgHtml,
+                contentFormat: "html",
+                focusKeyphrase: activePkgKeywords[0] || "",
+                secondaryKeyphrases: activePkgKeywords.slice(1),
+                expectedIntent: "transactional",
+                slug: activePkgSlug,
+                locale: activeTab,
+                canonicalUrl: activePkgSlug
+                  ? `https://istanbulportrait.com/${activeTab}/${activePkgParentSeg}/${activePkgSlug}`
+                  : undefined,
+              }}
+            />
           </div>
         </div>
 

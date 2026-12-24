@@ -1,4 +1,4 @@
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { isServerAdmin } from "@/lib/auth-server";
@@ -130,7 +130,8 @@ export async function POST(request: NextRequest) {
     try {
       const post = await createBlogPost(validationResult.data);
 
-      // Revalidate layout to include the new post
+      // Revalidate blog cache tag and layout to include the new post
+      revalidateTag("blog", "max");
       revalidatePath("/", "layout");
 
       // Automatically notify IndexNow when a published blog post is created

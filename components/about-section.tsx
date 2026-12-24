@@ -5,9 +5,10 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Link } from "@/i18n/routing";
+import { cn } from "@/lib/utils";
 
 interface AboutSectionProps {
   highlightsHeader?: React.ReactNode;
@@ -180,16 +181,16 @@ export function AboutSection({
             </div>
 
             <div className="pt-2 sm:pt-4">
-              <Button
-                nativeButton={false}
-                render={
-                  <Link href={resolvedPackagesHref as any} prefetch={true} />
-                }
-                size="sm"
-                className="sm:size-lg text-xs sm:text-sm active:scale-[0.98] transition-transform shadow-md"
+              <Link
+                href={resolvedPackagesHref as any}
+                prefetch={true}
+                className={cn(
+                  buttonVariants({ size: "sm" }),
+                  "sm:size-lg text-xs sm:text-sm active:scale-[0.98] transition-transform shadow-md",
+                )}
               >
                 {tui("view_my_work")}
-              </Button>
+              </Link>
             </div>
           </div>
         </div>
@@ -245,27 +246,26 @@ export function AboutSection({
           <div className="border-[0.5px] border-border/50 bg-primary/5 shadow-sm rounded-[2rem] lg:rounded-[3rem] p-10 sm:p-12 lg:p-16 mx-auto max-w-4xl">
             {ctaHeader}
             <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center">
-              <Button
-                nativeButton={false}
-                render={
-                  <Link href={resolvedLocationsHref as any} prefetch={true} />
-                }
-                size="lg"
-                className="h-12 px-8 rounded-xl font-bold active:scale-[0.98] transition-transform shadow-lg"
+              <Link
+                href={resolvedLocationsHref as any}
+                prefetch={true}
+                className={cn(
+                  buttonVariants({ size: "lg" }),
+                  "h-12 px-8 rounded-xl font-bold active:scale-[0.98] transition-transform shadow-lg",
+                )}
               >
                 {tui("check_locations")}
-              </Button>
-              <Button
-                nativeButton={false}
-                render={
-                  <Link href={resolvedPackagesHref as any} prefetch={true} />
-                }
-                variant="outline"
-                size="lg"
-                className="h-12 px-8 rounded-xl font-bold bg-background/50 border-white/20 dark:border-white/10 active:scale-[0.98] transition-transform shadow-lg backdrop-blur-md"
+              </Link>
+              <Link
+                href={resolvedPackagesHref as any}
+                prefetch={true}
+                className={cn(
+                  buttonVariants({ variant: "outline", size: "lg" }),
+                  "h-12 px-8 rounded-xl font-bold bg-background/50 border-white/20 dark:border-white/10 active:scale-[0.98] transition-transform shadow-lg backdrop-blur-md",
+                )}
               >
                 {tui("view_packages")}
-              </Button>
+              </Link>
             </div>
           </div>
         </div>

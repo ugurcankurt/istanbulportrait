@@ -62,14 +62,11 @@ export function CurrencyProvider({
 
   const intlLocaleMap: Record<string, string> = {
     en: "en-US",
-    ar: "ar-SA",
     ru: "ru-RU",
     es: "es-ES",
-    zh: "zh-CN",
     fr: "fr-FR",
     de: "de-DE",
     ro: "ro-RO",
-    tr: "tr-TR",
   };
   const intlLocale = intlLocaleMap[locale] || "en-US";
 

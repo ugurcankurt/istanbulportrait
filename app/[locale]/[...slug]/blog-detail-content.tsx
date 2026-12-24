@@ -35,7 +35,6 @@ import {
   buildArticleSchema,
   generateSeoDescription,
   getBaseUrl,
-  getBrandSocialProfiles,
   normalizeSchemaUrl,
   normalizeSocialUrl,
   toStorageProxyPath,
@@ -157,18 +156,17 @@ export async function BlogDetailPageContent({
           authorBio:
             post.author?.bio?.[locale as keyof typeof post.author.bio] ||
             undefined,
-          authorUrls: (() => {
-            const authorLinks = post.author?.social_links
-              ? (Object.values(post.author.social_links)
-                  .map((v) =>
-                    normalizeSocialUrl(typeof v === "string" ? v : ""),
-                  )
-                  .filter(Boolean) as string[])
-              : [];
-            return Array.from(
-              new Set([...authorLinks, ...getBrandSocialProfiles(settings)]),
-            );
-          })(),
+          authorUrls: post.author?.social_links
+            ? Array.from(
+                new Set(
+                  Object.values(post.author.social_links)
+                    .map((v) =>
+                      normalizeSocialUrl(typeof v === "string" ? v : ""),
+                    )
+                    .filter(Boolean) as string[],
+                ),
+              )
+            : undefined,
           publisherName:
             settings.organization_name || settings.site_name || undefined,
           publisherLogo:
@@ -226,7 +224,6 @@ export async function BlogDetailPageContent({
                   alt={post.translation.title}
                   fill
                   preload
-                  fetchPriority="high"
                   className="object-cover"
                   sizes="(max-width: 1024px) 100vw, 1024px"
                 />
@@ -359,6 +356,7 @@ export async function BlogDetailPageContent({
                     post={relatedPost as any}
                     locale={locale}
                     parentSegment={canonicalParentSlug}
+                    headingLevel="h3"
                   />
                 ))}
               </div>

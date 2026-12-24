@@ -33,7 +33,7 @@ export async function translateReviewWithAI(
   text: string,
   locale: string,
 ): Promise<string> {
-  const supportedLocales = ["ar", "ru", "es", "zh", "fr", "de", "ro", "tr"];
+  const supportedLocales = ["ru", "es", "fr", "de", "ro"];
   if (!supportedLocales.includes(locale) || !text || text.trim() === "") {
     return text;
   }

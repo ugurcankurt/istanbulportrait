@@ -13,14 +13,11 @@ interface MultilingualCookieConsentProps {
 
 const PRIVACY_FALLBACKS: Record<string, string> = {
   en: "privacy-policy",
-  tr: "gizlilik-politikası",
   ro: "politica-de-confidențialitate",
   de: "datenschutzerklärung",
   fr: "politique-de-confidentialité",
   es: "política-de-privacidad",
   ru: "политика-конфиденциальности",
-  ar: "سياسة-الخصوصية",
-  zh: "隐私政策",
 };
 
 export function MultilingualCookieConsent({
@@ -95,7 +92,7 @@ export function MultilingualCookieConsent({
       ref={bannerRef}
       id="multilingual-cookie-consent-banner"
       className="fixed bottom-0 left-0 right-0 bg-background/95 backdrop-blur-sm border-t p-4 z-50 shadow-lg"
-      dir={locale === "ar" ? "rtl" : "ltr"}
+      dir="ltr"
     >
       <div className="container mx-auto max-w-6xl">
         <div className="flex flex-col gap-4">

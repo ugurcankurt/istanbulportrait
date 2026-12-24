@@ -233,7 +233,7 @@ export function CustomerDetailsForm({
                                 );
                               }}
                               locale={dateFnsLocale}
-                              dir={locale === "ar" ? "rtl" : "ltr"}
+                              dir="ltr"
                               className="rounded-lg border shadow-sm bg-background p-4"
                             />
                           </div>

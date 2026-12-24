@@ -254,7 +254,7 @@ export function Footer({
             <p className="text-sm font-serif font-semibold text-foreground tracking-wide">
               {tui("contact")}
             </p>
-            <div className="space-y-3 text-sm text-muted-foreground">
+            <address className="not-italic space-y-3 text-sm text-muted-foreground">
               <div className="flex items-start space-x-2 rtl:space-x-reverse">
                 <MapPin className="h-5 w-5 shrink-0" />
                 <a
@@ -286,7 +286,7 @@ export function Footer({
                   </a>
                 </div>
               )}
-            </div>
+            </address>
           </div>
         </div>
 

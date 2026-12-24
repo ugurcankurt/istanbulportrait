@@ -53,19 +53,26 @@ export async function GET(req: NextRequest) {
       return new Response("Invalid or disallowed image URL", { status: 400 });
     }
 
-    // Format to JPG via wsrv.nl and resize to 1080x1080 (1:1 ratio for Advantage+ Catalog) with 100% quality
-    const targetUrl = `https://wsrv.nl/?url=${encodeURIComponent(resolvedImage)}&output=jpg&q=100&w=1080&h=1080&fit=cover`;
-
-    const imgFetch = await fetch(targetUrl);
+    // Fetch and convert/resize natively in-process using sharp (eliminates 3rd-party wsrv.nl dependency)
+    const imgFetch = await fetch(resolvedImage);
     if (!imgFetch.ok) {
       console.error(
-        `OG Catalog Image Fetch Hatası: ${targetUrl} (${imgFetch.status})`,
+        `OG Catalog Image Fetch Hatası: ${resolvedImage} (${imgFetch.status})`,
       );
       return new Response("Failed to load catalog image source", {
         status: 404,
       });
     }
-    const imageSrc = await imgFetch.arrayBuffer();
+    const rawBuffer = Buffer.from(await imgFetch.arrayBuffer());
+    const sharp = (await import("sharp")).default;
+    const jpegBuffer = await sharp(rawBuffer)
+      .resize(1080, 1080, { fit: "cover", position: "centre" })
+      .jpeg({ quality: 90 })
+      .toBuffer();
+    const imageSrc = jpegBuffer.buffer.slice(
+      jpegBuffer.byteOffset,
+      jpegBuffer.byteOffset + jpegBuffer.byteLength,
+    ) as ArrayBuffer;
 
     // Load custom font to avoid Satori's default font rendering bugs with some characters (lookupType 5 error)
     const fontPath = join(
@@ -77,15 +84,6 @@ export async function GET(req: NextRequest) {
     const fontBuffer = readFileSync(fontPath);
     const fontData = Uint8Array.from(fontBuffer).buffer;
 
-    const arabicFontPath = join(
-      process.cwd(),
-      "public",
-      "fonts",
-      "NotoSansArabic-Regular.ttf",
-    );
-    const arabicFontBuffer = readFileSync(arabicFontPath);
-    const arabicFontData = Uint8Array.from(arabicFontBuffer).buffer;
-
     return new ImageResponse(
       <div
         style={{
@@ -94,7 +92,7 @@ export async function GET(req: NextRequest) {
           height: "100%",
           flexDirection: "column",
           position: "relative",
-          fontFamily: '"Inter", "Noto Sans Arabic"',
+          fontFamily: '"Inter"',
           backgroundColor: "#000",
         }}
       >
@@ -299,16 +297,14 @@ export async function GET(req: NextRequest) {
       {
         width: 1080,
         height: 1080,
+        headers: {
+          "Cache-Control":
+            "public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800",
+        },
         fonts: [
           {
             name: "Inter",
             data: fontData,
-            style: "normal",
-            weight: 400,
-          },
-          {
-            name: "Noto Sans Arabic",
-            data: arabicFontData,
             style: "normal",
             weight: 400,
           },

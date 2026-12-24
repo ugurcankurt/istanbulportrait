@@ -3,7 +3,7 @@
 import { ExternalLink, Quote, Star } from "lucide-react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import {
   Carousel,
@@ -12,6 +12,7 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel";
+import { cn } from "@/lib/utils";
 import type { AggregateRating, GoogleReview } from "@/types/reviews";
 
 interface ReviewsClientProps {
@@ -27,7 +28,7 @@ export function ReviewsClient({
 }: ReviewsClientProps) {
   const t = useTranslations("reviews");
   const locale = useLocale();
-  const isRtl = locale === "ar";
+  const isRtl = false;
 
   const renderStars = (rating: number, size: "sm" | "md" | "lg" = "md") => {
     const sizeClasses = {
@@ -57,14 +58,11 @@ export function ReviewsClient({
       const date = new Date(dateString);
       const localeMap: Record<string, string> = {
         en: "en-US",
-        ar: "ar-SA",
         ru: "ru-RU",
         es: "es-ES",
-        zh: "zh-CN",
         fr: "fr-FR",
         de: "de-DE",
         ro: "ro-RO",
-        tr: "tr-TR",
       };
       return date.toLocaleDateString(localeMap[locale] || "en-US", {
         month: "long",
@@ -82,7 +80,6 @@ export function ReviewsClient({
   return (
     <section
       id="reviews"
-      data-nosnippet
       className="py-8 sm:py-10 bg-gradient-to-b from-background to-muted/20"
     >
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
@@ -137,9 +134,16 @@ export function ReviewsClient({
                                   {review.rating}/5
                                 </span>
                               </div>
-                              <span className="text-[11px] sm:text-xs uppercase tracking-[0.16em] text-muted-foreground font-medium">
+                              <time
+                                dateTime={
+                                  !Number.isNaN(Date.parse(review.date))
+                                    ? review.date
+                                    : undefined
+                                }
+                                className="text-[11px] sm:text-xs uppercase tracking-[0.16em] text-muted-foreground font-medium"
+                              >
                                 {formatDate(review.date)}
-                              </span>
+                              </time>
                             </div>
                           </div>
 
@@ -173,23 +177,18 @@ export function ReviewsClient({
 
         {/* View All Reviews Button */}
         <div className="text-center mt-8 sm:mt-12 lg:mt-16">
-          <Button
-            nativeButton={false}
-            variant="outline"
-            size="lg"
-            className="group h-14 px-8 rounded-full font-semibold shadow-sm hover:scale-105 transition-transform border-[0.5px] border-primary/20 bg-primary/5 hover:bg-primary/10 text-primary"
-            render={
-              <a
-                href="https://maps.app.goo.gl/Q2v1FDMw5LJHBBCA9"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2"
-              />
-            }
+          <a
+            href="https://maps.app.goo.gl/Q2v1FDMw5LJHBBCA9"
+            target="_blank"
+            rel="noopener noreferrer"
+            className={cn(
+              buttonVariants({ variant: "outline", size: "lg" }),
+              "inline-flex items-center gap-2 group h-14 px-8 rounded-full font-semibold shadow-sm hover:scale-105 transition-transform border-[0.5px] border-primary/20 bg-primary/5 hover:bg-primary/10 text-primary",
+            )}
           >
             <span>{t("view_all")}</span>
             <ExternalLink className="w-4 h-4 group-hover:translate-x-1 transition-all duration-300" />
-          </Button>
+          </a>
         </div>
       </div>
     </section>

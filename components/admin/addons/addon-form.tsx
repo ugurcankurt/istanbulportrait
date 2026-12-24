@@ -34,17 +34,7 @@ interface AddonFormProps {
   initialData?: AddonDB;
 }
 
-const SUPPORTED_LOCALES = [
-  "en",
-  "ar",
-  "ru",
-  "es",
-  "zh",
-  "de",
-  "fr",
-  "ro",
-  "tr",
-];
+const SUPPORTED_LOCALES = ["en", "ru", "es", "de", "fr", "ro"];
 
 export function AddonForm({ initialData }: AddonFormProps) {
   const router = useRouter();
@@ -244,7 +234,6 @@ export function AddonForm({ initialData }: AddonFormProps) {
                                 placeholder={`e.g. Professional Makeup`}
                                 {...field}
                                 value={field.value || ""}
-                                dir={locale === "ar" ? "rtl" : "ltr"}
                               />
                             </FormControl>
                           </FormItem>
@@ -264,7 +253,6 @@ export function AddonForm({ initialData }: AddonFormProps) {
                                 className="min-h-[100px]"
                                 {...field}
                                 value={field.value || ""}
-                                dir={locale === "ar" ? "rtl" : "ltr"}
                               />
                             </FormControl>
                           </FormItem>

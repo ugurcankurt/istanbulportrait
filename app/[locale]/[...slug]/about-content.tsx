@@ -10,7 +10,6 @@ import {
   buildAboutPageSchema,
   enrichSeoDescription,
   getBaseUrl,
-  getBrandSocialProfiles,
   normalizeSchemaUrl,
 } from "@/lib/seo-utils";
 import { settingsService } from "@/lib/settings-service";
@@ -49,14 +48,11 @@ export async function AboutPageContent({
 
   const jobTitleByLocale: Record<string, string> = {
     en: "Portrait Photographer in Istanbul",
-    tr: "İstanbul Portre Fotoğrafçısı",
     de: "Porträtfotograf in Istanbul",
     fr: "Photographe Portraitiste à Istanbul",
     es: "Fotógrafo de Retratos en Estambul",
     ru: "Портретный фотограф в Стамбуле",
-    ar: "مصور بورتريه في إسطنبول",
     ro: "Fotograf de Portret în Istanbul",
-    zh: "伊斯坦布尔人像摄影师",
   };
 
   const baseUrl = getBaseUrl(settings.app_base_url);
@@ -69,7 +65,6 @@ export async function AboutPageContent({
           name: settings.founder_name,
           image: settings.founder_image_url || undefined,
           jobTitle: jobTitleByLocale[locale] || jobTitleByLocale.en,
-          sameAs: getBrandSocialProfiles(settings),
         }
       : undefined,
   });

@@ -29,9 +29,11 @@ import { Spinner } from "@/components/ui/spinner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { calculateReadingTime, generateSlug } from "@/lib/blog/blog-utils";
+import { CORE_PAGE_LOCALIZED_SLUGS } from "@/lib/core-page-slugs";
 import { blogFormSchema } from "@/lib/validations/blog-validations";
 import { useBlogStore } from "@/stores/blog-store";
 import type { BlogFormData, BlogPostWithRelations } from "@/types/blog";
+import { SeoAnalysisPanel } from "../seo/seo-analysis-panel";
 import { ImageUpload } from "./image-upload";
 import { MarkdownEditor } from "./markdown-editor";
 
@@ -43,14 +45,11 @@ interface BlogFormProps {
 
 const locales = [
   { value: "en", label: "English 🇬🇧" },
-  { value: "ar", label: "العربية 🇸🇦" },
   { value: "ru", label: "Русский 🇷🇺" },
   { value: "es", label: "Español 🇪🇸" },
-  { value: "zh", label: "简体中文 🇨🇳" },
   { value: "fr", label: "Français 🇫🇷" },
   { value: "de", label: "Deutsch 🇩🇪" },
   { value: "ro", label: "Română 🇷🇴" },
-  { value: "tr", label: "Türkçe 🇹🇷" },
 ] as const;
 
 export function BlogForm({
@@ -60,7 +59,7 @@ export function BlogForm({
 }: BlogFormProps) {
   const { categories, tags, fetchCategories, fetchTags } = useBlogStore();
   const [activeTab, setActiveTab] = useState<
-    "en" | "ar" | "ru" | "es" | "zh" | "fr" | "de" | "ro" | "tr"
+    "en" | "ru" | "es" | "fr" | "de" | "ro"
   >("en");
   const [isLoadingData, setIsLoadingData] = useState(true);
   const [isTranslating, setIsTranslating] = useState(false);
@@ -68,17 +67,7 @@ export function BlogForm({
     () => {
       if (!initialData) return {};
       const init: Record<string, string> = {};
-      const targetLocales = [
-        "en",
-        "ar",
-        "ru",
-        "es",
-        "zh",
-        "fr",
-        "de",
-        "ro",
-        "tr",
-      ];
+      const targetLocales = ["en", "ru", "es", "fr", "de", "ro"];
       targetLocales.forEach((loc) => {
         const keywords = (initialData as any).translations?.[loc]
           ?.meta_keywords;
@@ -121,30 +110,25 @@ export function BlogForm({
           featured_image: initialData.featured_image,
           published_at: initialData.published_at,
           is_featured: initialData.is_featured,
-          translations: [
-            "en",
-            "ar",
-            "ru",
-            "es",
-            "zh",
-            "fr",
-            "de",
-            "ro",
-            "tr",
-          ].reduce((acc, loc) => {
-            acc[loc] = {
-              slug: (initialData as any).translations?.[loc]?.slug || "",
-              title: (initialData as any).translations?.[loc]?.title || "",
-              excerpt: (initialData as any).translations?.[loc]?.excerpt || "",
-              content: (initialData as any).translations?.[loc]?.content || "",
-              meta_description:
-                (initialData as any).translations?.[loc]?.meta_description ||
-                "",
-              meta_keywords:
-                (initialData as any).translations?.[loc]?.meta_keywords || [],
-            };
-            return acc;
-          }, {} as any),
+          translations: ["en", "ru", "es", "fr", "de", "ro"].reduce(
+            (acc, loc) => {
+              acc[loc] = {
+                slug: (initialData as any).translations?.[loc]?.slug || "",
+                title: (initialData as any).translations?.[loc]?.title || "",
+                excerpt:
+                  (initialData as any).translations?.[loc]?.excerpt || "",
+                content:
+                  (initialData as any).translations?.[loc]?.content || "",
+                meta_description:
+                  (initialData as any).translations?.[loc]?.meta_description ||
+                  "",
+                meta_keywords:
+                  (initialData as any).translations?.[loc]?.meta_keywords || [],
+              };
+              return acc;
+            },
+            {} as any,
+          ),
           category_ids:
             (initialData as any).categories?.map((c: any) => c.category.id) ||
             [],
@@ -156,27 +140,20 @@ export function BlogForm({
           featured_image: null,
           published_at: null,
           is_featured: false,
-          translations: [
-            "en",
-            "ar",
-            "ru",
-            "es",
-            "zh",
-            "fr",
-            "de",
-            "ro",
-            "tr",
-          ].reduce((acc, loc) => {
-            acc[loc] = {
-              slug: "",
-              title: "",
-              excerpt: "",
-              content: "",
-              meta_description: "",
-              meta_keywords: [],
-            };
-            return acc;
-          }, {} as any),
+          translations: ["en", "ru", "es", "fr", "de", "ro"].reduce(
+            (acc, loc) => {
+              acc[loc] = {
+                slug: "",
+                title: "",
+                excerpt: "",
+                content: "",
+                meta_description: "",
+                meta_keywords: [],
+              };
+              return acc;
+            },
+            {} as any,
+          ),
           category_ids: [],
           tag_ids: [],
           author_id: null,
@@ -264,6 +241,31 @@ export function BlogForm({
   const enContent = form.watch("translations.en.content");
   const readingTime = enContent ? calculateReadingTime(enContent).minutes : 0;
 
+  // Watch active locale translation fields for live @power-seo/content-analysis
+  const allTranslations = form.watch("translations") as
+    | Record<
+        string,
+        {
+          title?: string;
+          slug?: string;
+          content?: string;
+          excerpt?: string;
+          meta_description?: string | null;
+          meta_keywords?: string[] | null;
+        }
+      >
+    | undefined;
+  const activeTrans = allTranslations?.[activeTab];
+  const activeTitle = activeTrans?.title || "";
+  const activeSlug = activeTrans?.slug || "";
+  const activeContent = activeTrans?.content || "";
+  const activeExcerpt = activeTrans?.excerpt || "";
+  const activeMetaDescription = activeTrans?.meta_description || "";
+  const activeKeywords = Array.isArray(activeTrans?.meta_keywords)
+    ? activeTrans.meta_keywords.filter(Boolean)
+    : [];
+  const activeFeaturedImage = form.watch("featured_image");
+
   const handleSubmit = async (data: any) => {
     if (data.author_id === "none") {
       data.author_id = null;
@@ -311,7 +313,7 @@ export function BlogForm({
                 value={activeTab}
                 onValueChange={(v) => setActiveTab(v as typeof activeTab)}
               >
-                <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4 lg:grid-cols-4 xl:grid-cols-8 gap-1 h-auto mb-6">
+                <TabsList className="grid w-full grid-cols-3 sm:grid-cols-6 gap-1 h-auto mb-6">
                   {locales.map((locale) => {
                     const hasContent = form.watch(
                       `translations.${locale.value}.title`,
@@ -346,7 +348,6 @@ export function BlogForm({
                     key={locale.value}
                     value={locale.value}
                     className="space-y-6 mt-0"
-                    dir={locale.value === "ar" ? "rtl" : "ltr"}
                   >
                     {/* AI Translation Button (only for non-English tabs) */}
                     {locale.value !== "en" && (
@@ -876,6 +877,38 @@ export function BlogForm({
               />
             </CardContent>
           </Card>
+
+          {/* Live SEO Content Analysis */}
+          <SeoAnalysisPanel
+            key={activeTab}
+            compact
+            heading={`SEO Analysis (${activeTab.toUpperCase()})`}
+            input={{
+              title: activeTitle,
+              metaDescription: activeMetaDescription || activeExcerpt,
+              content:
+                activeTitle &&
+                !/^#\s+/m.test(activeContent) &&
+                !/<h1\b/i.test(activeContent)
+                  ? `# ${activeTitle}\n\n${activeContent}`
+                  : activeContent,
+              contentFormat: "markdown",
+              focusKeyphrase: activeKeywords[0] || "",
+              secondaryKeyphrases: activeKeywords.slice(1),
+              slug: activeSlug,
+              locale: activeTab,
+              canonicalUrl: activeSlug
+                ? `https://istanbulportrait.com/${activeTab}/${CORE_PAGE_LOCALIZED_SLUGS.blog?.[activeTab] || "blog"}/${activeSlug}`
+                : undefined,
+              images: activeFeaturedImage
+                ? [{ src: activeFeaturedImage, alt: activeTitle }]
+                : undefined,
+              author: {
+                name: "Istanbul Portrait",
+                url: `https://istanbulportrait.com/${activeTab}/${CORE_PAGE_LOCALIZED_SLUGS.about?.[activeTab] || "about"}`,
+              },
+            }}
+          />
         </div>
       </form>
     </Form>

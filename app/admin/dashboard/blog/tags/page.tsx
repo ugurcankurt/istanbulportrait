@@ -37,14 +37,11 @@ function TagDialog({
   const [slug, setSlug] = useState("");
   const [translations, setTranslations] = useState({
     en: { name: "" },
-    ar: { name: "" },
     ru: { name: "" },
     es: { name: "" },
-    zh: { name: "" },
     fr: { name: "" },
     de: { name: "" },
     ro: { name: "" },
-    tr: { name: "" },
   });
 
   // Reset form when dialog opens/closes or tag changes
@@ -60,14 +57,11 @@ function TagDialog({
             setSlug(data.tag.slug);
             setTranslations({
               en: { name: data.tag.translations?.en?.name || "" },
-              ar: { name: data.tag.translations?.ar?.name || "" },
               ru: { name: data.tag.translations?.ru?.name || "" },
               es: { name: data.tag.translations?.es?.name || "" },
-              zh: { name: data.tag.translations?.zh?.name || "" },
               fr: { name: data.tag.translations?.fr?.name || "" },
               de: { name: data.tag.translations?.de?.name || "" },
               ro: { name: data.tag.translations?.ro?.name || "" },
-              tr: { name: data.tag.translations?.tr?.name || "" },
             });
           }
         } catch (error) {
@@ -82,14 +76,11 @@ function TagDialog({
       setSlug("");
       setTranslations({
         en: { name: "" },
-        ar: { name: "" },
         ru: { name: "" },
         es: { name: "" },
-        zh: { name: "" },
         fr: { name: "" },
         de: { name: "" },
         ro: { name: "" },
-        tr: { name: "" },
       });
     }
   }, [open, tag]);
@@ -137,16 +128,7 @@ function TagDialog({
         const translateData = await translateRes.json();
         if (translateData.translations) {
           const newTrans = { ...translations };
-          const targetLocales = [
-            "ar",
-            "ru",
-            "es",
-            "zh",
-            "de",
-            "fr",
-            "ro",
-            "tr",
-          ];
+          const targetLocales = ["ru", "es", "de", "fr", "ro"];
 
           targetLocales.forEach((loc) => {
             if (translateData.translations[loc]) {
@@ -216,17 +198,11 @@ function TagDialog({
               <TabsTrigger value="en" className="flex-1 min-w-[60px]">
                 🇬🇧 EN
               </TabsTrigger>
-              <TabsTrigger value="ar" className="flex-1 min-w-[60px]">
-                🇸🇦 AR
-              </TabsTrigger>
               <TabsTrigger value="ru" className="flex-1 min-w-[60px]">
                 🇷🇺 RU
               </TabsTrigger>
               <TabsTrigger value="es" className="flex-1 min-w-[60px]">
                 🇪🇸 ES
-              </TabsTrigger>
-              <TabsTrigger value="zh" className="flex-1 min-w-[60px]">
-                🇨🇳 ZH
               </TabsTrigger>
               <TabsTrigger value="fr" className="flex-1 min-w-[60px]">
                 🇫🇷 FR
@@ -237,14 +213,9 @@ function TagDialog({
               <TabsTrigger value="ro" className="flex-1 min-w-[60px]">
                 🇷🇴 RO
               </TabsTrigger>
-              <TabsTrigger value="tr" className="flex-1 min-w-[60px]">
-                🇹🇷 TR
-              </TabsTrigger>
             </TabsList>
 
-            {(
-              ["en", "ar", "ru", "es", "zh", "fr", "de", "ro", "tr"] as const
-            ).map((locale) => (
+            {(["en", "ru", "es", "fr", "de", "ro"] as const).map((locale) => (
               <TabsContent key={locale} value={locale} className="space-y-4">
                 <div>
                   <Label>Name</Label>

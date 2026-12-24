@@ -1,3 +1,4 @@
+import { revalidatePath, revalidateTag } from "next/cache";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { isServerAdmin } from "@/lib/auth-server";
@@ -95,6 +96,9 @@ export async function PATCH(
     const { id } = await params;
     const category = await updateBlogCategory(id, validationResult.data);
 
+    revalidateTag("blog", "max");
+    revalidatePath("/", "layout");
+
     return NextResponse.json({ success: true, category });
   } catch (error: unknown) {
     logError(error, { endpoint: "admin-blog-category-update" });
@@ -128,6 +132,9 @@ export async function DELETE(
 
     const { id } = await params;
     await deleteBlogCategory(id);
+
+    revalidateTag("blog", "max");
+    revalidatePath("/", "layout");
 
     return NextResponse.json({ success: true });
   } catch (error: unknown) {

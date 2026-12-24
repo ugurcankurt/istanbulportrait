@@ -7,7 +7,7 @@ import { LocationCard } from "@/components/location-card";
 import { PackagesSection } from "@/components/packages-section";
 import { SchemaInjector } from "@/components/schema-injector";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Link } from "@/i18n/routing";
 import { getLocationsData, locationsService } from "@/lib/locations-service";
@@ -21,6 +21,7 @@ import {
   generateSeoDescription,
   normalizeSchemaUrl,
 } from "@/lib/seo-utils";
+import { cn } from "@/lib/utils";
 
 export async function LocationDetailPageContent({
   slug,
@@ -196,20 +197,18 @@ export async function LocationDetailPageContent({
 
   const galleryPhotoSuffixByLocale: Record<string, string> = {
     en: "Istanbul photoshoot portfolio — photo",
-    tr: "İstanbul fotoğraf çekimi portföyü — fotoğraf",
     de: "Istanbul Fotoshooting-Portfolio — Foto",
     fr: "Portfolio séance photo à Istanbul — photo",
     es: "Portafolio sesión de fotos en Estambul — foto",
     ru: "Портфолио фотосессии в Стамбуле — фото",
-    ar: "معرض جلسة تصوير في إسطنبول — صورة",
     ro: "Portofoliu ședință foto Istanbul — foto",
-    zh: "伊斯坦布尔旅拍作品 — 照片",
   };
   const galleryPhotoSuffix =
     galleryPhotoSuffixByLocale[locale] || galleryPhotoSuffixByLocale.en;
 
   const touristAttractionSchema = buildTouristAttractionSchema({
     name: dynamicTitle,
+    slug: location.slug,
     description: generateSeoDescription(dynamicDesc, 155, locale),
     image: heroImage,
     lat: location.coordinates?.lat,
@@ -219,6 +218,9 @@ export async function LocationDetailPageContent({
       `${baseUrl}/${locale}/${parentSegment}/${canonicalLocationSegment}`,
     ),
   });
+
+  const heroLead =
+    generateSeoDescription(dynamicDesc, 160, locale) || dynamicDesc;
 
   return (
     <div className="min-h-screen">
@@ -244,7 +246,6 @@ export async function LocationDetailPageContent({
             alt={dynamicTitle}
             fill
             preload
-            fetchPriority="high"
             className="object-cover object-center"
             sizes="100vw"
           />
@@ -257,8 +258,8 @@ export async function LocationDetailPageContent({
               <h1 className="text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-serif font-normal text-white mb-3 sm:mb-4 drop-shadow-lg tracking-tight leading-[1.12] text-balance">
                 {dynamicTitle}
               </h1>
-              <p className="text-base sm:text-lg lg:text-xl text-white/90 font-light leading-relaxed max-w-3xl drop-shadow-md line-clamp-3">
-                {dynamicDesc}
+              <p className="text-base sm:text-lg lg:text-xl text-white/90 font-light leading-relaxed max-w-3xl drop-shadow-md">
+                {heroLead}
               </p>
 
               {/* Quick Info Bar */}
@@ -385,10 +386,20 @@ export async function LocationDetailPageContent({
                                     : {}),
                                 },
                                 description: {
-                                  en: nearbyLoc.description?.en || "",
+                                  en:
+                                    generateSeoDescription(
+                                      nearbyLoc.description?.en,
+                                      150,
+                                      "en",
+                                    ) || "",
                                   ...(nearbyLoc.description?.[locale]
                                     ? {
-                                        [locale]: nearbyLoc.description[locale],
+                                        [locale]:
+                                          generateSeoDescription(
+                                            nearbyLoc.description[locale],
+                                            150,
+                                            locale,
+                                          ) || "",
                                       }
                                     : {}),
                                 },
@@ -472,15 +483,16 @@ export async function LocationDetailPageContent({
                   <p className="text-primary-foreground/80 text-sm mb-5 leading-relaxed">
                     {t("bookPhotoshootDescription")}
                   </p>
-                  <Button
-                    nativeButton={false}
+                  <Link
                     // biome-ignore lint/suspicious/noExplicitAny: Type mismatch
-                    render={<Link href={`/${packagesSegment}` as any} />}
-                    variant="secondary"
-                    className="w-full font-semibold shadow-lg hover:shadow-xl transition-all"
+                    href={`/${packagesSegment}` as any}
+                    className={cn(
+                      buttonVariants({ variant: "secondary" }),
+                      "w-full font-semibold shadow-lg hover:shadow-xl transition-all",
+                    )}
                   >
                     {t("viewPackages")}
-                  </Button>
+                  </Link>
                 </CardContent>
               </Card>
             </div>

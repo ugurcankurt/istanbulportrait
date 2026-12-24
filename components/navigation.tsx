@@ -37,19 +37,17 @@ import {
   CANONICAL_INSTAGRAM_URL,
   GOOGLE_BUSINESS_PROFILE_URL,
   normalizeSocialUrl,
+  toHreflangCode,
 } from "@/lib/seo-utils";
 import { cn } from "@/lib/utils";
 
 const locales = [
   { code: "en", name: "English", flag: "🇬🇧" },
-  { code: "ar", name: "العربية", flag: "🇸🇦" },
   { code: "ru", name: "Русский", flag: "🇷🇺" },
   { code: "es", name: "Español", flag: "🇪🇸" },
-  { code: "zh", name: "简体中文", flag: "🇨🇳" },
   { code: "fr", name: "Français", flag: "🇫🇷" },
   { code: "de", name: "Deutsch", flag: "🇩🇪" },
   { code: "ro", name: "Română", flag: "🇷🇴" },
-  { code: "tr", name: "Türkçe", flag: "🇹🇷" },
 ];
 
 interface NavigationProps {
@@ -117,9 +115,13 @@ export function Navigation({ dynamicNavData = {}, settings }: NavigationProps) {
     // Prefer canonical localized URL from <link rel="alternate" hreflang="..."> in <head>
     // so dynamic localized slugs (packages, locations, blog posts, core pages) resolve directly without 308 redirect hops.
     if (typeof document !== "undefined") {
-      const alternateLink = document
-        .querySelector(`link[rel="alternate"][hreflang="${newLocale}"]`)
-        ?.getAttribute("href");
+      const hreflang = toHreflangCode(newLocale);
+      const alternateLink = (
+        document.querySelector(
+          `link[rel="alternate"][hreflang="${hreflang}"]`,
+        ) ||
+        document.querySelector(`link[rel="alternate"][hreflang="${newLocale}"]`)
+      )?.getAttribute("href");
       if (alternateLink) {
         try {
           const targetUrl = new URL(alternateLink, window.location.origin);
@@ -134,16 +136,23 @@ export function Navigation({ dynamicNavData = {}, settings }: NavigationProps) {
 
   const [isLangOpen, setIsLangOpen] = useState(false);
 
+  const openMenuLabelByLocale: Record<string, string> = {
+    en: "Open menu",
+    de: "Menü öffnen",
+    fr: "Ouvrir le menu",
+    es: "Abrir menú",
+    ru: "Открыть меню",
+    ro: "Deschide meniul",
+  };
+  const openMenuLabel = openMenuLabelByLocale[locale] || "Open menu";
+
   const brandRoleByLocale: Record<string, string> = {
     en: "Istanbul Photographer",
-    tr: "İstanbul Fotoğrafçısı",
     de: "Fotograf in Istanbul",
     fr: "Photographe à Istanbul",
     es: "Fotógrafo en Estambul",
     ru: "Фотограф в Стамбуле",
-    ar: "مصور في إسطنبول",
     ro: "Fotograf în Istanbul",
-    zh: "伊斯坦布尔摄影师",
   };
   const logoAlt = `${settings?.site_name || "Istanbul Portrait"} — ${brandRoleByLocale[locale] || brandRoleByLocale.en}`;
 
@@ -235,7 +244,7 @@ export function Navigation({ dynamicNavData = {}, settings }: NavigationProps) {
           <Link
             href={`/${locale}/account/login`}
             prefetch={true}
-            aria-label="Customer Portal"
+            aria-label={t("myAccount") || "My Account"}
             className={cn(
               buttonVariants({ variant: "ghost", size: "sm" }),
               "hidden md:inline-flex h-9 w-9 p-0 hover:bg-muted/50 hover:scale-105 active:scale-95 transition-all duration-200 border border-transparent hover:border-border/50",
@@ -376,7 +385,7 @@ export function Navigation({ dynamicNavData = {}, settings }: NavigationProps) {
                 buttonVariants({ variant: "ghost", size: "sm" }),
                 "md:hidden h-8 w-8 px-0 relative hover:scale-110 transition-transform duration-200",
               )}
-              aria-label="Open menu"
+              aria-label={openMenuLabel}
             >
               <div
                 className={cn(
@@ -386,7 +395,7 @@ export function Navigation({ dynamicNavData = {}, settings }: NavigationProps) {
               >
                 <Menu className="h-4 w-4" />
               </div>
-              <span className="sr-only">Open menu</span>
+              <span className="sr-only">{openMenuLabel}</span>
             </SheetTrigger>
             <SheetContent side="right" className="w-80 p-0 flex flex-col">
               <SheetHeader className="p-6 pb-4 bg-muted/30">

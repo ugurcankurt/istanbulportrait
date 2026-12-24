@@ -1,5 +1,6 @@
 import { routing } from "@/i18n/routing";
 import { CORE_PAGE_LOCALIZED_SLUGS } from "@/lib/core-page-slugs";
+import { toHreflangCode } from "@/lib/seo-utils";
 import { generateNativeSlug } from "@/lib/slug-generator";
 
 type LocalePath = keyof typeof routing.pathnames;
@@ -37,7 +38,7 @@ export function getLocalizedPaths(
   const languages: Record<string, string> = {};
   routing.locales.forEach((l: string) => {
     const localizedPath = resolveStaticLocalizedSegment(pathname, l);
-    languages[l] = encodeURI(`${baseUrl}/${l}${localizedPath}`);
+    languages[toHreflangCode(l)] = encodeURI(`${baseUrl}/${l}${localizedPath}`);
   });
 
   // Add x-default pointing to English version
@@ -69,7 +70,9 @@ export function getBlogPostLocalizedPaths(
         : "/blog";
     const localeSlug = slugs[l] || slugs.en || ""; // Fallback to EN if missing
     if (localeSlug) {
-      languages[l] = encodeURI(`${baseUrl}/${l}${bp}/${localeSlug}`);
+      languages[toHreflangCode(l)] = encodeURI(
+        `${baseUrl}/${l}${bp}/${localeSlug}`,
+      );
     }
   });
 
@@ -124,7 +127,9 @@ export async function getPackageLocalizedPaths(
       pagesContentService.getCorePageSegment(packagesPage || "packages", l) ||
       "packages";
 
-    languages[l] = encodeURI(`${baseUrl}/${l}/${parentSlug}/${localeSlug}`);
+    languages[toHreflangCode(l)] = encodeURI(
+      `${baseUrl}/${l}/${parentSlug}/${localeSlug}`,
+    );
   });
 
   const defaultParent =
@@ -184,7 +189,9 @@ export async function getLocationLocalizedPaths(
       pagesContentService.getCorePageSegment(locationsPage || "locations", l) ||
       "locations";
 
-    languages[l] = encodeURI(`${baseUrl}/${l}/${parentSlug}/${localeSlug}`);
+    languages[toHreflangCode(l)] = encodeURI(
+      `${baseUrl}/${l}/${parentSlug}/${localeSlug}`,
+    );
   });
 
   // Add x-default pointing to English version
@@ -256,7 +263,7 @@ export function getDynamicCoreLocalizedPaths(
     if (titleObj?.[l]) {
       localeSlug = generateNativeSlug(titleObj[l] as string);
     }
-    languages[l] = encodeURI(`${baseUrl}/${l}/${localeSlug}`);
+    languages[toHreflangCode(l)] = encodeURI(`${baseUrl}/${l}/${localeSlug}`);
   });
 
   // Add x-default pointing to English version

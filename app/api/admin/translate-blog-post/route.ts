@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { isServerAdmin } from "@/lib/auth-server";
 
-const _TARGET_LOCALES = ["ar", "ru", "es", "zh", "de", "fr", "ro", "tr"];
+const _TARGET_LOCALES = ["ru", "es", "de", "fr", "ro"];
 
 async function fetchWithRetry(
   url: string,

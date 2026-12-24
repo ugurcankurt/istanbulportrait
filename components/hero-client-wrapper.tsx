@@ -5,9 +5,10 @@ import dynamic from "next/dynamic";
 import { useLocale } from "next-intl";
 import { useEffect, useState } from "react";
 import type { LastVisited } from "@/components/resume-viewing-card";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/routing";
 import type { DiscountDB } from "@/lib/discount-service";
+import { cn } from "@/lib/utils";
 
 const ResumeViewingCard = dynamic(
   () =>
@@ -81,42 +82,38 @@ export function HeroClientWrapper({
           data-nosnippet
           className="flex flex-row flex-wrap justify-start items-center gap-3 sm:gap-4 w-full"
         >
-          <Button
-            nativeButton={false}
-            render={
-              <Link
-                href={resolvedPackagesHref as any}
-                prefetch={true}
-                className="flex items-center justify-center gap-2"
-              >
-                {packagesButtonText}
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-            }
-            size="lg"
-            className="w-auto min-w-[140px] sm:min-w-[160px] h-11 sm:h-13 px-6 sm:px-8 rounded-full font-semibold text-sm sm:text-base"
+          <Link
+            href={resolvedPackagesHref as any}
+            prefetch={true}
+            className={cn(
+              buttonVariants({ size: "lg" }),
+              "flex items-center justify-center gap-2 w-auto min-w-[140px] sm:min-w-[160px] h-11 sm:h-13 px-6 sm:px-8 rounded-full font-semibold text-sm sm:text-base",
+            )}
             onClick={() => {
               import("@/lib/analytics").then(({ trackEvent }) =>
                 trackEvent("cta_click", "Hero", "View Packages"),
               );
             }}
-          />
+          >
+            {packagesButtonText}
+            <ArrowRight className="w-4 h-4" />
+          </Link>
 
-          <Button
-            nativeButton={false}
-            render={
-              <Link href={resolvedLocationsHref as any} prefetch={true}>
-                {checkLocationsButtonText}
-              </Link>
-            }
-            size="lg"
-            className="w-auto min-w-[140px] sm:min-w-[160px] h-11 sm:h-13 px-6 sm:px-8 rounded-full border-[0.5px] border-white/40 bg-white/5 backdrop-blur-sm hover:bg-white/10 text-white font-semibold text-sm sm:text-base"
+          <Link
+            href={resolvedLocationsHref as any}
+            prefetch={true}
+            className={cn(
+              buttonVariants({ size: "lg" }),
+              "w-auto min-w-[140px] sm:min-w-[160px] h-11 sm:h-13 px-6 sm:px-8 rounded-full border-[0.5px] border-white/40 bg-white/5 backdrop-blur-sm hover:bg-white/10 text-white font-semibold text-sm sm:text-base",
+            )}
             onClick={() => {
               import("@/lib/analytics").then(({ trackEvent }) =>
                 trackEvent("cta_click", "Hero", "Check Locations"),
               );
             }}
-          />
+          >
+            {checkLocationsButtonText}
+          </Link>
         </div>
       </div>
 

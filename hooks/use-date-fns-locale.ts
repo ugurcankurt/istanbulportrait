@@ -14,9 +14,6 @@ export function useDateFnsLocale() {
       let loc;
       try {
         switch (locale) {
-          case "ar":
-            loc = (await import("date-fns/locale/ar")).ar;
-            break;
           case "es":
             loc = (await import("date-fns/locale/es")).es;
             break;
@@ -29,14 +26,8 @@ export function useDateFnsLocale() {
           case "de":
             loc = (await import("date-fns/locale/de")).de;
             break;
-          case "zh":
-            loc = (await import("date-fns/locale/zh-CN")).zhCN;
-            break;
           case "ro":
             loc = (await import("date-fns/locale/ro")).ro;
-            break;
-          case "tr":
-            loc = (await import("date-fns/locale/tr")).tr;
             break;
           default:
             loc = (await import("date-fns/locale/en-US")).enUS;

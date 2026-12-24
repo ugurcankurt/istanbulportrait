@@ -49,14 +49,11 @@ function CategoryDialog({
   const [sortOrder, setSortOrder] = useState(0);
   const [translations, setTranslations] = useState({
     en: { name: "", description: "" },
-    ar: { name: "", description: "" },
     ru: { name: "", description: "" },
     es: { name: "", description: "" },
-    zh: { name: "", description: "" },
     fr: { name: "", description: "" },
     de: { name: "", description: "" },
     ro: { name: "", description: "" },
-    tr: { name: "", description: "" },
   });
 
   // Reset form when dialog closes or category changes
@@ -80,10 +77,6 @@ function CategoryDialog({
                 name: data.category.translations?.en?.name || "",
                 description: data.category.translations?.en?.description || "",
               },
-              ar: {
-                name: data.category.translations?.ar?.name || "",
-                description: data.category.translations?.ar?.description || "",
-              },
               ru: {
                 name: data.category.translations?.ru?.name || "",
                 description: data.category.translations?.ru?.description || "",
@@ -91,10 +84,6 @@ function CategoryDialog({
               es: {
                 name: data.category.translations?.es?.name || "",
                 description: data.category.translations?.es?.description || "",
-              },
-              zh: {
-                name: data.category.translations?.zh?.name || "",
-                description: data.category.translations?.zh?.description || "",
               },
               fr: {
                 name: data.category.translations?.fr?.name || "",
@@ -107,10 +96,6 @@ function CategoryDialog({
               ro: {
                 name: data.category.translations?.ro?.name || "",
                 description: data.category.translations?.ro?.description || "",
-              },
-              tr: {
-                name: data.category.translations?.tr?.name || "",
-                description: data.category.translations?.tr?.description || "",
               },
             });
           }
@@ -129,14 +114,11 @@ function CategoryDialog({
       setSortOrder(0);
       setTranslations({
         en: { name: "", description: "" },
-        ar: { name: "", description: "" },
         ru: { name: "", description: "" },
         es: { name: "", description: "" },
-        zh: { name: "", description: "" },
         fr: { name: "", description: "" },
         de: { name: "", description: "" },
         ro: { name: "", description: "" },
-        tr: { name: "", description: "" },
       });
     }
   }, [open, category]);
@@ -188,16 +170,7 @@ function CategoryDialog({
         const translateData = await translateRes.json();
         if (translateData.translations) {
           const newTrans = { ...translations };
-          const targetLocales = [
-            "ar",
-            "ru",
-            "es",
-            "zh",
-            "de",
-            "fr",
-            "ro",
-            "tr",
-          ];
+          const targetLocales = ["ru", "es", "de", "fr", "ro"];
 
           targetLocales.forEach((loc) => {
             if (translateData.translations[loc]) {
@@ -307,17 +280,11 @@ function CategoryDialog({
               <TabsTrigger value="en" className="flex-1 min-w-[60px]">
                 🇬🇧 EN
               </TabsTrigger>
-              <TabsTrigger value="ar" className="flex-1 min-w-[60px]">
-                🇸🇦 AR
-              </TabsTrigger>
               <TabsTrigger value="ru" className="flex-1 min-w-[60px]">
                 🇷🇺 RU
               </TabsTrigger>
               <TabsTrigger value="es" className="flex-1 min-w-[60px]">
                 🇪🇸 ES
-              </TabsTrigger>
-              <TabsTrigger value="zh" className="flex-1 min-w-[60px]">
-                🇨🇳 ZH
               </TabsTrigger>
               <TabsTrigger value="fr" className="flex-1 min-w-[60px]">
                 🇫🇷 FR
@@ -328,14 +295,9 @@ function CategoryDialog({
               <TabsTrigger value="ro" className="flex-1 min-w-[60px]">
                 🇷🇴 RO
               </TabsTrigger>
-              <TabsTrigger value="tr" className="flex-1 min-w-[60px]">
-                🇹🇷 TR
-              </TabsTrigger>
             </TabsList>
 
-            {(
-              ["en", "ar", "ru", "es", "zh", "fr", "de", "ro", "tr"] as const
-            ).map((locale) => (
+            {(["en", "ru", "es", "fr", "de", "ro"] as const).map((locale) => (
               <TabsContent key={locale} value={locale} className="space-y-4">
                 <div>
                   <Label>Name</Label>

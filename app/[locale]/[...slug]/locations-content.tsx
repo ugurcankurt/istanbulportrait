@@ -75,9 +75,13 @@ export async function LocationsPageContent({
       ...(loc.title?.[locale] ? { [locale]: loc.title[locale] } : {}),
     },
     description: {
-      en: loc.description?.en || "",
+      en: generateSeoDescription(loc.description?.en, 150, "en") || "",
       ...(loc.description?.[locale]
-        ? { [locale]: loc.description[locale] }
+        ? {
+            [locale]:
+              generateSeoDescription(loc.description[locale], 150, locale) ||
+              "",
+          }
         : {}),
     },
     best_time: {

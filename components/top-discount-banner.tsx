@@ -28,7 +28,8 @@ export function TopDiscountBanner({
                 className="flex items-center mx-8 drop-shadow-sm uppercase tracking-wide"
               >
                 <TicketPercent className="w-4 h-4 mr-2 opacity-80 christmas:text-[#f3d37a] christmas:opacity-100" />
-                {t("newsletter_badge")}: {d.name} / -
+                {t("newsletter_badge")}:{" "}
+                <span className="normal-case mx-1">{d.name}</span> / -
                 {Math.round(d.discount_percentage * 100)}%
               </span>
             ))}

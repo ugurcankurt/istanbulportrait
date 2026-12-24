@@ -9,17 +9,7 @@ import { z } from "zod";
 // LOCALE & STATUS ENUMS
 // =============================================
 
-export const localeSchema = z.enum([
-  "en",
-  "ar",
-  "ru",
-  "es",
-  "zh",
-  "fr",
-  "de",
-  "ro",
-  "tr",
-]);
+export const localeSchema = z.enum(["en", "ru", "es", "fr", "de", "ro"]);
 export const blogStatusSchema = z.enum(["draft", "published", "archived"]);
 
 // =============================================
@@ -67,14 +57,11 @@ export const blogFormSchema = z.object({
   is_featured: z.boolean().default(false),
   translations: z.object({
     en: blogTranslationInputSchema,
-    ar: blogTranslationInputSchema,
     ru: blogTranslationInputSchema,
     es: blogTranslationInputSchema,
-    zh: blogTranslationInputSchema,
     fr: blogTranslationInputSchema,
     de: blogTranslationInputSchema,
     ro: blogTranslationInputSchema,
-    tr: blogTranslationInputSchema,
   }),
   category_ids: z.array(z.string().uuid()).default([]),
   tag_ids: z.array(z.string().uuid()).default([]),
@@ -96,27 +83,6 @@ export const createBlogFormSchema = (t: any) =>
     is_featured: z.boolean().default(false),
     translations: z.object({
       en: z.object({
-        slug: z
-          .string()
-          .max(200, t("slug_max"))
-
-          .optional()
-          .or(z.literal("")),
-        title: z.string().min(1, t("title_required")).max(200, t("title_max")),
-        excerpt: z
-          .string()
-          .max(500, t("excerpt_max"))
-          .optional()
-          .or(z.literal("")),
-        content: z.string().min(1, t("content_required")),
-        meta_description: z
-          .string()
-          .max(500, t("excerpt_max"))
-          .optional()
-          .or(z.literal(""))
-          .nullable(),
-      }),
-      ar: z.object({
         slug: z
           .string()
           .max(200, t("slug_max"))
@@ -222,27 +188,6 @@ export const createBlogFormSchema = (t: any) =>
           .nullable(),
       }),
       ro: z.object({
-        slug: z
-          .string()
-          .max(200, t("slug_max"))
-
-          .optional()
-          .or(z.literal("")),
-        title: z.string().min(1, t("title_required")).max(200, t("title_max")),
-        excerpt: z
-          .string()
-          .max(500, t("excerpt_max"))
-          .optional()
-          .or(z.literal("")),
-        content: z.string().min(1, t("content_required")),
-        meta_description: z
-          .string()
-          .max(500, t("excerpt_max"))
-          .optional()
-          .or(z.literal(""))
-          .nullable(),
-      }),
-      tr: z.object({
         slug: z
           .string()
           .max(200, t("slug_max"))
@@ -300,14 +245,11 @@ export const categoryFormSchema = z.object({
   sort_order: z.number().int().min(0).default(0),
   translations: z.object({
     en: categoryTranslationInputSchema,
-    ar: categoryTranslationInputSchema,
     ru: categoryTranslationInputSchema,
     es: categoryTranslationInputSchema,
-    zh: categoryTranslationInputSchema,
     fr: categoryTranslationInputSchema,
     de: categoryTranslationInputSchema,
     ro: categoryTranslationInputSchema,
-    tr: categoryTranslationInputSchema,
   }),
 });
 
@@ -325,14 +267,6 @@ export const createCategoryFormSchema = (t: any) =>
     sort_order: z.number().int().min(0).default(0),
     translations: z.object({
       en: z.object({
-        name: z.string().min(1, t("name_required")).max(100, t("name_max")),
-        description: z
-          .string()
-          .max(500, t("description_max"))
-          .optional()
-          .or(z.literal("")),
-      }),
-      ar: z.object({
         name: z.string().min(1, t("name_required")).max(100, t("name_max")),
         description: z
           .string()
@@ -373,14 +307,6 @@ export const createCategoryFormSchema = (t: any) =>
           .or(z.literal("")),
       }),
       ro: z.object({
-        name: z.string().min(1, t("name_required")).max(100, t("name_max")),
-        description: z
-          .string()
-          .max(500, t("description_max"))
-          .optional()
-          .or(z.literal("")),
-      }),
-      tr: z.object({
         name: z.string().min(1, t("name_required")).max(100, t("name_max")),
         description: z
           .string()
@@ -411,14 +337,11 @@ export const tagFormSchema = z.object({
 
   translations: z.object({
     en: tagTranslationInputSchema,
-    ar: tagTranslationInputSchema,
     ru: tagTranslationInputSchema,
     es: tagTranslationInputSchema,
-    zh: tagTranslationInputSchema,
     fr: tagTranslationInputSchema,
     de: tagTranslationInputSchema,
     ro: tagTranslationInputSchema,
-    tr: tagTranslationInputSchema,
   }),
 });
 
@@ -430,9 +353,6 @@ export const createTagFormSchema = (t: any) =>
 
     translations: z.object({
       en: z.object({
-        name: z.string().min(1, t("name_required")).max(50, t("name_max")),
-      }),
-      ar: z.object({
         name: z.string().min(1, t("name_required")).max(50, t("name_max")),
       }),
       ru: z.object({
@@ -448,9 +368,6 @@ export const createTagFormSchema = (t: any) =>
         name: z.string().min(1, t("name_required")).max(50, t("name_max")),
       }),
       ro: z.object({
-        name: z.string().min(1, t("name_required")).max(50, t("name_max")),
-      }),
-      tr: z.object({
         name: z.string().min(1, t("name_required")).max(50, t("name_max")),
       }),
     }),

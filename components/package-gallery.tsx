@@ -177,14 +177,11 @@ export function PackageGallery({
   const direction = getTextDirection(locale);
   const photoWordByLocale: Record<string, string> = {
     en: "Photo",
-    tr: "Fotoğraf",
     de: "Foto",
     fr: "Photo",
     es: "Foto",
     ru: "Фото",
-    ar: "صورة",
     ro: "Fotografie",
-    zh: "照片",
   };
   const photoWord = photoWordByLocale[locale] || "Photo";
 

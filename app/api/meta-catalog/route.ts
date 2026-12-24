@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { routing } from "@/i18n/routing";
 import { discountService } from "@/lib/discount-service";
 import { packagesService } from "@/lib/packages-service";
 import { pagesContentService } from "@/lib/pages-content-service";
@@ -16,20 +17,22 @@ export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
-  const locale = searchParams.get("locale") || "en";
+  const rawLocale = (searchParams.get("locale") || "en").toLowerCase();
+  const locale = routing.locales.includes(
+    rawLocale as (typeof routing.locales)[number],
+  )
+    ? rawLocale
+    : "en";
   const format = searchParams.get("format") || "xml";
 
   // Location translation mapping for the catalog images
   const locationTranslations: Record<string, string> = {
-    tr: "İstanbul, Türkiye",
     en: "Istanbul, Turkey",
     ru: "Стамбул, Турция",
     es: "Estambul, Turquía",
     de: "Istanbul, Türkei",
     fr: "Istanbul, Turquie",
     ro: "Istanbul, Turcia",
-    ar: "إسطنبول، تركيا",
-    zh: "伊斯坦布尔，土耳其",
   };
   const location = locationTranslations[locale] || "Istanbul, Turkey";
 
@@ -96,14 +99,11 @@ export async function GET(request: Request) {
 
   if (format === "csv") {
     const localeToOverride: Record<string, string> = {
-      tr: "tr_TR",
       ru: "ru_RU",
       es: "es_XX",
       de: "de_DE",
       fr: "fr_XX",
       ro: "ro_RO",
-      ar: "ar_AR",
-      zh: "zh_CN",
       en: "en_XX",
     };
 

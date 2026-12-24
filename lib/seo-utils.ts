@@ -100,6 +100,13 @@ export function getBaseUrl(overrideUrl?: string | null) {
   return "https://istanbulportrait.com";
 }
 
+/**
+ * Maps internal locale codes to BCP 47 / Google Search Central hreflang codes.
+ */
+export function toHreflangCode(locale: string): string {
+  return locale;
+}
+
 // ----------------------------------------------------
 // CORE SEO HELPERS
 // ----------------------------------------------------
@@ -139,36 +146,38 @@ export function formatPageTitle(
 
 /**
  * Strips HTML tags and markdown formatting, and truncates cleanly for SEO meta description.
- * Respects natural sentence boundaries (. ! ? 。 ！ ？ ؟) so descriptions don't end mid-sentence with '...'.
- * Safely handles CJK (Chinese) without whitespace requirements (max 80 chars for CJK, 155 for others).
+ * Respects natural sentence boundaries (. ! ?) so descriptions don't end mid-sentence with '...'.
  */
 export function generateSeoDescription(
   content: string | null | undefined,
   maxLength = 155,
-  locale?: string,
+  _locale?: string,
 ): string | null {
   if (!content) return null;
 
   // 1. Remove HTML tags
   let cleanText = content.replace(/<[^>]*>?/gm, " ");
-  // 2. Remove markdown formatting markers (links, headings, bold, italics)
+  // 2. Remove markdown formatting syntax while preserving literal '#1' and '(parentheses)'
+  cleanText = cleanText.replace(/!\[([^\]]*)\]\([^)]+\)/g, "$1");
   cleanText = cleanText.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");
-  cleanText = cleanText.replace(/[#*_~`>[\]()]/g, " ");
-  // 3. Normalize whitespaces
-  cleanText = cleanText.replace(/\s+/g, " ").trim();
+  cleanText = cleanText.replace(/(^|\s)#{1,6}\s+/gm, "$1");
+  cleanText = cleanText.replace(/^>\s*/gm, "");
+  cleanText = cleanText.replace(/[*_~`]+/g, "");
+  // 3. Normalize whitespace and collapse stray space before punctuation
+  cleanText = cleanText
+    .replace(/\s+([,.;:!?])/g, "$1")
+    .replace(/\s+/g, " ")
+    .trim();
 
   if (!cleanText) return null;
 
-  const isCJK = locale === "zh" || /[\u4e00-\u9fa5]/.test(cleanText);
-  const effectiveMax = isCJK ? Math.min(maxLength, 80) : maxLength;
+  if (cleanText.length <= maxLength) return cleanText;
 
-  if (cleanText.length <= effectiveMax) return cleanText;
-
-  const truncated = cleanText.substring(0, effectiveMax);
+  const truncated = cleanText.substring(0, maxLength);
 
   // Look for natural sentence boundary in the latter half of the allowable length
-  const minSentencePos = Math.floor(effectiveMax * 0.45);
-  const sentenceTerminators = isCJK ? /[。！？]/g : /[.!?؟]/g;
+  const minSentencePos = Math.floor(maxLength * 0.45);
+  const sentenceTerminators = /[.!?]/g;
   let lastSentenceEnd = -1;
   let match: RegExpExecArray | null;
 
@@ -182,12 +191,7 @@ export function generateSeoDescription(
     return truncated.substring(0, lastSentenceEnd).trim();
   }
 
-  // If no sentence end found, for CJK cut cleanly at effectiveMax
-  if (isCJK) {
-    return `${truncated.trim()}...`;
-  }
-
-  // For Latin and other space-delimited scripts, cut cleanly at last word boundary
+  // Cut cleanly at last word boundary
   const lastSpace = truncated.lastIndexOf(" ");
   if (lastSpace > minSentencePos) {
     return `${truncated.substring(0, lastSpace).trim()}...`;
@@ -197,7 +201,7 @@ export function generateSeoDescription(
 }
 
 /**
- * Fallback curated meta descriptions for core CMS pages when the subtitle is too short (<70 chars).
+ * Fallback curated meta descriptions for core CMS pages when the subtitle is too short (<75 chars).
  * Ensures search engines receive a rich 130-155 character description instead of a brief tagline.
  */
 export function enrichSeoDescription(
@@ -207,10 +211,8 @@ export function enrichSeoDescription(
   _siteName: string = "Istanbul Portrait",
 ): string {
   const cleaned = generateSeoDescription(rawDesc, 160, locale);
-  const isCJK = locale === "zh";
-  const minLength = isCJK ? 35 : 75;
 
-  if (cleaned && cleaned.length >= minLength) {
+  if (cleaned && cleaned.length >= 75) {
     return cleaned;
   }
 
@@ -218,77 +220,56 @@ export function enrichSeoDescription(
   const defaults: Record<string, Record<string, string>> = {
     home: {
       en: "Book a local Istanbul photographer for your Istanbul photoshoot. Private rooftops, flying dress, couples, proposals & family sessions with 48h delivery.",
-      tr: "İstanbul fotoğrafçısı ile profesyonel İstanbul fotoğraf çekimi rezerve edin. Özel teraslar, uçan elbise, çift ve aile çekimlerinde 48 saatte teslim.",
-      ar: "احجز مصور إسطنبول المحترف لجلسة تصوير مميزة في إسطنبول. أسطح خاصة، الفستان الطائر، للأزواج والعائلات مع تسليم سريع للصور خلال 48 ساعة.",
       ru: "Забронируйте фотосессию в Стамбуле с местным фотографом: крыши с видом на Босфор, летящее платье, пары и семьи. Готовые фото за 48 часов.",
       es: "Reserva tu fotógrafo en Estambul para una sesión de fotos única. Terrazas privadas, vestido volador, parejas y familias con entrega en 48 horas.",
-      zh: "预订伊斯坦布尔本地摄影师，开启伊斯坦布尔写真拍摄。私密天台、飞天裙、情侣、求婚及家庭摄影，48小时内交付精修大片。",
       fr: "Réservez votre photographe à Istanbul pour une séance photo sur mesure. Toits privés, robe volante, couples et familles avec livraison sous 48h.",
       de: "Buchen Sie Ihren Fotografen in Istanbul für unvergessliche Fotoshootings. Private Rooftops, Flying Dress, Paare & Familien – Lieferung in 48h.",
       ro: "Rezervă un fotograf local în Istanbul pentru ședința ta foto. Terase private, flying dress, cupluri și familii cu livrare rapidă în 48h.",
     },
     packages: {
       en: "Explore our Istanbul photoshoot packages and transparent EUR pricing. Rooftop sessions, flying dress, couples, families, and solo traveler shoots with 48h delivery.",
-      tr: "İstanbul profesyonel fotoğraf çekimi paketleri ve güncel EUR fiyatları. Çatı terası, uçan elbise, çift, aile ve evlilik teklifi çekimlerinde 48 saatte teslim.",
-      ar: "استكشف باقات جلسات التصوير الاحترافية في إسطنبول بأسعار شفافة. جلسات أسطح المنازل، الفستان الطائر، والأزواج مع تسليم سريع للصور.",
       ru: "Пакеты профессиональных фотосессий в Стамбуле: фотосессии на крыше, в летящем платье, для пар и семей. Прозрачные цены и быстрая передача фото.",
       es: "Descubre nuestros paquetes de sesiones de fotos en Estambul con precios transparentes. Sesiones en terrazas, vestido volador, parejas y familias.",
-      zh: "探索伊斯坦布尔专业摄影套餐与透明欧元价格。天台写真、飞天裙拍摄、情侣与家庭写真，48小时快速交付精修大片。",
       fr: "Découvrez nos forfaits de séances photo à Istanbul. Séances sur les toits, robe volante, couples et familles avec livraison rapide des photos.",
       de: "Entdecken Sie professionelle Fotoshooting-Pakete in Istanbul mit transparenten Preisen. Rooftop-Shootings, Flying Dress, Paare und Familien.",
       ro: "Descoperiți pachetele noastre de ședințe foto în Istanbul cu prețuri transparente. Ședințe pe acoperiș, flying dress, cupluri și familii.",
     },
     locations: {
       en: "Discover the best photo shoot locations in Istanbul. From Galata Tower and Ortaköy Mosque to Balat and rooftop views, find optimal times and photo tips.",
-      tr: "İstanbul'un en güzel fotoğraf çekim yerleri ve tarihi mekanları. Galata Kulesi, Ortaköy, Balat ve çatı teraslarında en iyi çekim saatleri ve rehberler.",
-      ar: "اكتشف أفضل أماكن جلسات التصوير في إسطنبول من برج غلطة وأورتاكوي إلى بالات والأسطح البانورامية مع نصائح التصوير وأوقات الإضاءة المثالية.",
       ru: "Лучшие локации для фотосессий в Стамбуле: Галатская башня, Ортакёй, Балат и крыши с видом на Босфор. Советы фотографа и идеальное время для съёмки.",
       es: "Las mejores ubicaciones para sesiones de fotos en Estambul: Torre de Gálata, mezquita de Ortaköy, Balat y terrazas con vistas al Bósforo.",
-      zh: "探索伊斯坦布尔绝佳摄影取景地：加拉塔石塔、奥塔科伊清真寺、巴拉特老街与博斯普鲁斯全景天台。",
       fr: "Les meilleurs lieux pour une séance photo à Istanbul: Tour de Galata, mosquée d'Ortaköy, Balat et toits avec vue sur le Bosphore.",
       de: "Die besten Foto-Spots in Istanbul: Galataturm, Ortaköy, Balat und Panoramadächer mit Blick auf den Bosporus. Tipps für das beste Licht.",
       ro: "Cele mai bune locații pentru ședințe foto în Istanbul: Turnul Galata, Moscheea Ortaköy, Balat și terase panoramice cu vedere la Bosfor.",
     },
     blog: {
       en: "Istanbul photography blog: insider tips on what to wear, best sunrise and sunset light spots, and travel inspiration from local portrait photographers.",
-      tr: "İstanbul fotoğrafçılık ve gezi rehberi: çekim için kıyafet önerileri, en iyi gün doğumu ve gün batımı ışık noktaları ve yerel fotoğrafçı tavsiyeleri.",
-      ar: "مدونة التصوير في إسطنبول: نصائح لاختيار الملابس، أفضل أوقات الإضاءة لشروق وغروب الشمس، وأفكار لجلسات تصوير مميزة من مصور محلي.",
       ru: "Блог о фотосессиях в Стамбуле: советы по выбору одежды, лучшие точки для съемки на рассвете и закате от местного профессионального фотографа.",
       es: "Blog de fotografía en Estambul: consejos de vestuario, mejores horas de luz al amanecer y atardecer, e inspiración para tus fotos de viaje.",
-      zh: "伊斯坦布尔摄影指南与旅行博客：穿搭建议、日出与日落最佳光线取景机位、本地摄影师独家实拍攻略。",
       fr: "Blog photo à Istanbul: conseils vestimentaires, meilleurs moments de lumière au lever et coucher du soleil, et astuces de photographes locaux.",
       de: "Istanbul Fotografie-Blog: Styling-Tipps, beste Zeiten für Sonnenaufgang und Sonnenuntergang sowie Fotoguides von lokalen Fotografen.",
       ro: "Blog de fotografie în Istanbul: sfaturi pentru ținute, cele mai bune momente de lumină la răsărit și apus, și ghiduri locale de călătorie.",
     },
     contact: {
       en: "Contact Istanbul Portrait to reserve your photoshoot date in Istanbul. Fast response on WhatsApp, transparent EUR pricing, and tailored photography sessions.",
-      tr: "İstanbul'da fotoğraf çekimi randevunuzu ayırtmak için iletişime geçin. WhatsApp üzerinden anında yanıt, şeffaf fiyatlar ve size özel çekim planı.",
-      ar: "تواصل مع إسطنبول بورتريت لحجز موعد جلسة التصوير الخاصة بك في إسطنبول. استجابة سريعة عبر واتساب وباقات مصممة خصيصاً لك.",
       ru: "Свяжитесь с Istanbul Portrait для бронирования фотосессии в Стамбуле. Быстрый ответ в WhatsApp, прозрачные цены и индивидуальный подход.",
       es: "Contacta con Istanbul Portrait para reservar tu sesión de fotos en Estambul. Respuesta rápida por WhatsApp y paquetes personalizados.",
-      zh: "联系伊斯坦布尔专业摄影工作室预约拍摄档期。支持微信与WhatsApp快速咨询，价格透明，按需定制专属行程。",
       fr: "Contactez Istanbul Portrait pour réserver votre séance photo à Istanbul. Réponse rapide sur WhatsApp et forfaits sur mesure.",
       de: "Kontaktieren Sie Istanbul Portrait für Ihr Fotoshooting in Istanbul. Schnelle Antwort via WhatsApp und maßgeschneiderte Shootings.",
       ro: "Contactați Istanbul Portrait pentru a rezerva data ședinței foto în Istanbul. Răspuns rapid pe WhatsApp și pachete personalizate.",
     },
     about: {
       en: "Meet Uğur Cankurt, your local Istanbul portrait photographer since 2011. 15 years of experience capturing rooftop, flying dress, couple, proposal & solo shoots.",
-      tr: "2011'den beri İstanbul'daki yerel profesyonel fotoğrafçınız Uğur Cankurt ile tanışın. 15 yıllık deneyimle rooftop, çift, evlilik teklifi ve portre çekimleri.",
-      ar: "تعرف على أوغور جانكورت، مصورك المحلي المحترف في إسطنبول منذ عام 2011. 15 عاماً من الخبرة في جلسات الأسطح، الفستان الطائر، الأزواج، العائلات والمنفردين.",
       ru: "Познакомьтесь с Угуром Джанкурт — местным фотографом в Стамбуле с 2011 года. 15 лет опыта съёмок на крышах, в летящем платье, для пар, предложений и семей.",
       es: "Conoce a Uğur Cankurt, tu fotógrafo local en Estambul desde 2011. 15 años de experiencia capturando azoteas, vestido volador, parejas, pedidas y familias.",
-      zh: "认识自2011年起深耕伊斯坦布尔的本地摄影师 Uğur Cankurt。15年人像摄影经验，专注私人天台、飞天裙、情侣、求婚及个人旅拍。",
       fr: "Rencontrez Uğur Cankurt, votre photographe local à Istanbul depuis 2011. 15 ans d'expérience en séances rooftop, robe volante, couples, demandes en mariage et familles.",
       de: "Lernen Sie Uğur Cankurt kennen, Ihren lokalen Fotografen in Istanbul seit 2011. 15 Jahre Erfahrung mit Rooftop-, Flying-Dress-, Paar-, Antrags- und Familien-Shootings.",
       ro: "Faceți cunoștință cu Uğur Cankurt, fotograful dvs. local din Istanbul din 2011. 15 ani de experiență în ședințe pe acoperiș, flying dress, cupluri și cereri în căsătorie.",
     },
     privacy: {
       en: "Istanbul Portrait Privacy Policy. Learn how we securely collect, use, and protect your personal information and booking details in full privacy compliance.",
-      tr: "Istanbul Portrait Gizlilik Politikası. Kişisel verilerinizin ve rezervasyon bilgilerinizin nasıl güvenle korunduğunu ve işlendiğini öğrenin.",
-      ar: "سياسة الخصوصية لموقع إسطنبول بورتريت. تعرف على كيفية حماية بياناتك الشخصية وتفاصيل حجزك وفقاً لأعلى معايير الأمان.",
       ru: "Политика конфиденциальности Istanbul Portrait. Узнайте, как мы защищаем и обрабатываем ваши персональные данные и информацию о бронировании.",
       es: "Política de Privacidad de Istanbul Portrait. Descubre cómo recopilamos y protegemos tus datos personales y detalles de reserva.",
-      zh: "伊斯坦布尔人像摄影网站隐私政策。了解我们如何妥善保护与合规处理您的个人隐私信息及预约订单数据。",
       fr: "Politique de confidentialité d'Istanbul Portrait. Découvrez comment nous protégeons vos données personnelles et informations de réservation.",
       de: "Datenschutzerklärung von Istanbul Portrait. Erfahren Sie, wie wir Ihre persönlichen Daten und Buchungsdetails sicher schützen.",
       ro: "Politica de confidențialitate Istanbul Portrait. Aflați cum colectăm și protejăm în siguranță datele dvs. personale și detaliile rezervării.",
@@ -341,11 +322,8 @@ export function constructOpenGraph(
 
   const ogLocaleMap: Record<string, string> = {
     en: "en_US",
-    ar: "ar_SA",
-    tr: "tr_TR",
     ru: "ru_RU",
     es: "es_ES",
-    zh: "zh_CN",
     fr: "fr_FR",
     de: "de_DE",
     ro: "ro_RO",
@@ -510,24 +488,53 @@ export function buildLocalBusinessSchema(
     currenciesAccepted: "EUR, USD, GBP, TRY, AED, CHF, CNY, RUB",
     knowsLanguage: [
       "English",
-      "Turkish",
-      "Arabic",
       "Russian",
       "Spanish",
-      "Chinese",
       "French",
       "German",
       "Romanian",
     ],
     areaServed: [
-      { "@type": "City", name: "Istanbul" },
-      { "@type": "Place", name: "Sultanahmet, Istanbul" },
-      { "@type": "Place", name: "Galata, Istanbul" },
-      { "@type": "Place", name: "Ortaköy, Istanbul" },
-      { "@type": "Place", name: "Balat, Istanbul" },
-      { "@type": "Place", name: "Süleymaniye, Istanbul" },
-      { "@type": "Place", name: "Karaköy, Istanbul" },
-      { "@type": "Place", name: "Bosphorus, Istanbul" },
+      {
+        "@type": "City",
+        name: "Istanbul",
+        sameAs: "https://www.wikidata.org/wiki/Q406",
+      },
+      {
+        "@type": "Place",
+        name: "Sultanahmet, Istanbul",
+        sameAs: "https://www.wikidata.org/wiki/Q2085271",
+      },
+      {
+        "@type": "Place",
+        name: "Galata, Istanbul",
+        sameAs: "https://www.wikidata.org/wiki/Q1010018",
+      },
+      {
+        "@type": "Place",
+        name: "Ortaköy, Istanbul",
+        sameAs: "https://www.wikidata.org/wiki/Q1020307",
+      },
+      {
+        "@type": "Place",
+        name: "Balat, Istanbul",
+        sameAs: "https://www.wikidata.org/wiki/Q804643",
+      },
+      {
+        "@type": "Place",
+        name: "Süleymaniye, Istanbul",
+        sameAs: "https://www.wikidata.org/wiki/Q159284",
+      },
+      {
+        "@type": "Place",
+        name: "Karaköy, Istanbul",
+        sameAs: "https://www.wikidata.org/wiki/Q1009998",
+      },
+      {
+        "@type": "Place",
+        name: "Bosphorus, Istanbul",
+        sameAs: "https://www.wikidata.org/wiki/Q35958",
+      },
     ],
     address: {
       "@type": "PostalAddress",
@@ -570,7 +577,17 @@ export function buildLocalBusinessSchema(
       },
       result: {
         "@type": "Reservation",
-        name: "Istanbul Photoshoot Reservation",
+        name:
+          (
+            {
+              en: "Istanbul Photoshoot Reservation",
+              ru: "Бронирование фотосессии в Стамбуле",
+              es: "Reserva de Sesión de Fotos en Estambul",
+              fr: "Réservation de Séance Photo à Istanbul",
+              de: "Fotoshooting-Reservierung in Istanbul",
+              ro: "Rezervare Ședință Foto în Istanbul",
+            } as Record<string, string>
+          )[locale || "en"] || "Istanbul Photoshoot Reservation",
       },
     },
     sameAs: getBrandSocialProfiles(settings),
@@ -587,11 +604,8 @@ export function buildLocalBusinessSchema(
     const parentSeg = packagesParentSlug || "packages";
     const catalogNameByLocale: Record<string, string> = {
       en: `${orgName} Photoshoot Packages`,
-      tr: `${orgName} Fotoğraf Çekimi Paketleri`,
-      ar: `باقات جلسات التصوير — ${orgName}`,
       ru: `Пакеты фотосессий — ${orgName}`,
       es: `Paquetes de Sesiones de Fotos — ${orgName}`,
-      zh: `${orgName} 摄影套餐`,
       fr: `Forfaits Shooting Photo — ${orgName}`,
       de: `${orgName} Fotoshooting-Pakete`,
       ro: `Pachete Ședințe Foto — ${orgName}`,
@@ -666,7 +680,11 @@ export function buildLocalBusinessSchema(
   return schema;
 }
 
-export function buildOrganizationSchema(settings: SiteSettings) {
+export function buildOrganizationSchema(
+  settings: SiteSettings,
+  locale?: string,
+  aboutSegment?: string,
+) {
   const imageUrl = resolveSchemaImage(
     settings.logo_url || settings.default_og_image_url,
   );
@@ -674,6 +692,9 @@ export function buildOrganizationSchema(settings: SiteSettings) {
   const orgName =
     settings.organization_name || settings.site_name || "Istanbul Portrait";
   const orgId = `${baseUrl}/#organization`;
+  const founderUrl = normalizeSchemaUrl(
+    `${baseUrl}/${locale || "en"}/${aboutSegment || "about"}`,
+  );
 
   return {
     "@context": "https://schema.org",
@@ -701,8 +722,22 @@ export function buildOrganizationSchema(settings: SiteSettings) {
           "@type": "Person",
           "@id": `${baseUrl}/#founder`,
           name: settings.founder_name,
-          url: `${baseUrl}/en/about`,
-          sameAs: getBrandSocialProfiles(settings),
+          jobTitle: "Founder & Lead Portrait Photographer",
+          description:
+            "Founder & lead local Istanbul photographer since 2011. With 15 years of on-the-ground experience across Süleymaniye rooftops, Sultanahmet, Galata, and the Bosphorus, crafting natural editorial portraits for travelers, couples, and proposals.",
+          knowsAbout: [
+            "Portrait Photography",
+            "Istanbul Photoshoot",
+            "Rooftop Photography",
+            "Flying Dress Photography",
+            "Couple Photography",
+            "Proposal Photography",
+          ],
+          url: founderUrl,
+          worksFor: {
+            "@type": "Organization",
+            "@id": orgId,
+          },
           ...(settings.founder_image_url
             ? {
                 image: resolveSchemaImage(settings.founder_image_url),
@@ -718,11 +753,8 @@ export function buildOrganizationSchema(settings: SiteSettings) {
       email: settings.contact_email,
       availableLanguage: [
         "English",
-        "Turkish",
-        "Arabic",
         "Russian",
         "Spanish",
-        "Chinese",
         "French",
         "German",
         "Romanian",
@@ -810,6 +842,7 @@ export function buildServiceSchema({
     areaServed: {
       "@type": "City",
       name: "Istanbul",
+      sameAs: "https://www.wikidata.org/wiki/Q406",
     },
     provider: {
       "@type": ["LocalBusiness", "ProfessionalService"],
@@ -999,6 +1032,24 @@ export function buildBreadcrumbSchema(
   };
 }
 
+const ISTANBUL_LANDMARK_WIKIDATA: Array<[string, string]> = [
+  ["hagia-sophia", "https://www.wikidata.org/wiki/Q12506"],
+  ["blue-mosque", "https://www.wikidata.org/wiki/Q43412"],
+  ["galata", "https://www.wikidata.org/wiki/Q386996"],
+  ["ortakoy", "https://www.wikidata.org/wiki/Q667621"],
+  ["balat", "https://www.wikidata.org/wiki/Q804643"],
+  ["suleymaniye", "https://www.wikidata.org/wiki/Q159284"],
+  ["bosphorus", "https://www.wikidata.org/wiki/Q35958"],
+  ["basilica-cistern", "https://www.wikidata.org/wiki/Q216420"],
+  ["dolmabahce", "https://www.wikidata.org/wiki/Q193632"],
+  ["grand-bazaar", "https://www.wikidata.org/wiki/Q201469"],
+  ["istiklal", "https://www.wikidata.org/wiki/Q660398"],
+  ["karakoy", "https://www.wikidata.org/wiki/Q1009998"],
+  ["arnavutkoy", "https://www.wikidata.org/wiki/Q693860"],
+  ["kuzguncuk", "https://www.wikidata.org/wiki/Q1794695"],
+  ["sultanahmet", "https://www.wikidata.org/wiki/Q2085271"],
+];
+
 export function buildTouristAttractionSchema({
   name,
   description,
@@ -1007,6 +1058,7 @@ export function buildTouristAttractionSchema({
   lng,
   url,
   inLanguage,
+  slug,
 }: {
   name: string;
   description: string | null;
@@ -1015,9 +1067,15 @@ export function buildTouristAttractionSchema({
   lng?: number;
   url?: string;
   inLanguage?: string;
+  slug?: string;
 }) {
   const schemaImageUrl = resolveSchemaImage(image);
   const canonicalUrl = url ? normalizeSchemaUrl(url) : undefined;
+  const baseUrl = getBaseUrl();
+  const normalizedSlug = (slug || name || "").toLowerCase();
+  const wikidataMatch = ISTANBUL_LANDMARK_WIKIDATA.find(([token]) =>
+    normalizedSlug.includes(token),
+  )?.[1];
 
   return {
     "@context": "https://schema.org",
@@ -1026,13 +1084,27 @@ export function buildTouristAttractionSchema({
       ? {
           "@type": "WebPage",
           "@id": canonicalUrl,
+          publisher: {
+            "@type": "Organization",
+            "@id": `${baseUrl}/#organization`,
+          },
+          mentions: {
+            "@type": ["LocalBusiness", "ProfessionalService"],
+            "@id": `${baseUrl}/#localbusiness`,
+          },
         }
       : undefined,
     name,
     ...(inLanguage ? { inLanguage } : {}),
     description: description || undefined,
-    url: canonicalUrl || getBaseUrl(),
+    url: canonicalUrl || baseUrl,
     image: schemaImageUrl || undefined,
+    ...(wikidataMatch ? { sameAs: wikidataMatch } : {}),
+    containedInPlace: {
+      "@type": "City",
+      name: "Istanbul",
+      sameAs: "https://www.wikidata.org/wiki/Q406",
+    },
     geo:
       lat && lng
         ? {

@@ -20,17 +20,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { WebpImageUploader } from "@/components/ui/webp-image-uploader";
 import { defaultSettings, type SiteSettings } from "@/lib/settings-service";
 
-const SUPPORTED_LOCALES = [
-  "en",
-  "ar",
-  "ru",
-  "es",
-  "zh",
-  "de",
-  "fr",
-  "ro",
-  "tr",
-];
+const SUPPORTED_LOCALES = ["en", "ru", "es", "de", "fr", "ro"];
 
 export default function SettingsPage() {
   const [settings, setSettings] = useState<SiteSettings>(defaultSettings);

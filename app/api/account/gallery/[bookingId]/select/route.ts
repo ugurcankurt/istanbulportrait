@@ -71,11 +71,7 @@ export async function POST(
         .single();
       const featuresObj = (pkgData as any)?.features || {};
       const featuresList =
-        featuresObj.en ||
-        featuresObj.tr ||
-        featuresObj.ru ||
-        featuresObj.ar ||
-        Object.values(featuresObj)[0];
+        featuresObj.en || featuresObj.ru || Object.values(featuresObj)[0];
       if (Array.isArray(featuresList) && featuresList.length > 0) {
         maxSelections = extractPhotosCount(featuresList);
       }

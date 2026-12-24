@@ -78,42 +78,24 @@ export default async function proxy(request: NextRequest) {
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
       {
         cookies: {
-          get(name: string) {
-            return request.cookies.get(name)?.value;
+          getAll() {
+            return request.cookies.getAll();
           },
-          set(name: string, value: string, options: any) {
-            request.cookies.set({
-              name,
-              value,
-              ...options,
-            });
+          setAll(cookiesToSet, headers) {
+            for (const { name, value } of cookiesToSet) {
+              request.cookies.set(name, value);
+            }
             response = NextResponse.next({
-              request: {
-                headers: request.headers,
-              },
+              request,
             });
-            response.cookies.set({
-              name,
-              value,
-              ...options,
-            });
-          },
-          remove(name: string, options: any) {
-            request.cookies.set({
-              name,
-              value: "",
-              ...options,
-            });
-            response = NextResponse.next({
-              request: {
-                headers: request.headers,
-              },
-            });
-            response.cookies.set({
-              name,
-              value: "",
-              ...options,
-            });
+            for (const { name, value, options } of cookiesToSet) {
+              response.cookies.set(name, value, options);
+            }
+            if (headers) {
+              for (const [key, value] of Object.entries(headers)) {
+                response.headers.set(key, value);
+              }
+            }
           },
         },
       },
@@ -178,12 +160,112 @@ export default async function proxy(request: NextRequest) {
     return applyAttributionCookies(NextResponse.redirect(url, 308));
   }
 
-  // Canonicalize uppercase locale prefixes (e.g. /EN, /TR/about -> /en, /tr/about) to 308
+  // Consolidate sunset locales (tr, ar, zh) to canonical English marketplace hubs in a single 308 hop
+  const sunsetMatch = pathname.match(/^\/(tr|ar|zh)(\/.*)?$/i);
+  if (sunsetMatch) {
+    const restPath = sunsetMatch[2] || "";
+    const rawSeg = restPath.replace(/^\/+/, "").split("/")[0] || "";
+    let decodedSeg = rawSeg.toLowerCase();
+    try {
+      decodedSeg = decodeURIComponent(rawSeg).trim().toLowerCase();
+    } catch {}
+
+    let targetPath = "/en";
+    if (decodedSeg) {
+      if (
+        decodedSeg === "packages" ||
+        decodedSeg === "paketler" ||
+        decodedSeg === "baqat" ||
+        decodedSeg === "taocan" ||
+        decodedSeg === "الباقات" ||
+        decodedSeg === "باقات" ||
+        decodedSeg === "套餐" ||
+        decodedSeg.startsWith("istanbul-fotograf-cekimi-paketleri") ||
+        decodedSeg.startsWith("istanbul-photoshoot-packages")
+      ) {
+        targetPath = "/en/packages";
+      } else if (
+        decodedSeg === "locations" ||
+        decodedSeg === "mekanlar" ||
+        decodedSeg === "lokasyonlar" ||
+        decodedSeg === "amakin" ||
+        decodedSeg === "didian" ||
+        decodedSeg === "المواقع" ||
+        decodedSeg === "مواقع" ||
+        decodedSeg === "أماكن" ||
+        decodedSeg === "地点"
+      ) {
+        targetPath = "/en/locations";
+      } else if (
+        decodedSeg === "blog" ||
+        decodedSeg === "المدونة" ||
+        decodedSeg === "مدونة" ||
+        decodedSeg === "博客"
+      ) {
+        targetPath = "/en/blog";
+      } else if (
+        decodedSeg === "about" ||
+        decodedSeg === "hakkimizda" ||
+        decodedSeg === "man-nahnu" ||
+        decodedSeg === "guanyu" ||
+        decodedSeg === "من-نحن" ||
+        decodedSeg === "حول" ||
+        decodedSeg === "关于我们" ||
+        decodedSeg === "关于"
+      ) {
+        targetPath = "/en/about";
+      } else if (
+        decodedSeg === "contact" ||
+        decodedSeg === "iletisim" ||
+        decodedSeg === "ittisal" ||
+        decodedSeg === "lianxi" ||
+        decodedSeg === "اتصل-بنا" ||
+        decodedSeg === "اتصل" ||
+        decodedSeg === "联系我们" ||
+        decodedSeg === "联系"
+      ) {
+        targetPath = "/en/contact";
+      } else if (
+        decodedSeg === "privacy" ||
+        decodedSeg === "privacy-policy" ||
+        decodedSeg === "gizlilik" ||
+        decodedSeg === "gizlilik-politikasi" ||
+        decodedSeg === "gizlilik-politikası" ||
+        decodedSeg === "khususiya" ||
+        decodedSeg === "yinsi" ||
+        decodedSeg === "الخصوصية" ||
+        decodedSeg === "سياسة-الخصوصية" ||
+        decodedSeg === "隐私政策" ||
+        decodedSeg === "隐私"
+      ) {
+        targetPath = "/en/privacy";
+      } else if (
+        decodedSeg === "checkout" ||
+        decodedSeg === "odeme" ||
+        decodedSeg === "الدفع" ||
+        decodedSeg === "dafa" ||
+        decodedSeg === "结算" ||
+        decodedSeg === "jiesuan"
+      ) {
+        targetPath = "/en/checkout";
+      } else if (decodedSeg === "account") {
+        targetPath = `/en${restPath}`;
+      }
+    }
+
+    const redirectUrl = new URL(
+      `${targetPath}${request.nextUrl.search}`,
+      request.url,
+    );
+    return applyAttributionCookies(NextResponse.redirect(redirectUrl, 308));
+  }
+
+  // Canonicalize uppercase locale prefixes (e.g. /EN, /DE/about -> /en, /de/about) to 308
   const upperMatch = pathname.match(/^\/([A-Za-z]{2})(\/.*)?$/);
   if (upperMatch) {
     const loc = upperMatch[1];
     const lowerLoc = loc.toLowerCase();
-    const validLocales = ["en", "tr", "ar", "ru", "es", "zh", "fr", "de", "ro"];
+    const validLocales = ["en", "ru", "es", "fr", "de", "ro"];
     if (loc !== lowerLoc && validLocales.includes(lowerLoc)) {
       const url = request.nextUrl.clone();
       url.pathname = `/${lowerLoc}${upperMatch[2] || ""}`;
@@ -193,9 +275,7 @@ export default async function proxy(request: NextRequest) {
 
   // Canonicalize legacy Romanized checkout URLs to native-script checkout paths (308 Permanent Redirect)
   const legacyCheckoutRedirects: Record<string, string> = {
-    "/ar/dafa": "/ar/الدفع",
     "/ru/oplata": "/ru/оплата",
-    "/zh/jiesuan": "/zh/结算",
   };
   const normalizedPath =
     pathname.length > 1 ? pathname.replace(/\/$/, "") : pathname;

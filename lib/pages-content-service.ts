@@ -12,14 +12,11 @@ export { CORE_PAGE_LOCALIZED_SLUGS, LEGACY_CORE_PAGE_SLUGS };
 
 export interface PageTranslations {
   en: string;
-  ar?: string;
   ru?: string;
   es?: string;
-  zh?: string;
   de?: string;
   fr?: string;
   ro?: string;
-  tr?: string;
   [key: string]: string | undefined;
 }
 
@@ -60,7 +57,7 @@ const getSupabaseClient = () => {
   return serverSupabaseClient;
 };
 
-const NON_LATIN_LOCALES = new Set(["ar", "ru", "zh"]);
+const NON_LATIN_LOCALES = new Set(["ru"]);
 
 function normalizeCoreSlugVariant(value: string): string {
   return value

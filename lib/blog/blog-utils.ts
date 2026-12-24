@@ -342,14 +342,11 @@ export function formatBlogDate(
 
   const localeMap: Record<Locale, string> = {
     en: "en-US",
-    ar: "ar-EG",
     ru: "ru-RU",
     es: "es-ES",
-    zh: "zh-CN",
     fr: "fr-FR",
     de: "de-DE",
     ro: "ro-RO",
-    tr: "tr-TR",
   };
 
   return dateObj.toLocaleDateString(localeMap[locale] || "en-US", {

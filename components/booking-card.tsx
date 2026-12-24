@@ -245,10 +245,7 @@ export function BookingCard({
     const formattedDate = selectedDate
       ? format(selectedDate, "PPP", { locale: dateFnsLocale })
       : "";
-    const isTr = dateFnsLocale?.code?.startsWith("tr");
-    const msg = isTr
-      ? `Merhaba, ${packageDisplayName} paketi için ${formattedDate} tarihi ve ${selectedTime} saati uygun mu? Bilgi almak istiyorum.`
-      : `Hi! I would like to inquire about the ${packageDisplayName} package on ${formattedDate} at ${selectedTime}. Is it available?`;
+    const msg = `Hi! I would like to inquire about the ${packageDisplayName} package on ${formattedDate} at ${selectedTime}. Is it available?`;
 
     const encoded = encodeURIComponent(msg);
     const number = (whatsappNumber || "905367093724").replace(/[^\d]/g, "");
@@ -618,11 +615,7 @@ export function BookingCard({
                                   disabled={isBlocked || isLoadingSlots}
                                 >
                                   {isBlocked ? (
-                                    dateFnsLocale?.code?.startsWith("tr") ? (
-                                      "Dolu"
-                                    ) : (
-                                      "Reserved"
-                                    )
+                                    "Reserved"
                                   ) : (
                                     <span className="flex items-center gap-1.5">
                                       {time}
@@ -652,9 +645,9 @@ export function BookingCard({
         {/* Add-ons Selector */}
         {availableAddons && availableAddons.length > 0 && setSelectedAddons && (
           <div className="space-y-3 pt-4 border-t border-border/50">
-            <h4 className="text-sm font-bold text-foreground">
+            <p className="text-sm font-bold text-foreground">
               {tCheckout("form.addons") || "Add-ons"}
-            </h4>
+            </p>
             <div className="space-y-2">
               {availableAddons.map((addon) => {
                 const addonPrice = Number(addon.price);
