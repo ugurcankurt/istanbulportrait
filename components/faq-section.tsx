@@ -18,7 +18,7 @@ export function FAQSection({ header, dynamicFaqs }: FAQSectionProps) {
   }
 
   return (
-    <section className="py-8 sm:py-10 bg-gradient-to-b from-muted/20 to-background">
+    <section className="py-12 sm:py-16 bg-gradient-to-b from-muted/20 to-background">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         {header}
 
@@ -31,7 +31,7 @@ export function FAQSection({ header, dynamicFaqs }: FAQSectionProps) {
                     {faq.question}
                   </span>
                 </AccordionTrigger>
-                <AccordionContent className="text-muted-foreground font-light text-sm sm:text-base leading-relaxed pb-4 sm:pb-6">
+                <AccordionContent className="text-muted-foreground text-base leading-relaxed max-w-3xl pb-4 sm:pb-6">
                   <p>{faq.answer}</p>
                 </AccordionContent>
               </AccordionItem>

@@ -39,6 +39,17 @@ export function LocationCard({
 
   const baseHref = `/${locale}/${parentSlug || "locations"}/${dynamicSlug}`;
 
+  const locationAltSuffixByLocale: Record<string, string> = {
+    en: "Istanbul photoshoot location",
+    de: "Fotoshooting-Ort in Istanbul",
+    fr: "Lieu de séance photo à Istanbul",
+    es: "Lugar de sesión de fotos en Estambul",
+    ru: "Локация для фотосессии в Стамбуле",
+    ro: "Locație ședință foto în Istanbul",
+  };
+  const locationAltSuffix =
+    locationAltSuffixByLocale[locale] || locationAltSuffixByLocale.en;
+
   return (
     <div className="h-full cursor-pointer">
       <Link href={baseHref} prefetch={true} className="block group h-full">
@@ -48,7 +59,7 @@ export function LocationCard({
             {location.cover_image && (
               <Image
                 src={location.cover_image}
-                alt={dynamicTitle}
+                alt={`${dynamicTitle} — ${locationAltSuffix}`}
                 fill
                 className="object-cover object-center transition-transform duration-500 hover:scale-110"
                 style={{ viewTransitionName: `location-cover-${dynamicSlug}` }}
@@ -75,7 +86,7 @@ export function LocationCard({
                   <Badge
                     key={tag}
                     variant="secondary"
-                    className="bg-background/85 backdrop-blur-md text-foreground border-border/50 text-[10px] sm:text-xs font-medium px-2 py-0.5 shadow-sm capitalize"
+                    className="bg-background/85 backdrop-blur-md text-foreground border-border/50 text-xs sm:text-xs font-medium px-2 py-0.5 shadow-sm capitalize"
                   >
                     {tag.replace(/-/g, " ")}
                   </Badge>
@@ -84,7 +95,7 @@ export function LocationCard({
 
             {/* Best Time Badge - Top Right */}
             <div className="absolute top-2 sm:top-3 right-2 sm:right-3">
-              <Badge className="bg-primary/95 hover:bg-primary text-primary-foreground text-[10px] sm:text-xs font-medium shadow-lg">
+              <Badge className="bg-primary/95 hover:bg-primary text-primary-foreground text-xs sm:text-xs font-medium shadow-lg">
                 <Clock className="w-3 h-3 mr-1" />
                 {dynamicBestTime}
               </Badge>
@@ -101,13 +112,13 @@ export function LocationCard({
           {/* Content */}
           <CardContent className="p-3 sm:p-4">
             {/* Description */}
-            <p className="text-xs sm:text-sm text-muted-foreground/90 font-light leading-relaxed line-clamp-2 mb-3 min-h-[2.5rem] sm:min-h-[2.75rem]">
+            <p className="text-xs sm:text-sm text-muted-foreground/90 leading-relaxed line-clamp-2 mb-3 min-h-[2.5rem] sm:min-h-[2.75rem]">
               {dynamicDesc}
             </p>
 
             {/* Footer */}
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3 text-[10px] sm:text-xs text-muted-foreground">
+              <div className="flex items-center gap-3 text-xs sm:text-xs text-muted-foreground">
                 <div className="flex items-center gap-1">
                   <MapPin className="w-3 h-3 text-primary/70" />
                   <span>

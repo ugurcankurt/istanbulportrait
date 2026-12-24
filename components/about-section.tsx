@@ -123,20 +123,17 @@ export function AboutSection({
   ];
 
   return (
-    <section className="py-8 sm:py-12 bg-gradient-to-b from-background to-muted/20">
+    <section className="py-12 sm:py-16 bg-gradient-to-b from-background to-muted/20">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         {/* Main Content */}
         <div className="grid lg:grid-cols-2 gap-8 sm:gap-12 lg:gap-16 items-center mx-auto mb-12 sm:mb-16 lg:mb-20">
           {/* Image */}
           <div className="relative">
-            <div className="relative aspect-[4/5] rounded-[2.5rem] border-[0.5px] border-border/50 shadow-md overflow-hidden bg-muted flex flex-col items-center justify-center">
+            <div className="relative aspect-[4/5] rounded-3xl border border-border/50 shadow-md overflow-hidden bg-muted flex flex-col items-center justify-center">
               {!imgError && (dbPage?.cover_image || founderImageUrl) ? (
                 <Image
                   src={dbPage?.cover_image || founderImageUrl || ""}
-                  alt={
-                    dbPage?.title?.[locale] ||
-                    "Uğur Cankurt - Professional Istanbul Photographer"
-                  }
+                  alt="Uğur Cankurt — Professional Istanbul Photographer"
                   fill
                   className="object-cover"
                   preload
@@ -160,7 +157,7 @@ export function AboutSection({
           {/* Content */}
           <div className="space-y-4 sm:space-y-6">
             <div className="space-y-3">
-              <p className="text-muted-foreground/90 font-light text-base md:text-lg lg:text-xl leading-relaxed lg:leading-loose whitespace-pre-wrap">
+              <p className="text-muted-foreground/90 text-base md:text-lg lg:text-xl leading-relaxed lg:leading-loose whitespace-pre-wrap">
                 {dynAbout?.description?.[locale] || tabout("description")}
               </p>
             </div>
@@ -199,9 +196,9 @@ export function AboutSection({
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 lg:gap-8 mx-auto mb-12 sm:mb-16 lg:mb-20">
           {stats.map((stat, i) => (
             <div key={`stat-${stat.label}-${i}`} className="group">
-              <Card className="text-center p-6 sm:p-8 lg:p-10 rounded-[2rem] border border-white/20 dark:border-white/10 shadow-lg transition-all duration-500 hover:shadow-xl hover:border-primary/30 bg-background/40 backdrop-blur-2xl">
+              <Card className="text-center p-6 sm:p-8 lg:p-10 rounded-3xl border border-white/20 dark:border-white/10 shadow-lg transition-all duration-500 hover:shadow-xl hover:border-primary/30 bg-background/40 backdrop-blur-2xl">
                 <CardContent className="p-0">
-                  <div className="w-14 h-14 sm:w-16 sm:h-16 mx-auto mb-4 sm:mb-6 rounded-[1.5rem] bg-primary/5 border-[0.5px] border-primary/20 shadow-sm flex items-center justify-center transition-transform duration-500 group-hover:scale-110">
+                  <div className="w-14 h-14 sm:w-16 sm:h-16 mx-auto mb-4 sm:mb-6 rounded-[1.5rem] bg-primary/5 border border-primary/20 shadow-sm flex items-center justify-center transition-transform duration-500 group-hover:scale-110">
                     <stat.icon className="w-6 h-6 sm:w-7 sm:h-7 lg:w-8 lg:h-8 text-primary" />
                   </div>
                   <div className="text-3xl sm:text-4xl lg:text-5xl font-serif font-semibold text-primary mb-2 tracking-tight">
@@ -223,15 +220,15 @@ export function AboutSection({
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8">
             {highlights.map((highlight, i) => (
               <div key={`highlight-${highlight.title}-${i}`} className="group">
-                <Card className="text-center p-6 sm:p-8 rounded-[2rem] border border-white/20 dark:border-white/10 shadow-lg transition-all duration-500 hover:shadow-xl hover:border-primary/30 bg-background/40 backdrop-blur-2xl h-full flex flex-col justify-center">
+                <Card className="text-center p-6 sm:p-8 rounded-3xl border border-white/20 dark:border-white/10 shadow-lg transition-all duration-500 hover:shadow-xl hover:border-primary/30 bg-background/40 backdrop-blur-2xl h-full flex flex-col justify-center">
                   <CardContent className="p-0 flex flex-col items-center flex-1">
-                    <div className="w-12 h-12 sm:w-14 sm:h-14 mx-auto mb-4 sm:mb-6 rounded-2xl bg-primary/5 border-[0.5px] border-primary/20 shadow-sm flex items-center justify-center transition-transform duration-500 group-hover:scale-110">
+                    <div className="w-12 h-12 sm:w-14 sm:h-14 mx-auto mb-4 sm:mb-6 rounded-2xl bg-primary/5 border border-primary/20 shadow-sm flex items-center justify-center transition-transform duration-500 group-hover:scale-110">
                       <highlight.icon className="w-5 h-5 sm:w-6 sm:h-6 text-primary" />
                     </div>
                     <h3 className="text-lg sm:text-xl font-serif font-normal tracking-tight mb-2 sm:mb-3">
                       {highlight.title}
                     </h3>
-                    <p className="text-muted-foreground font-light text-xs sm:text-sm leading-relaxed">
+                    <p className="text-muted-foreground text-xs sm:text-sm leading-relaxed">
                       {highlight.description}
                     </p>
                   </CardContent>
@@ -243,7 +240,7 @@ export function AboutSection({
 
         {/* CTA */}
         <div className="text-center mt-12 sm:mt-16 lg:mt-20">
-          <div className="border-[0.5px] border-border/50 bg-primary/5 shadow-sm rounded-[2rem] lg:rounded-[3rem] p-10 sm:p-12 lg:p-16 mx-auto max-w-4xl">
+          <div className="border border-border/50 bg-primary/5 shadow-sm rounded-3xl lg:rounded-[2rem] p-10 sm:p-12 lg:p-16 mx-auto max-w-4xl">
             {ctaHeader}
             <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center">
               <Link

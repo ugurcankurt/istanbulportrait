@@ -131,7 +131,7 @@ export function PackageReviews({
                   variant="link"
                   size="sm"
                   onClick={() => setFilterRating(null)}
-                  className="h-auto p-0 text-[10px] font-bold text-primary flex items-center gap-1"
+                  className="h-auto p-0 text-xs font-bold text-primary flex items-center gap-1"
                 >
                   <X className="w-2.5 h-2.5" />
                   {t("clear_filter")}
@@ -193,7 +193,7 @@ export function PackageReviews({
                 );
               })}
             </div>
-            <p className="text-[10px] font-medium text-muted-foreground leading-tight">
+            <p className="text-xs font-medium text-muted-foreground leading-tight">
               {t("filter_hint")}
             </p>
           </div>
@@ -231,7 +231,7 @@ export function PackageReviews({
                           </span>
                         </div>
                         {(!review.text || review.text === "") && (
-                          <div className="px-2 py-1 bg-muted rounded text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
+                          <div className="px-2 py-1 bg-muted rounded text-xs font-bold text-muted-foreground uppercase tracking-wider">
                             {t("rating_only")}
                           </div>
                         )}

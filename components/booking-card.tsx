@@ -286,7 +286,7 @@ export function BookingCard({
         <div className="space-y-4">
           <div className="flex flex-wrap items-center gap-2 mb-2">
             {isPerPerson && (
-              <Badge className="inline-flex items-center gap-1 bg-primary/10 text-primary border-primary/20 shadow-none font-bold uppercase tracking-widest text-[10px]">
+              <Badge className="inline-flex items-center gap-1 bg-primary/10 text-primary border-primary/20 shadow-none font-bold uppercase tracking-widest text-xs">
                 <User2 className="w-3 h-3" aria-hidden="true" />
                 {t("per_person")}
               </Badge>
@@ -500,7 +500,7 @@ export function BookingCard({
                   modifiers={{ discount: isDateDiscounted }}
                   modifiersClassNames={{
                     discount:
-                      "bg-primary/10 text-primary font-black border border-primary/20 rounded-md relative after:absolute after:top-1 after:right-1 after:content-['%'] after:text-[10px] after:font-black after:text-primary",
+                      "bg-primary/10 text-primary font-black border border-primary/20 rounded-md relative after:absolute after:top-1 after:right-1 after:content-['%'] after:text-xs after:font-black after:text-primary",
                   }}
                   locale={dateFnsLocale}
                 />
@@ -629,7 +629,7 @@ export function BookingCard({
                                     <span className="flex items-center gap-1.5">
                                       {time}
                                       {activeSurcharge && (
-                                        <span className="text-[10px] text-amber-500 dark:text-amber-400 font-black tracking-tighter">
+                                        <span className="text-xs text-amber-500 dark:text-amber-400 font-black tracking-tighter">
                                           (+%
                                           {activeSurcharge.surcharge_percentage}
                                           )
@@ -703,7 +703,7 @@ export function BookingCard({
                             dateFnsLocale?.code?.split("-")[0] || "en"
                           ] || addon.title?.en}
                         </label>
-                        <p className="text-[11px] text-muted-foreground line-clamp-2">
+                        <p className="text-xs text-muted-foreground line-clamp-2">
                           {addon.description?.[
                             dateFnsLocale?.code?.split("-")[0] || "en"
                           ] || addon.description?.en}

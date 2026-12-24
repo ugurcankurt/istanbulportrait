@@ -104,6 +104,32 @@ export function PackagesSection({
     });
   };
 
+  const packageAltSuffixByLocale: Record<string, string> = {
+    en: "Istanbul Photoshoot",
+    de: "Istanbul Fotoshooting",
+    fr: "Séance Photo à Istanbul",
+    es: "Sesión de Fotos en Estambul",
+    ru: "Фотосессия в Стамбуле",
+    ro: "Ședință Foto în Istanbul",
+  };
+  const packageAltSuffix =
+    packageAltSuffixByLocale[locale] || packageAltSuffixByLocale.en;
+
+  const getPackageImageAlt = (name: string) => {
+    const lower = name.toLowerCase();
+    if (
+      lower.includes("istanbul") ||
+      lower.includes("estambul") ||
+      lower.includes("стамбул") ||
+      lower.includes("cappadoc") ||
+      lower.includes("kappadok") ||
+      lower.includes("каппадок")
+    ) {
+      return name;
+    }
+    return `${name} — ${packageAltSuffix}`;
+  };
+
   const renderPackageCard = (pkg: any, asHeading: boolean = true) => (
     <div
       className="relative cursor-pointer h-full"
@@ -116,9 +142,9 @@ export function PackagesSection({
       >
         <Card
           className={cn(
-            "relative w-full aspect-[3/4] sm:aspect-[4/5] overflow-hidden bg-card border-none transition-all duration-700 hover:-translate-y-2 group-hover:shadow-luxury christmas:ring-1 christmas:ring-[#d4af37]/20",
+            "relative w-full aspect-[3/4] sm:aspect-[4/5] overflow-hidden bg-card border-none rounded-2xl ring-1 ring-foreground/5 transition-[transform,box-shadow] duration-500 ease-out motion-safe:hover:-translate-y-1.5 group-hover:shadow-lg group-focus-visible:ring-2 group-focus-visible:ring-ring christmas:ring-1 christmas:ring-[#d4af37]/20",
             pkg.popular
-              ? "shadow-luxury sm:scale-[1.02] christmas:ring-[#d4af37]/45"
+              ? "shadow-md ring-primary/40 sm:scale-[1.02] christmas:ring-[#d4af37]/45"
               : "shadow-sm",
           )}
         >
@@ -126,9 +152,9 @@ export function PackagesSection({
           {pkg.image ? (
             <Image
               src={pkg.image}
-              alt={pkg.name}
+              alt={getPackageImageAlt(pkg.name)}
               fill
-              className="object-cover transition-transform duration-700 ease-out group-hover:scale-110"
+              className="object-cover transition-transform duration-700 ease-out motion-safe:group-hover:scale-105"
               style={{ viewTransitionName: `package-cover-${pkg.dbSlug}` }}
               sizes="(max-width: 639px) 80vw, (max-width: 1023px) 45vw, 22vw"
               quality={60}
@@ -142,12 +168,12 @@ export function PackagesSection({
 
           {/* Gradients for text readability and top badges */}
           <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/60 to-transparent z-0 pointer-events-none" />
-          <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/95 via-black/50 to-transparent z-0 pointer-events-none" />
+          <div className="absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-black/90 via-black/45 to-transparent z-0 pointer-events-none" />
 
           {/* Top Left Badges */}
           <div className="absolute top-3 start-3 z-10 flex flex-col gap-2 items-start">
             {pkg.isPerPerson && (
-              <Badge className="bg-black/50 backdrop-blur-md border border-white/20 text-white px-2.5 py-0.5 text-[9px] sm:text-[10px] tracking-widest uppercase shadow-sm font-medium">
+              <Badge className="bg-black/45 backdrop-blur-md border border-white/20 text-white px-2.5 py-1 text-[11px] tracking-[0.14em] uppercase font-medium">
                 {t("per_person")}
               </Badge>
             )}
@@ -156,13 +182,13 @@ export function PackagesSection({
           {/* Seasonal Discount Badge (Top Right) */}
           <div className="absolute top-3 end-3 z-10 flex flex-col gap-2 items-end">
             {pkg.popular && (
-              <Badge className="bg-white/20 backdrop-blur-md border border-white/30 text-white px-3 py-1 text-[10px] sm:text-xs tracking-widest uppercase shadow-sm font-medium">
+              <Badge className="bg-primary/90 backdrop-blur-md border border-white/20 text-primary-foreground px-3 py-1 text-[11px] sm:text-xs tracking-[0.14em] uppercase font-semibold">
                 {tui("most_popular")}
               </Badge>
             )}
             {pkg.pricing?.isDiscounted &&
               pkg.pricing.discountPercentage > 0 && (
-                <Badge className="bg-red-600/90 christmas:bg-gradient-to-r christmas:from-[#7f1d1d] christmas:to-[#991b1b] backdrop-blur-md border border-red-500 christmas:border-[#d4af37]/50 text-white px-2.5 py-0.5 text-[10px] sm:text-xs tracking-wide shadow-sm font-medium">
+                <Badge className="bg-red-600/90 christmas:bg-gradient-to-r christmas:from-[#7f1d1d] christmas:to-[#991b1b] backdrop-blur-md border border-red-500 christmas:border-[#d4af37]/50 text-white px-2.5 py-1 text-xs tracking-wide font-medium">
                   {pkg.pricing.discountName}
                 </Badge>
               )}
@@ -206,15 +232,15 @@ export function PackagesSection({
               {/* Right: Price */}
               <div className="flex flex-col items-end justify-end leading-none">
                 {pkg.pricing?.isDiscounted && (
-                  <span className="text-[10px] sm:text-xs text-white/70 line-through drop-shadow-sm mb-0.5">
+                  <span className="text-xs text-white/70 line-through tabular-nums drop-shadow-sm mb-0.5">
                     {formatPrice(pkg.basePrice)}
                   </span>
                 )}
                 <div className="flex items-end gap-1.5">
-                  <span className="text-[11px] sm:text-xs text-white/90 lowercase tracking-wide drop-shadow-md pb-[2px]">
+                  <span className="text-xs text-white/85 lowercase tracking-wide drop-shadow-md pb-[2px]">
                     {t("starting_from")} /
                   </span>
-                  <span className="text-lg sm:text-xl lg:text-2xl font-serif font-semibold text-white drop-shadow-md tracking-tight">
+                  <span className="text-xl lg:text-2xl font-serif font-medium text-white drop-shadow-md tracking-tight tabular-nums">
                     {formatPrice(
                       pkg.pricing?.isDiscounted
                         ? pkg.pricing.price

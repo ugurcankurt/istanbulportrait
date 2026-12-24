@@ -89,7 +89,8 @@ export async function HeroSection({
           />
         )}
         {/* Modern Gradient Overlay */}
-        <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/30 to-black/70" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/20 to-black/75" />
+        <div className="absolute inset-0 bg-gradient-to-r from-black/55 via-black/10 to-transparent hidden lg:block" />
       </div>
 
       {isChristmas && <FestiveHeroBokeh />}
@@ -105,7 +106,7 @@ export async function HeroSection({
             locationsHref={locationsHref}
           >
             {/* First-screen trust proof bar (mobile & desktop above the fold) */}
-            <div className="inline-flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl sm:rounded-full border border-white/25 bg-black/45 backdrop-blur-md px-3.5 py-1.5 text-xs sm:text-sm text-white/95 mb-4 sm:mb-5">
+            <div className="inline-flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl sm:rounded-full border border-white/20 bg-black/35 backdrop-blur-xl px-4 py-2 text-xs sm:text-sm text-white/95 mb-5 sm:mb-6 shadow-[inset_0_1px_0_oklch(1_0_0/0.12)]">
               {aggregateRating && aggregateRating.count > 0 && (
                 <>
                   <span className="inline-flex items-center gap-1 font-medium">
@@ -142,12 +143,12 @@ export async function HeroSection({
             </div>
 
             {/* Main Title - Server Rendered for LCP */}
-            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-[3.25rem] xl:text-[3.75rem] font-serif font-normal mb-4 sm:mb-5 leading-[1.12] tracking-[-0.025em] drop-shadow-2xl text-white text-balance max-w-2xl">
+            <h1 className="text-fluid-h1 font-serif font-light mb-5 sm:mb-6 drop-shadow-[0_2px_24px_rgba(0,0,0,0.45)] text-white text-balance max-w-3xl">
               {title}
             </h1>
 
             {/* Subtitle - Server Rendered */}
-            <p className="text-sm sm:text-base md:text-lg mb-6 sm:mb-8 text-white/90 leading-relaxed font-light drop-shadow-md max-w-xl">
+            <p className="text-base md:text-lg mb-7 sm:mb-9 text-white/90 leading-relaxed font-normal drop-shadow-md max-w-xl">
               {subtitle}
             </p>
           </HeroClientWrapper>

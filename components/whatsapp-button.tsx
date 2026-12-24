@@ -39,6 +39,7 @@ export function WhatsAppButton({
   const isMobile = useIsMobile();
 
   // Check if we are on the packages page (Photography Packages)
+  const isPackageDetail = (pathname as string).startsWith("/packages/");
   const isPackagesPage =
     (pathname as string) === "/packages" ||
     (pathname as string).startsWith("/packages/");
@@ -148,15 +149,15 @@ export function WhatsAppButton({
           ? isMinimized
             ? "right-0"
             : "right-4"
-          : "bottom-8 right-8",
+          : "bottom-6 right-6",
         className,
       )}
       style={
         mounted && isMobile
           ? {
               bottom: isMinimized
-                ? `calc(5.5rem + env(safe-area-inset-bottom, 0px) + var(--cookie-banner-height, 0px))`
-                : `calc(1rem + env(safe-area-inset-bottom, 0px) + var(--cookie-banner-height, 0px))`,
+                ? `calc(${isPackageDetail ? "8.5rem" : "5.5rem"} + env(safe-area-inset-bottom, 0px) + var(--cookie-banner-height, 0px))`
+                : `calc(${isPackageDetail ? "7.5rem" : "1rem"} + env(safe-area-inset-bottom, 0px) + var(--cookie-banner-height, 0px))`,
             }
           : undefined
       }
@@ -166,7 +167,7 @@ export function WhatsAppButton({
         <div className="absolute bottom-full right-0 mb-4 w-60 sm:w-72 bg-popover/95 backdrop-blur-md border shadow-2xl rounded-2xl p-4 animate-in fade-in slide-in-from-bottom-4 zoom-in-95 duration-500 origin-bottom-right">
           <button
             onClick={dismissNotification}
-            className="absolute top-2 right-2 p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-full transition-colors"
+            className="absolute top-0 right-0 flex size-11 items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-full transition-colors touch-manipulation"
             aria-label={t("close_notification")}
           >
             <X className="w-3.5 h-3.5" />
@@ -215,14 +216,14 @@ export function WhatsAppButton({
       >
         <div
           className={cn(
-            "relative flex items-center justify-center shadow-lg transition-all duration-500 overflow-hidden",
+            "relative flex items-center justify-center shadow-lg transition-[width,height,transform,border-radius] duration-500 overflow-hidden",
             "bg-gradient-to-br from-[#25D366] to-[#128C7E]",
             !isMinimized && "group-hover:scale-110",
             mounted && isMobile
               ? isMinimized
                 ? "w-12 h-[60px] rounded-l-2xl rounded-r-none"
                 : "w-14 h-14 rounded-full"
-              : "w-16 h-16 rounded-full",
+              : "w-14 h-14 rounded-full",
           )}
         >
           {/* Glassmorphism shine effect */}
@@ -235,7 +236,7 @@ export function WhatsAppButton({
                 ? isMinimized
                   ? "w-6 h-6"
                   : "w-7 h-7"
-                : "w-8 h-8",
+                : "w-7 h-7",
             )}
           />
         </div>

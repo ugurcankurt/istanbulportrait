@@ -148,7 +148,7 @@ function Step1Summary({
     >
       <div className="flex-1 overflow-y-auto space-y-3 pb-2 min-h-0">
         {/* Package info row */}
-        <div className="rounded-2xl border-[0.5px] border-primary/20 bg-primary/5 p-4">
+        <div className="rounded-2xl border border-primary/20 bg-primary/5 p-4">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <p className="font-serif font-normal text-base sm:text-lg text-foreground truncate">
@@ -169,14 +169,14 @@ function Step1Summary({
                 </span>
               </div>
             </div>
-            <Badge className="bg-primary/10 text-primary border-primary/20 text-[10px] shrink-0">
+            <Badge className="bg-primary/10 text-primary border-primary/20 text-xs shrink-0">
               {tui("selected")}
             </Badge>
           </div>
         </div>
 
         {/* Booking details */}
-        <div className="rounded-2xl border-[0.5px] border-border/50 bg-background overflow-hidden mt-4">
+        <div className="rounded-2xl border border-border/50 bg-background overflow-hidden mt-4">
           <div className="grid grid-cols-2 divide-x divide-y divide-border/50">
             {[
               {
@@ -203,7 +203,7 @@ function Step1Summary({
                 : []),
             ].map((row, i) => (
               <div key={i} className="px-3 py-2">
-                <p className="text-[10px] text-muted-foreground uppercase tracking-wide">
+                <p className="text-xs text-muted-foreground uppercase tracking-wide">
                   {row.label}
                 </p>
                 <p className="text-xs font-semibold mt-0.5 truncate">
@@ -215,7 +215,7 @@ function Step1Summary({
         </div>
 
         {/* Promo code */}
-        <div className="rounded-2xl border-[0.5px] border-border/50 bg-background overflow-hidden p-4 space-y-3 mt-4">
+        <div className="rounded-2xl border border-border/50 bg-background overflow-hidden p-4 space-y-3 mt-4">
           <label htmlFor="promo-code-input" className="text-sm font-semibold">
             {t("promo_code") || "Promo Code"}
           </label>
@@ -260,7 +260,7 @@ function Step1Summary({
         </div>
 
         {/* Pricing breakdown */}
-        <div className="rounded-2xl border-[0.5px] border-border/50 bg-background overflow-hidden mt-4">
+        <div className="rounded-2xl border border-border/50 bg-background overflow-hidden mt-4">
           <div className="px-3 py-2 space-y-1.5">
             <div className="flex justify-between text-xs">
               <span className="text-muted-foreground">
@@ -322,7 +322,7 @@ function Step1Summary({
             </div>
           </div>
 
-          <p className="text-[10px] text-muted-foreground text-center py-1.5">
+          <p className="text-xs text-muted-foreground text-center py-1.5">
             {tPricing("tax_inclusive")} ({pricing.taxAmount} {tPricing("vat")})
           </p>
         </div>
@@ -341,7 +341,7 @@ function Step1Summary({
             t("buttons.complete_booking") || "Complete Booking"
           )}
         </Button>
-        <p className="text-[11px] text-center text-muted-foreground flex items-center justify-center gap-1.5">
+        <p className="text-xs text-center text-muted-foreground flex items-center justify-center gap-1.5">
           <Lock className="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
           <span>
             {locale === "de"
@@ -1006,7 +1006,7 @@ export function CheckoutForm({
 
         <div className="flex items-center gap-1.5">
           <Lock className="w-3.5 h-3.5 text-success" />
-          <span className="text-[10px] text-muted-foreground hidden sm:inline">
+          <span className="text-xs text-muted-foreground hidden sm:inline">
             {t("security.ssl_encrypted")}
           </span>
         </div>

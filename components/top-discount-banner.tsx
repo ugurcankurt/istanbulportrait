@@ -16,7 +16,7 @@ export function TopDiscountBanner({
   return (
     <div
       data-nosnippet
-      className="w-full bg-red-700/95 christmas:bg-gradient-to-r christmas:from-[#641220] christmas:via-[#800f2f] christmas:to-[#133a2a] backdrop-blur-md text-white text-xs sm:text-sm font-semibold tracking-wider uppercase overflow-hidden flex whitespace-nowrap py-2 relative z-50 border-b border-white/10 christmas:border-[#d4af37]/35 shadow-sm"
+      className="w-full bg-[oklch(0.42_0.13_35)] christmas:bg-gradient-to-r christmas:from-[#641220] christmas:via-[#800f2f] christmas:to-[#133a2a] backdrop-blur-md text-white text-xs sm:text-sm font-semibold tracking-wider uppercase overflow-hidden flex whitespace-nowrap py-2 relative z-50 border-b border-white/10 christmas:border-[#d4af37]/35 shadow-sm"
     >
       <div className="flex animate-marquee w-max">
         {/* Duplicate marquee items (4x = 2 halves) for seamless -50% CSS loop with minimal DOM */}

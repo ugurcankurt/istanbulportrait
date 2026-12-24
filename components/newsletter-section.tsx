@@ -103,7 +103,7 @@ export function NewsletterSection() {
               <h2 className="text-3xl md:text-4xl lg:text-5xl font-serif font-normal tracking-tight text-foreground leading-tight text-balance">
                 {getTrans("newsletter_title", "Get Your Exclusive Promo Code")}
               </h2>
-              <p className="text-muted-foreground font-light text-base md:text-lg max-w-2xl mx-auto leading-relaxed">
+              <p className="text-muted-foreground text-base md:text-lg max-w-2xl mx-auto leading-relaxed">
                 {getTrans(
                   "newsletter_subtitle",
                   "Subscribe to our newsletter to receive an instant discount code for your next photoshoot, plus seasonal updates and early access to new packages.",

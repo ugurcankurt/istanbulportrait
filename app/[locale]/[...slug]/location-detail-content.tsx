@@ -207,6 +207,17 @@ export async function LocationDetailPageContent({
   const galleryPhotoSuffix =
     galleryPhotoSuffixByLocale[locale] || galleryPhotoSuffixByLocale.en;
 
+  const heroAltSuffixByLocale: Record<string, string> = {
+    en: "Istanbul photoshoot location",
+    de: "Fotoshooting-Ort in Istanbul",
+    fr: "Lieu de séance photo à Istanbul",
+    es: "Lugar de sesión de fotos en Estambul",
+    ru: "Локация для фотосессии в Стамбуле",
+    ro: "Locație ședință foto în Istanbul",
+  };
+  const heroAltSuffix =
+    heroAltSuffixByLocale[locale] || heroAltSuffixByLocale.en;
+
   const touristAttractionSchema = buildTouristAttractionSchema({
     name: dynamicTitle,
     slug: location.slug,
@@ -409,7 +420,7 @@ export async function LocationDetailPageContent({
         <div className="relative h-[50vh] sm:h-[55vh] lg:h-[65vh] overflow-hidden">
           <Image
             src={heroImage}
-            alt={dynamicTitle}
+            alt={`${dynamicTitle} — ${heroAltSuffix}`}
             fill
             preload
             className="object-cover object-center"

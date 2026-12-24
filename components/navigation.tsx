@@ -163,7 +163,7 @@ export function Navigation({ dynamicNavData = {}, settings }: NavigationProps) {
   return (
     <header
       data-nosnippet
-      className="sticky top-0 z-50 w-full border-b border-white/10 dark:border-white/5 christmas:border-[#d4af37]/25 bg-background/60 backdrop-blur-md shadow-sm supports-[backdrop-filter]:bg-background/40"
+      className="sticky top-0 z-50 w-full border-b border-border/60 christmas:border-[#d4af37]/25 bg-background/85 backdrop-blur-xl supports-[backdrop-filter]:bg-background/70"
     >
       <div className="container mx-auto flex h-14 sm:h-16 items-center justify-between px-4 sm:px-6 lg:px-8">
         {/* Logo */}
@@ -224,7 +224,7 @@ export function Navigation({ dynamicNavData = {}, settings }: NavigationProps) {
                 href={item.href as any}
                 prefetch={true}
                 className={cn(
-                  "relative transition-all duration-200 hover:text-foreground/80 hover:scale-110",
+                  "relative py-2 transition-colors duration-200 hover:text-foreground",
                   isLinkActive(item.href as string)
                     ? "text-foreground"
                     : "text-foreground/60",
@@ -232,7 +232,7 @@ export function Navigation({ dynamicNavData = {}, settings }: NavigationProps) {
               >
                 {item.label}
                 {isLinkActive(item.href as string) && (
-                  <div className="absolute -bottom-1 left-0 right-0 h-0.5 bg-primary transition-all duration-300" />
+                  <div className="absolute bottom-0 left-0 right-0 h-px bg-primary" />
                 )}
               </Link>
             </div>
@@ -471,7 +471,7 @@ export function Navigation({ dynamicNavData = {}, settings }: NavigationProps) {
                 >
                   <Link
                     href={`/${locale}/account/login`}
-                    className="flex items-center justify-center px-5 py-4 rounded-md transition-all duration-300 bg-secondary/50 hover:bg-secondary text-foreground group hover:scale-[1.03] active:scale-[0.98]"
+                    className="flex items-center justify-center px-5 py-4 min-h-11 rounded-2xl transition-colors duration-200 bg-secondary/50 hover:bg-secondary text-foreground group active:scale-[0.98] motion-reduce:transform-none"
                     onClick={() => setIsOpen(false)}
                   >
                     <User className="w-5 h-5 mr-3 text-primary" />
@@ -493,7 +493,7 @@ export function Navigation({ dynamicNavData = {}, settings }: NavigationProps) {
                     }
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-muted-foreground hover:text-foreground hover:scale-110 transition-all"
+                    className="text-muted-foreground hover:text-foreground transition-colors"
                     aria-label="Instagram (@istanbulportrait)"
                   >
                     <Instagram className="h-6 w-6" />
@@ -505,7 +505,7 @@ export function Navigation({ dynamicNavData = {}, settings }: NavigationProps) {
                     }
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-muted-foreground hover:text-foreground hover:scale-110 transition-all"
+                    className="text-muted-foreground hover:text-foreground transition-colors"
                     aria-label="Facebook (istanbulportrait)"
                   >
                     <Facebook className="h-6 w-6" />
@@ -514,7 +514,7 @@ export function Navigation({ dynamicNavData = {}, settings }: NavigationProps) {
                     href={GOOGLE_BUSINESS_PROFILE_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-muted-foreground hover:text-foreground hover:scale-110 transition-all"
+                    className="text-muted-foreground hover:text-foreground transition-colors"
                     aria-label="Google Business Profile (Istanbul Portrait)"
                   >
                     <Google className="h-6 w-6" />
