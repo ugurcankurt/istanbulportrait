@@ -191,7 +191,7 @@ export async function BlogDetailPageContent({
         baseUrl={baseUrl}
       />
 
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
         <article className="mx-auto">
           {/* Header */}
           <header className="mb-12">
@@ -284,7 +284,7 @@ export async function BlogDetailPageContent({
                       <NextLink
                         key={cat.category.id}
                         href={`/${locale}/${canonicalParentSlug}/${getBlogTaxonomySegment("category", locale)}/${getLocalizedCategorySlug(cat.category)}`}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[10px] font-bold uppercase tracking-widest bg-secondary text-foreground border border-border/60 shadow-sm hover:opacity-80 transition-opacity"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-secondary text-foreground border border-border/60 shadow-sm hover:opacity-80 transition-opacity"
                       >
                         <span
                           className="h-1.5 w-1.5 rounded-full shrink-0"
@@ -309,7 +309,7 @@ export async function BlogDetailPageContent({
                       <NextLink
                         key={tag.tag.id}
                         href={`/${locale}/${canonicalParentSlug}/${getBlogTaxonomySegment("tag", locale)}/${getLocalizedTagSlug(tag.tag)}`}
-                        className="px-4 py-1.5 border-[0.5px] border-border/50 bg-muted/20 hover:bg-primary/5 rounded-xl text-[10px] font-bold uppercase tracking-widest transition-colors shadow-sm"
+                        className="px-3.5 py-1.5 border border-border/60 bg-muted/20 hover:bg-primary/5 rounded-full text-xs font-medium transition-colors shadow-sm"
                       >
                         #{tag.tag.translation?.name || tag.tag.slug}
                       </NextLink>

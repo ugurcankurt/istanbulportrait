@@ -279,34 +279,40 @@ export function BreadcrumbNav(props: BreadcrumbNavProps) {
   return (
     <>
       <SchemaInjector schema={buildBreadcrumbSchema(schemaItems)} />
-      <div className={`bg-muted/30 border-b ${className ?? ""}`.trim()}>
+      <div
+        className={`bg-muted/30 border-b border-border/60 ${className ?? ""}`.trim()}
+      >
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <Breadcrumb className="py-3 sm:py-4 overflow-hidden">
-            <BreadcrumbList className="flex-nowrap overflow-x-auto whitespace-nowrap scrollbar-hide pb-1 -mb-1">
+          <Breadcrumb className="py-2.5 sm:py-3.5 overflow-hidden">
+            <BreadcrumbList className="flex-nowrap overflow-x-auto whitespace-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {breadcrumbs.map((item, index) => (
                 <Fragment key={item.href || `${item.label}-${index}`}>
                   {index > 0 && (
-                    <BreadcrumbSeparator>
-                      <ChevronRight className="h-4 w-4 rtl:rotate-180" />
+                    <BreadcrumbSeparator className="shrink-0">
+                      <ChevronRight className="h-3.5 w-3.5 rtl:rotate-180" />
                     </BreadcrumbSeparator>
                   )}
-                  <BreadcrumbItem>
+                  <BreadcrumbItem className="shrink-0 last:min-w-0 last:shrink">
                     {item.isLast ? (
-                      <BreadcrumbPage className="flex items-center gap-2">
-                        {item.isHome && <Home className="h-4 w-4" />}
-                        {item.label}
+                      <BreadcrumbPage className="flex items-center gap-1.5 max-w-[200px] sm:max-w-none truncate">
+                        {item.isHome && (
+                          <Home className="h-3.5 w-3.5 shrink-0" />
+                        )}
+                        <span className="truncate">{item.label}</span>
                       </BreadcrumbPage>
                     ) : (
                       <BreadcrumbLink
                         render={
                           <Link
                             href={item.href || "#"}
-                            className="flex items-center gap-2"
+                            className="flex items-center gap-1.5 whitespace-nowrap"
                           />
                         }
                       >
-                        {item.isHome && <Home className="h-4 w-4" />}
-                        {item.label}
+                        {item.isHome && (
+                          <Home className="h-3.5 w-3.5 shrink-0" />
+                        )}
+                        <span>{item.label}</span>
                       </BreadcrumbLink>
                     )}
                   </BreadcrumbItem>

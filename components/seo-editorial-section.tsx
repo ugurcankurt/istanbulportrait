@@ -35,28 +35,25 @@ export function SeoEditorialSection({
   return (
     <section
       id={id}
-      className={`py-10 sm:py-14 border-t border-border/40 bg-muted/15 section-contain-auto ${className}`.trim()}
+      className={`py-14 sm:py-20 border-t border-border/60 bg-muted/15 section-contain-auto ${className}`.trim()}
     >
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="max-w-4xl mb-8">
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-serif font-normal tracking-tight leading-tight mb-2 sm:mb-3">
+        <div className="max-w-4xl mb-8 sm:mb-10">
+          <h2 className="text-fluid-h2 font-serif font-normal text-foreground mb-2.5">
             {title}
           </h2>
-          <p className="text-base sm:text-lg text-muted-foreground font-light leading-relaxed">
+          <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-[65ch]">
             {subtitle}
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 lg:gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-10">
           {items.map((item) => (
-            <div
-              key={item.title}
-              className="rounded-2xl border border-border/50 bg-background/70 p-6 shadow-sm"
-            >
+            <div key={item.title} className="border-t border-border/80 pt-5">
               <h3 className="text-lg sm:text-xl font-serif font-normal text-foreground tracking-tight mb-2">
                 {item.title}
               </h3>
-              <p className="text-sm text-muted-foreground font-light leading-relaxed">
+              <p className="text-sm text-muted-foreground leading-relaxed">
                 {item.description}
               </p>
             </div>
@@ -64,7 +61,7 @@ export function SeoEditorialSection({
         </div>
 
         {links.length > 0 && (
-          <div className="mt-8 pt-6 border-t border-border/40 flex flex-wrap items-center gap-4 sm:gap-6">
+          <div className="mt-10 pt-6 border-t border-border/50 flex flex-wrap items-center gap-5 sm:gap-6">
             {links.map((link) => (
               <NextLink
                 key={link.href}

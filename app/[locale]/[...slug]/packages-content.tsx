@@ -513,7 +513,7 @@ export async function PackagesPageContent({
       {comparisonRows.length > 0 && (
         <section
           id="packages-comparison"
-          className="py-10 sm:py-12 border-t border-border/40 bg-background"
+          className="py-14 sm:py-16 border-t border-border/50 bg-background"
         >
           <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-5xl">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
@@ -533,9 +533,9 @@ export async function PackagesPageContent({
               </a>
             </div>
 
-            <div className="overflow-x-auto rounded-2xl border border-border/50 bg-background/80 shadow-sm">
+            <div className="overflow-x-auto rounded-2xl border border-border/70 bg-card shadow-[var(--shadow-sm)]">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-border/50 bg-muted/40 text-xs uppercase tracking-wider text-muted-foreground">
+                <thead className="border-b border-border/60 bg-muted/35 text-xs text-muted-foreground">
                   <tr>
                     <th className="px-4 py-3 font-medium">
                       {tableCopy.colPackage}
@@ -551,7 +551,7 @@ export async function PackagesPageContent({
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border/40">
+                <tbody className="divide-y divide-border/50 tabular-nums">
                   {comparisonRows.map((row) => (
                     <tr
                       key={row.id}
@@ -591,7 +591,7 @@ export async function PackagesPageContent({
       {/* SSR-visible FAQ Section (matches FAQPage JSON-LD for Google PAA & AI Answers) */}
       <section
         id="packages-faq"
-        className="py-10 sm:py-14 border-t border-border/40 bg-muted/10"
+        className="py-14 sm:py-20 border-t border-border/50 bg-muted/15"
       >
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-5xl">
           <div className="text-left mb-6 sm:mb-8 max-w-3xl">
@@ -620,8 +620,8 @@ export async function PackagesPageContent({
           </div>
 
           {/* Verified External Booking & Review Platforms */}
-          <div className="mt-8 pt-6 border-t border-border/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">
+          <div className="mt-8 pt-6 border-t border-border/60 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <p className="text-xs font-medium text-muted-foreground">
               {faqCopy.trustLabel}
             </p>
             <div className="flex flex-wrap items-center gap-3">

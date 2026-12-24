@@ -44,8 +44,8 @@ export function ReviewsClient({
             key={star}
             className={`${sizeClasses[size]} ${
               star <= rating
-                ? "fill-yellow-400 text-yellow-400 drop-shadow-sm"
-                : "fill-gray-300 text-gray-300"
+                ? "fill-primary text-primary"
+                : "fill-muted text-muted"
             }`}
           />
         ))}
@@ -80,7 +80,7 @@ export function ReviewsClient({
   return (
     <section
       id="reviews"
-      className="py-8 sm:py-10 bg-gradient-to-b from-background to-muted/20"
+      className="py-14 sm:py-20 bg-muted/15 border-y border-border/50"
     >
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         {header}
@@ -101,23 +101,23 @@ export function ReviewsClient({
                   key={review.id}
                   className="ps-2 md:ps-4 md:basis-1/2 lg:basis-1/3"
                 >
-                  <div className="h-full p-2 sm:p-3 py-4 sm:py-6">
-                    <Card className="h-full min-h-[300px] flex flex-col gap-2 rounded-[2rem] border-[0.5px] border-border/50 bg-background shadow-md hover:shadow-xl transition-all duration-500">
+                  <div className="h-full p-2 sm:p-3 py-3 sm:py-4">
+                    <Card className="h-full min-h-[280px] flex flex-col gap-3 rounded-2xl border-border/70 bg-card shadow-[var(--shadow-sm)] hover:shadow-[var(--shadow-md)] transition-shadow duration-200">
                       <CardHeader className="relative pb-0">
-                        <div className="flex items-start justify-between">
+                        <div className="flex items-start justify-between gap-2">
                           <div className="flex items-start gap-3">
                             {/* User Avatar */}
-                            <div className="w-12 h-12 rounded-[1.25rem] bg-muted flex items-center justify-center overflow-hidden shrink-0">
+                            <div className="w-11 h-11 rounded-full bg-muted flex items-center justify-center overflow-hidden shrink-0 img-frame">
                               {review.author.photoUrl ? (
                                 <Image
                                   src={review.author.photoUrl}
                                   alt={review.author.name}
-                                  width={48}
-                                  height={48}
-                                  className="rounded-[1.25rem] object-cover"
+                                  width={44}
+                                  height={44}
+                                  className="rounded-full object-cover"
                                 />
                               ) : (
-                                <span className="text-sm font-bold text-muted-foreground">
+                                <span className="text-sm font-semibold text-muted-foreground">
                                   {review.author.name.charAt(0)}
                                 </span>
                               )}
@@ -125,12 +125,12 @@ export function ReviewsClient({
 
                             {/* User Info */}
                             <div className="flex-1 min-w-0">
-                              <strong className="text-base sm:text-lg font-serif font-normal text-foreground mb-1 block tracking-tight">
+                              <strong className="text-base sm:text-lg font-serif font-normal text-foreground mb-1 block tracking-tight truncate">
                                 {review.author.name}
                               </strong>
-                              <div className="flex items-center gap-2 mb-1.5">
+                              <div className="flex items-center gap-2 mb-1">
                                 {renderStars(review.rating, "sm")}
-                                <span className="text-xs font-medium text-foreground">
+                                <span className="text-xs font-medium text-foreground tabular-nums">
                                   {review.rating}/5
                                 </span>
                               </div>
@@ -140,7 +140,7 @@ export function ReviewsClient({
                                     ? review.date
                                     : undefined
                                 }
-                                className="text-[11px] sm:text-xs uppercase tracking-[0.16em] text-muted-foreground font-medium"
+                                className="text-xs text-muted-foreground font-normal tabular-nums"
                               >
                                 {formatDate(review.date)}
                               </time>
@@ -148,17 +148,17 @@ export function ReviewsClient({
                           </div>
 
                           {/* Quote Icon */}
-                          <Quote className="w-6 h-6 text-primary/30 shrink-0 mt-1" />
+                          <Quote className="w-5 h-5 text-primary/25 shrink-0 mt-1" />
                         </div>
                       </CardHeader>
 
                       <CardContent className="relative pt-0 flex-1 flex flex-col justify-start">
                         <div className="relative">
                           {/* Quote */}
-                          <blockquote className="font-serif text-base lg:text-lg leading-relaxed text-foreground/90 italic relative pl-5">
-                            <div className="absolute left-0 top-0 bottom-0 w-0.5 bg-border" />
+                          <blockquote className="font-serif text-base leading-relaxed text-foreground/90 italic relative pl-4">
+                            <div className="absolute left-0 top-1 bottom-1 w-0.5 bg-border" />
                             <span className="relative z-10 line-clamp-4 md:line-clamp-5">
-                              "{review.text}"
+                              &ldquo;{review.text}&rdquo;
                             </span>
                           </blockquote>
                         </div>
@@ -169,26 +169,27 @@ export function ReviewsClient({
               ))}
             </CarouselContent>
 
-            {/* Carousel Navigation */}
-            <CarouselPrevious className="hidden sm:flex" />
-            <CarouselNext className="hidden sm:flex" />
-          </Carousel>
-        </div>
+            {/* Carousel Navigation + View All Reviews */}
+            <div className="flex items-center justify-between gap-4 mt-8 sm:mt-10">
+              <div className="flex items-center gap-2">
+                <CarouselPrevious className="static translate-y-0 h-11 w-11" />
+                <CarouselNext className="static translate-y-0 h-11 w-11" />
+              </div>
 
-        {/* View All Reviews Button */}
-        <div className="text-center mt-8 sm:mt-12 lg:mt-16">
-          <a
-            href="https://maps.app.goo.gl/Q2v1FDMw5LJHBBCA9"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={cn(
-              buttonVariants({ variant: "outline", size: "lg" }),
-              "inline-flex items-center gap-2 group h-14 px-8 rounded-full font-semibold shadow-sm hover:scale-105 transition-transform border-[0.5px] border-primary/20 bg-primary/5 hover:bg-primary/10 text-primary",
-            )}
-          >
-            <span>{t("view_all")}</span>
-            <ExternalLink className="w-4 h-4 group-hover:translate-x-1 transition-all duration-300" />
-          </a>
+              <a
+                href="https://maps.app.goo.gl/Q2v1FDMw5LJHBBCA9"
+                target="_blank"
+                rel="noopener noreferrer"
+                className={cn(
+                  buttonVariants({ variant: "outline", size: "lg" }),
+                  "inline-flex items-center gap-2 group h-11 px-6 rounded-full font-medium shadow-[var(--shadow-sm)] border-primary/25 bg-primary/5 hover:bg-primary/10 text-primary",
+                )}
+              >
+                <span>{t("view_all")}</span>
+                <ExternalLink className="w-4 h-4 group-hover:translate-x-0.5 transition-transform duration-200" />
+              </a>
+            </div>
+          </Carousel>
         </div>
       </div>
     </section>

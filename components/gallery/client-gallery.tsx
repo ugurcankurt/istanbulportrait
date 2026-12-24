@@ -419,7 +419,7 @@ export default function ClientGallery({ bookingId }: { bookingId: string }) {
                     setSelectedImage(f);
                     setIsLightboxOpen(true);
                   }}
-                  className="group relative aspect-[4/5] rounded-xl md:rounded-2xl overflow-hidden cursor-pointer bg-muted transition-all duration-300 hover:shadow-xl hover:-translate-y-1"
+                  className="group relative aspect-[4/5] rounded-xl md:rounded-2xl overflow-hidden cursor-pointer bg-muted transition-[transform,box-shadow] duration-200 hover:shadow-xl hover:-translate-y-1"
                 >
                   <Image
                     src={f.thumbnail}
@@ -473,7 +473,7 @@ export default function ClientGallery({ bookingId }: { bookingId: string }) {
               <Button
                 variant="ghost"
                 size="icon"
-                className="absolute left-2 md:left-6 top-1/2 -translate-y-1/2 text-white/70 hover:text-white hover:bg-white/20 bg-black/40 z-20 h-12 w-12 md:h-16 md:w-16 rounded-full hidden sm:flex backdrop-blur-md transition-all"
+                className="absolute left-2 md:left-6 top-1/2 -translate-y-1/2 text-white/70 hover:text-white hover:bg-white/20 bg-black/40 z-20 h-12 w-12 md:h-16 md:w-16 rounded-full hidden sm:flex backdrop-blur-md transition-colors"
                 onClick={(e) => navigateImage("prev", e)}
               >
                 <ChevronLeft className="w-8 h-8 md:w-10 md:h-10" />
@@ -482,7 +482,7 @@ export default function ClientGallery({ bookingId }: { bookingId: string }) {
               <Button
                 variant="ghost"
                 size="icon"
-                className="absolute right-2 md:right-6 top-1/2 -translate-y-1/2 text-white/70 hover:text-white hover:bg-white/20 bg-black/40 z-20 h-12 w-12 md:h-16 md:w-16 rounded-full hidden sm:flex backdrop-blur-md transition-all"
+                className="absolute right-2 md:right-6 top-1/2 -translate-y-1/2 text-white/70 hover:text-white hover:bg-white/20 bg-black/40 z-20 h-12 w-12 md:h-16 md:w-16 rounded-full hidden sm:flex backdrop-blur-md transition-colors"
                 onClick={(e) => navigateImage("next", e)}
               >
                 <ChevronRight className="w-8 h-8 md:w-10 md:h-10" />
@@ -492,7 +492,7 @@ export default function ClientGallery({ bookingId }: { bookingId: string }) {
               <div className="absolute top-4 left-4 md:top-6 md:left-6 z-50 flex items-center gap-2 md:gap-3">
                 {activeTab === "raw" && selectionStatus !== "completed" && (
                   <Button
-                    className={`rounded-full shadow-lg transition-all duration-300 gap-2 h-10 md:h-12 px-4 md:px-5 ${
+                    className={`rounded-full shadow-lg transition-colors duration-200 gap-2 h-10 md:h-12 px-4 md:px-5 ${
                       selectedFiles.includes(selectedImage.id)
                         ? "bg-primary text-white hover:bg-primary/90 shadow-primary/30 scale-105"
                         : "bg-white/20 backdrop-blur-md text-white hover:bg-white/30 border-transparent"
@@ -518,7 +518,7 @@ export default function ClientGallery({ bookingId }: { bookingId: string }) {
               </div>
 
               {/* Image Info Overlay (inside Lightbox) */}
-              <div className="absolute bottom-28 md:bottom-32 left-4 md:left-6 z-20 bg-black/40 backdrop-blur-md text-white/90 px-3 md:px-5 py-2 md:py-3 rounded-xl md:rounded-2xl border border-white/10 flex flex-col pointer-events-none shadow-2xl transition-all">
+              <div className="absolute bottom-28 md:bottom-32 left-4 md:left-6 z-20 bg-black/40 backdrop-blur-md text-white/90 px-3 md:px-5 py-2 md:py-3 rounded-xl md:rounded-2xl border border-white/10 flex flex-col pointer-events-none shadow-2xl transition-opacity">
                 <span className="font-bold text-xs md:text-base tracking-wide text-white drop-shadow-md">
                   {selectedImage.name.replace(/\.[^/.]+$/, "")}
                 </span>
@@ -545,7 +545,7 @@ export default function ClientGallery({ bookingId }: { bookingId: string }) {
                   src={selectedImage.thumbnail}
                   alt="placeholder"
                   fill
-                  className={`object-contain drop-shadow-2xl absolute transition-opacity duration-500 ease-in-out ${isHighResLoaded ? "opacity-0" : "opacity-100 blur-md scale-105"}`}
+                  className={`object-contain drop-shadow-2xl absolute transition-opacity duration-300 ease-out ${isHighResLoaded ? "opacity-0" : "opacity-100 blur-md scale-105"}`}
                   draggable={false}
                   sizes="100vw"
                 />
@@ -554,7 +554,7 @@ export default function ClientGallery({ bookingId }: { bookingId: string }) {
                   src={selectedImage.url}
                   alt={selectedImage.name}
                   fill
-                  className={`object-contain drop-shadow-2xl relative z-10 transition-opacity duration-300 ease-in-out ${isHighResLoaded ? "opacity-100" : "opacity-0"}`}
+                  className={`object-contain drop-shadow-2xl relative z-10 transition-opacity duration-200 ease-out ${isHighResLoaded ? "opacity-100" : "opacity-0"}`}
                   draggable={false}
                   onLoad={() => setIsHighResLoaded(true)}
                   sizes="100vw"
@@ -563,7 +563,7 @@ export default function ClientGallery({ bookingId }: { bookingId: string }) {
               </div>
 
               {/* Image Counter */}
-              <div className="absolute bottom-28 md:bottom-32 right-4 md:right-auto md:left-1/2 md:-translate-x-1/2 text-white/70 bg-black/40 px-3 md:px-4 py-1.5 md:py-2 rounded-full text-[10px] md:text-sm font-medium tracking-wide backdrop-blur-md z-50 shadow-2xl transition-all">
+              <div className="absolute bottom-28 md:bottom-32 right-4 md:right-auto md:left-1/2 md:-translate-x-1/2 text-white/70 bg-black/40 px-3 md:px-4 py-1.5 md:py-2 rounded-full text-[10px] md:text-sm font-medium tracking-wide backdrop-blur-md z-50 shadow-2xl transition-opacity">
                 {activeFiles.findIndex((f) => f.id === selectedImage.id) + 1} /{" "}
                 {activeFiles.length}
               </div>
@@ -575,7 +575,7 @@ export default function ClientGallery({ bookingId }: { bookingId: string }) {
             activeTab === "raw" &&
             files.length > 0 &&
             isLightboxOpen && (
-              <div className="fixed bottom-6 left-4 right-4 md:left-6 md:right-auto md:w-[420px] p-4 bg-black/60 backdrop-blur-xl border border-white/10 shadow-2xl rounded-2xl z-[60] animate-in slide-in-from-bottom-10 fade-in duration-500">
+              <div className="fixed bottom-6 left-4 right-4 md:left-6 md:right-auto md:w-[420px] p-4 bg-black/60 backdrop-blur-xl border border-white/10 shadow-2xl rounded-2xl z-[60] animate-in slide-in-from-bottom-4 fade-in duration-200">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <div className="bg-white/10 p-2.5 rounded-xl hidden sm:block">
@@ -605,7 +605,7 @@ export default function ClientGallery({ bookingId }: { bookingId: string }) {
                   <Button
                     onClick={submitSelections}
                     disabled={selectedFiles.length === 0 || isSubmitting}
-                    className={`rounded-xl h-12 px-6 shadow-md transition-all ${selectedFiles.length === maxSelections ? "animate-pulse shadow-primary/20" : ""}`}
+                    className={`rounded-xl h-12 px-6 shadow-md transition-colors ${selectedFiles.length === maxSelections ? "shadow-primary/20" : ""}`}
                   >
                     {isSubmitting ? (
                       <>

@@ -113,7 +113,7 @@ export async function BlogPageContent({
       <BreadcrumbNav customLastLabel={dynamicTitle || undefined} />
       <PageHeroSection title={dynamicTitle} subtitle={dynamicSubtitle} />
 
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 section-contain-auto">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 section-contain-auto">
         <div className="mx-auto">
           {blogCategories.length > 0 && (
             <nav
@@ -131,7 +131,6 @@ export async function BlogPageContent({
                     style={{ backgroundColor: cat.color }}
                     aria-hidden="true"
                   />
-                  {cat.icon && <span>{cat.icon}</span>}
                   <span>{cat.name}</span>
                 </NextLink>
               ))}
@@ -144,7 +143,7 @@ export async function BlogPageContent({
               <p className="text-muted-foreground">{t("no_posts")}</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8 mb-12">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7 mb-12">
               {posts.map((post) => (
                 <BlogCard
                   key={post.id}
@@ -166,18 +165,18 @@ export async function BlogPageContent({
                       ? canonicalPath
                       : `${canonicalPath}?page=${page - 1}`
                   }
-                  className="px-6 py-2.5 border-[0.5px] border-border/50 rounded-[1.5rem] hover:bg-muted/50 transition-all font-semibold shadow-sm text-sm"
+                  className="px-6 py-2.5 border border-border/70 rounded-full hover:bg-muted/60 transition-colors font-medium shadow-[var(--shadow-sm)] text-sm"
                 >
                   {t("previous")}
                 </NextLink>
               )}
-              <span className="px-4 py-2 text-xs font-bold uppercase tracking-widest text-muted-foreground">
+              <span className="px-4 py-2 text-xs font-medium text-muted-foreground tabular-nums">
                 {t("page", { current: page, total: pagination.totalPages })}
               </span>
               {page < pagination.totalPages && (
                 <NextLink
                   href={`${canonicalPath}?page=${page + 1}`}
-                  className="px-6 py-2.5 border-[0.5px] border-border/50 rounded-[1.5rem] hover:bg-muted/50 transition-all font-semibold shadow-sm text-sm"
+                  className="px-6 py-2.5 border border-border/70 rounded-full hover:bg-muted/60 transition-colors font-medium shadow-[var(--shadow-sm)] text-sm"
                 >
                   {t("next")}
                 </NextLink>

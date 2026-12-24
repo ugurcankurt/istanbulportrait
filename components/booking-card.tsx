@@ -1,4 +1,5 @@
 "use client";
+import { RiWhatsappLine as WhatsAppIcon } from "@remixicon/react";
 import { format } from "date-fns";
 import {
   Banknote,
@@ -206,6 +207,24 @@ export function BookingCard({
       trackSearch(packageDisplayName, "Istanbul", formattedDate, packageId);
     }
 
+    const prefersReducedMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+    if (prefersReducedMotion) {
+      if (selectedDate && selectedTime) {
+        const formattedDate = format(selectedDate, "yyyy-MM-dd");
+        trackSchedule(
+          packageId,
+          packageDisplayName,
+          `${formattedDate} ${selectedTime}`,
+        );
+      }
+      setCheckState("ready");
+      setCheckingProgress(0);
+      return;
+    }
+
     const startTime = Date.now();
     const duration = 350;
 
@@ -274,33 +293,33 @@ export function BookingCard({
   return (
     <Card
       className={cn(
-        "overflow-hidden bg-card p-0 transition-all duration-700 relative",
+        "overflow-hidden bg-card p-0 relative",
         isFlat
           ? "border-none shadow-none"
-          : "shadow-[0_8px_40px_-12px_rgba(0,0,0,0.1)] rounded-3xl border border-white/20 dark:border-white/10 christmas:border-[#d4af37]/25 bg-background/40 backdrop-blur-3xl",
+          : "shadow-[var(--shadow-md)] rounded-2xl border-border/70 christmas:border-[#d4af37]/25",
       )}
     >
       <CardContent
-        className={cn("space-y-4", isInsideModal ? "p-4 pt-2" : "p-6")}
+        className={cn("space-y-3.5", isInsideModal ? "p-4 pt-2" : "p-5")}
       >
-        <div className="space-y-4">
-          <div className="flex flex-wrap items-center gap-2 mb-2">
-            {isPerPerson && (
-              <Badge className="inline-flex items-center gap-1 bg-primary/10 text-primary border-primary/20 shadow-none font-bold uppercase tracking-widest text-xs">
+        <div className="space-y-2">
+          {isPerPerson && (
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge className="inline-flex items-center gap-1 bg-primary/10 text-primary border-primary/15 shadow-none font-medium text-xs">
                 <User2 className="w-3 h-3" aria-hidden="true" />
                 {t("per_person")}
               </Badge>
-            )}
-          </div>
-          <div className="flex flex-col gap-1">
-            <div className="flex items-baseline gap-1">
-              <span className="text-sm font-medium text-muted-foreground lowercase">
+            </div>
+          )}
+          <div className="flex flex-col gap-1 tabular-nums">
+            <div className="flex items-baseline gap-1.5 flex-wrap">
+              <span className="text-xs font-medium text-muted-foreground lowercase">
                 {t("starting_from")} /
               </span>
               <span
                 className={cn(
-                  "font-serif text-foreground leading-none",
-                  isInsideModal ? "text-3xl" : "text-5xl",
+                  "font-serif font-normal text-foreground leading-none tracking-tight",
+                  isInsideModal ? "text-3xl" : "text-4xl",
                 )}
               >
                 {formatPrice(displayPrice)}
@@ -309,7 +328,7 @@ export function BookingCard({
                 <div className="flex items-center">
                   <span
                     className={cn(
-                      "text-muted-foreground line-through font-medium leading-none ml-1",
+                      "text-muted-foreground line-through font-normal leading-none ml-1",
                       isInsideModal ? "text-base" : "text-lg",
                     )}
                   >
@@ -317,7 +336,7 @@ export function BookingCard({
                   </span>
                   {pricing.discountPercentage &&
                     pricing.discountPercentage > 0 && (
-                      <Badge className="bg-red-600 christmas:bg-gradient-to-r christmas:from-[#7f1d1d] christmas:to-[#991b1b] backdrop-blur-md text-white border border-red-500 christmas:border-[#d4af37]/50 font-serif tracking-widest uppercase text-xs px-3 py-1 shadow-sm ml-2">
+                      <Badge className="bg-sale christmas:bg-gradient-to-r christmas:from-[#7f1d1d] christmas:to-[#991b1b] text-sale-foreground border border-sale/30 christmas:border-[#d4af37]/50 font-medium text-xs px-2.5 py-0.5 ml-2">
                         {tui("save_percentage", {
                           percentage: Math.round(
                             pricing.discountPercentage * 100,
@@ -332,10 +351,10 @@ export function BookingCard({
         </div>
 
         {/* Booking Form Interface */}
-        <div className="grid grid-cols-1 gap-4">
+        <div className="grid grid-cols-1 gap-2.5">
           {/* People Count Selector */}
           {isPerPerson && (
-            <div className="space-y-2">
+            <div>
               <Popover
                 open={isPeoplePopoverOpen}
                 onOpenChange={setIsPeoplePopoverOpen}
@@ -344,7 +363,7 @@ export function BookingCard({
                 <PopoverTrigger
                   className={cn(
                     buttonVariants({ variant: "secondary" }),
-                    "w-full h-14 px-6 font-bold flex items-center justify-between",
+                    "w-full h-11 px-4 rounded-xl font-semibold flex items-center justify-between",
                   )}
                 >
                   <div className="flex items-center gap-3">
@@ -435,11 +454,11 @@ export function BookingCard({
               <PopoverTrigger
                 className={cn(
                   buttonVariants({ variant: "secondary" }),
-                  "w-full h-14 px-6 font-bold flex items-center justify-between transition-colors",
-                  !selectedDate && "text-muted-foreground/60",
+                  "w-full h-11 px-4 rounded-xl font-semibold flex items-center justify-between transition-colors",
+                  !selectedDate && "text-muted-foreground/70",
                   showValidation &&
                     !selectedDate &&
-                    "border-2 border-red-500 bg-red-50 dark:bg-red-950/20 text-red-600 dark:text-red-400",
+                    "border-2 border-destructive bg-destructive/10 text-destructive",
                 )}
               >
                 <div className="flex items-center gap-3 text-start">
@@ -500,7 +519,7 @@ export function BookingCard({
                   modifiers={{ discount: isDateDiscounted }}
                   modifiersClassNames={{
                     discount:
-                      "bg-primary/10 text-primary font-black border border-primary/20 rounded-md relative after:absolute after:top-1 after:right-1 after:content-['%'] after:text-xs after:font-black after:text-primary",
+                      "bg-primary/10 text-primary font-semibold border border-primary/20 rounded-md relative after:absolute after:top-1 after:right-1 after:content-['%'] after:text-xs after:font-semibold after:text-primary",
                   }}
                   locale={dateFnsLocale}
                 />
@@ -510,7 +529,7 @@ export function BookingCard({
 
           {/* Time Selector */}
           {selectedDate && (
-            <div className="space-y-2 animate-in fade-in slide-in-from-top-2 duration-500">
+            <div className="space-y-2 animate-in fade-in slide-in-from-top-1 duration-200">
               <Popover
                 open={isTimePopoverOpen}
                 onOpenChange={setIsTimePopoverOpen}
@@ -519,11 +538,11 @@ export function BookingCard({
                 <PopoverTrigger
                   className={cn(
                     buttonVariants({ variant: "secondary" }),
-                    "w-full h-14 px-6 font-bold flex items-center justify-between transition-colors",
-                    !selectedTime && "text-muted-foreground/60",
+                    "w-full h-11 px-4 rounded-xl font-semibold flex items-center justify-between transition-colors",
+                    !selectedTime && "text-muted-foreground/70",
                     showValidation &&
                       !selectedTime &&
-                      "border-2 border-red-500 bg-red-50 dark:bg-red-950/20 text-red-600 dark:text-red-400",
+                      "border-2 border-destructive bg-destructive/10 text-destructive",
                   )}
                 >
                   <div className="flex items-center gap-3 text-start">
@@ -549,24 +568,24 @@ export function BookingCard({
                   side="bottom"
                 >
                   <Tabs defaultValue="morning" className="w-full">
-                    <TabsList className="grid grid-cols-3 w-full h-12 p-1 bg-muted/50 rounded-lg mb-6">
+                    <TabsList className="grid grid-cols-3 w-full h-11 p-1 bg-muted/60 rounded-lg mb-5">
                       <TabsTrigger
                         value="morning"
-                        className="rounded-md text-xs font-bold transition-all data-[state=active]:bg-primary data-[state=active]:text-primary-foreground border-none shadow-none gap-2"
+                        className="rounded-md text-xs font-semibold transition-colors data-[state=active]:bg-primary data-[state=active]:text-primary-foreground border-none shadow-none gap-2"
                       >
                         <Sunrise className="h-4 w-4" />
                         {tCheckout("form.morning")}
                       </TabsTrigger>
                       <TabsTrigger
                         value="noon"
-                        className="rounded-md text-xs font-bold transition-all data-[state=active]:bg-primary data-[state=active]:text-primary-foreground border-none shadow-none gap-2"
+                        className="rounded-md text-xs font-semibold transition-colors data-[state=active]:bg-primary data-[state=active]:text-primary-foreground border-none shadow-none gap-2"
                       >
                         <Sun className="h-4 w-4" />
                         {tCheckout("form.noon")}
                       </TabsTrigger>
                       <TabsTrigger
                         value="afternoon"
-                        className="rounded-md text-xs font-bold transition-all data-[state=active]:bg-primary data-[state=active]:text-primary-foreground border-none shadow-none gap-2"
+                        className="rounded-md text-xs font-semibold transition-colors data-[state=active]:bg-primary data-[state=active]:text-primary-foreground border-none shadow-none gap-2"
                       >
                         <Sunset className="h-4 w-4" />
                         {tCheckout("form.afternoon")}
@@ -591,7 +610,7 @@ export function BookingCard({
                         <TabsContent
                           key={period}
                           value={period}
-                          className="mt-0 outline-none"
+                          className="mt-0 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:rounded-md"
                         >
                           <div className="grid grid-cols-3 gap-2 max-h-[200px] overflow-y-auto pr-2 custom-scrollbar">
                             {slots.map((time) => {
@@ -610,10 +629,10 @@ export function BookingCard({
                                       : "outline"
                                   }
                                   className={cn(
-                                    "h-10 text-xs font-bold transition-all relative overflow-hidden",
+                                    "h-10 rounded-lg text-xs font-semibold tabular-nums transition-colors relative overflow-hidden",
                                     selectedTime === time && "shadow-sm",
                                     isBlocked &&
-                                      "bg-red-500 text-white border-red-600 cursor-not-allowed hover:bg-red-500 hover:text-white disabled:opacity-90 shadow-sm",
+                                      "bg-destructive/90 text-white border-destructive cursor-not-allowed hover:bg-destructive/90 hover:text-white disabled:opacity-85 shadow-sm",
                                   )}
                                   onClick={() => {
                                     if (!isBlocked) {
@@ -629,7 +648,7 @@ export function BookingCard({
                                     <span className="flex items-center gap-1.5">
                                       {time}
                                       {activeSurcharge && (
-                                        <span className="text-xs text-amber-500 dark:text-amber-400 font-black tracking-tighter">
+                                        <span className="text-xs text-primary font-semibold tabular-nums">
                                           (+%
                                           {activeSurcharge.surcharge_percentage}
                                           )
@@ -653,11 +672,11 @@ export function BookingCard({
 
         {/* Add-ons Selector */}
         {availableAddons && availableAddons.length > 0 && setSelectedAddons && (
-          <div className="space-y-3 pt-4 border-t border-border/50">
-            <p className="text-sm font-bold text-foreground">
+          <div className="space-y-2 pt-3 border-t border-border/50">
+            <p className="text-xs font-semibold text-muted-foreground">
               {tCheckout("form.addons") || "Add-ons"}
             </p>
-            <div className="space-y-2">
+            <div className="space-y-1.5 max-h-[108px] overflow-y-auto pe-1">
               {availableAddons.map((addon) => {
                 const addonPrice = Number(addon.price);
                 const isSelected = selectedAddons.includes(addon.id);
@@ -709,7 +728,7 @@ export function BookingCard({
                           ] || addon.description?.en}
                         </p>
                       </div>
-                      <div className="font-bold text-sm text-primary whitespace-nowrap">
+                      <div className="font-semibold text-sm text-primary whitespace-nowrap tabular-nums">
                         +{formatPrice(displayAddonPrice)}
                       </div>
                     </div>
@@ -719,11 +738,12 @@ export function BookingCard({
                         <span className="text-xs font-medium text-muted-foreground">
                           {tCheckout("person")}
                         </span>
-                        <div className="flex items-center gap-3">
+                        <div className="flex items-center gap-3 tabular-nums">
                           <Button
                             variant="outline"
                             size="icon"
-                            className="h-6 w-6 rounded-md border-border text-primary hover:border-primary/50 hover:bg-primary/5 disabled:opacity-30"
+                            aria-label="Decrease quantity"
+                            className="h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11 rounded-md border-border text-primary hover:border-primary/50 hover:bg-primary/5 disabled:opacity-30"
                             onClick={(e) => {
                               e.preventDefault();
                               if (setAddonQuantities) {
@@ -735,15 +755,16 @@ export function BookingCard({
                             }}
                             disabled={qty <= 1}
                           >
-                            <MinusCircle className="h-3 w-3 stroke-[2]" />
+                            <MinusCircle className="h-3.5 w-3.5 stroke-[2]" />
                           </Button>
-                          <span className="w-3 text-center text-xs font-bold text-foreground">
+                          <span className="w-4 text-center text-xs font-semibold text-foreground">
                             {qty}
                           </span>
                           <Button
                             variant="outline"
                             size="icon"
-                            className="h-6 w-6 rounded-md border-border text-primary hover:border-primary/50 hover:bg-primary/5 disabled:opacity-30"
+                            aria-label="Increase quantity"
+                            className="h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11 rounded-md border-border text-primary hover:border-primary/50 hover:bg-primary/5 disabled:opacity-30"
                             onClick={(e) => {
                               e.preventDefault();
                               if (setAddonQuantities) {
@@ -755,7 +776,7 @@ export function BookingCard({
                             }}
                             disabled={qty >= peopleCount}
                           >
-                            <PlusCircle className="h-3 w-3 stroke-[2]" />
+                            <PlusCircle className="h-3.5 w-3.5 stroke-[2]" />
                           </Button>
                         </div>
                       </div>
@@ -769,7 +790,7 @@ export function BookingCard({
 
         {/* Total Price Summary for Per Person Packages — shown directly above CTA */}
         {isPerPerson && peopleCount > 0 && (
-          <div className="flex items-center justify-between p-3 bg-primary/5 rounded-lg border border-primary/10">
+          <div className="flex items-center justify-between p-3 bg-primary/5 rounded-lg border border-primary/15 tabular-nums">
             <span className="inline-flex items-center gap-1.5 text-sm font-medium text-foreground">
               <span>{t("total_price") || "Total Price"}</span>
               <span className="inline-flex items-center gap-0.5 text-muted-foreground">
@@ -777,7 +798,7 @@ export function BookingCard({
                 <User2 className="w-3.5 h-3.5" aria-hidden="true" />)
               </span>
             </span>
-            <span className="text-lg font-bold text-primary">
+            <span className="text-lg font-semibold text-foreground">
               {formatPrice(displayPrice * peopleCount)}
             </span>
           </div>
@@ -785,7 +806,7 @@ export function BookingCard({
 
         {/* Check Availability — 3 states: idle / checking / success */}
         {checkState === "checking" && (
-          <div className="w-full h-11 rounded-md border border-primary/30 bg-primary/5 flex items-center justify-between px-4 overflow-hidden relative">
+          <div className="w-full h-11 rounded-full border border-primary/30 bg-primary/5 flex items-center justify-between px-4 overflow-hidden relative tabular-nums">
             {/* Animated progress fill */}
             <div
               className="absolute inset-0 bg-primary/10"
@@ -796,33 +817,26 @@ export function BookingCard({
                 {[0, 1, 2].map((i) => (
                   <div
                     key={i}
-                    className="w-1.5 h-1.5 rounded-full bg-primary animate-bounce"
+                    className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"
                     style={{ animationDelay: `${i * 150}ms` }}
                   />
                 ))}
               </div>
-              <span className="text-sm font-semibold text-primary">
+              <span className="text-sm font-medium text-primary">
                 {tCheckout("buttons.checking_availability") ||
                   "Checking Availability..."}
               </span>
             </div>
-            <span className="text-xs font-bold text-primary/60 z-10">
+            <span className="text-xs font-semibold text-primary/70 z-10">
               {Math.round(checkingProgress)}%
             </span>
           </div>
         )}
 
         {checkState === "success" && (
-          <div className="w-full h-11 rounded-md border border-emerald-500/40 bg-emerald-50 dark:bg-emerald-950/30 flex items-center justify-center gap-3 animate-in fade-in zoom-in-95 duration-300">
-            {/* Animated checkmark ring */}
-            <div className="relative flex items-center justify-center">
-              <div className="w-6 h-6 rounded-full bg-emerald-500 flex items-center justify-center shadow-md shadow-emerald-500/30 animate-in zoom-in-50 duration-300">
-                <CheckCircle2 className="w-4 h-4 text-white" />
-              </div>
-              {/* Ripple */}
-              <div className="absolute w-6 h-6 rounded-full border-2 border-emerald-400 animate-ping opacity-60" />
-            </div>
-            <span className="text-sm font-bold text-emerald-700 dark:text-emerald-400">
+          <div className="w-full h-11 rounded-full border border-success/40 bg-success/10 flex items-center justify-center gap-2.5 animate-in fade-in duration-200">
+            <CheckCircle2 className="w-4 h-4 text-success" />
+            <span className="text-sm font-semibold text-success">
               {tCheckout("buttons.availability_confirmed") ||
                 "Spot Available! Opening..."}
             </span>
@@ -833,7 +847,7 @@ export function BookingCard({
           <Button
             variant="default"
             size="lg"
-            className="w-full h-11 font-black shadow-lg transition-transform active:scale-[0.98]"
+            className="w-full h-12 font-semibold shadow-[var(--shadow-sm)]"
             onClick={handleCheckAvailability}
           >
             {tCheckout("buttons.check_availability")}
@@ -841,25 +855,18 @@ export function BookingCard({
         )}
 
         {checkState === "ready" && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 animate-in fade-in slide-in-from-bottom-2 duration-300">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 animate-in fade-in slide-in-from-bottom-2 duration-200">
             <Button
               variant="secondary"
-              className="w-full h-12 font-bold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/30 dark:text-emerald-400 dark:hover:bg-emerald-900/40 transition-colors"
+              className="w-full h-12 font-semibold bg-whatsapp/12 text-whatsapp hover:bg-whatsapp/20 transition-colors"
               onClick={handleWhatsApp}
             >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 448 512"
-                aria-hidden="true"
-                className="w-5 h-5 mr-2 fill-current"
-              >
-                <path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zM223.9 411.9c-31.5 0-62.5-8.4-89.6-24.5l-6.4-3.8-66.5 17.4 17.7-64.8-4.2-6.7c-17.7-28-27.1-60-27.1-92.4 0-97 79-176 176.1-176 47.1 0 91.4 18.4 124.7 51.7s51.7 77.6 51.7 124.7c0 97-79 176-176.1 176zM320.6 288.5c-5.3-2.7-31.3-15.5-36.2-17.2-4.9-1.7-8.4-2.7-12 2.7-3.6 5.3-13.8 17.2-16.9 20.7-3.1 3.6-6.2 4-11.5 1.3-5.3-2.7-22.4-8.3-42.6-26.3-15.7-14-26.3-31.3-29.4-36.6-3.1-5.3-.3-8.2 2.4-10.8 2.4-2.4 5.3-6.2 8-9.3 2.7-3.1 3.6-5.3 5.3-8.9 1.7-3.6 .9-6.7-.4-9.3-1.3-2.7-12-28.9-16.4-39.6-4.3-10.5-8.7-9.1-12-9.3-3.1-.2-6.7-.2-10.2-.2-3.6 0-9.3 1.3-14.2 6.7-4.9 5.3-18.6 18.2-18.6 44.4s19.1 51.5 21.8 55.1c2.7 3.6 37.6 57.4 91.1 80.5 12.7 5.5 22.6 8.7 30.4 11.2 12.7 4 24.3 3.4 33.4 2.1 10.2-1.5 31.3-12.8 35.7-25.2 4.4-12.4 4.4-23.1 3.1-25.2-1.3-2.1-4.9-3.4-10.2-6.1z" />
-              </svg>
+              <WhatsAppIcon className="w-4 h-4 mr-2" aria-hidden="true" />
               WhatsApp
             </Button>
             <Button
               variant="default"
-              className="w-full h-12 font-bold shadow-lg transition-transform active:scale-[0.98]"
+              className="w-full h-12 font-semibold shadow-[var(--shadow-sm)]"
               onClick={() => {
                 // add_to_cart is fired once when the booking modal opens
                 onCheckAvailability();
@@ -870,31 +877,31 @@ export function BookingCard({
           </div>
         )}
 
-        <div className="space-y-4 pt-4 border-t border-border">
-          <div className="flex items-start gap-3 group">
-            <div className="mt-1">
-              <CheckCircle2 className="h-5 w-5 text-emerald-500" />
+        <div className="space-y-2.5 pt-3 border-t border-border/60">
+          <div className="flex items-start gap-3">
+            <div className="mt-0.5">
+              <CheckCircle2 className="h-4 w-4 text-success" />
             </div>
             <div>
-              <p className="text-sm font-bold text-foreground">
+              <p className="text-sm font-semibold text-foreground">
                 {tCheckout("cancellation.title")}
               </p>
-              <p className="text-xs font-medium text-muted-foreground leading-relaxed">
+              <p className="text-xs text-muted-foreground leading-relaxed">
                 {tCheckout("cancellation.description")}
               </p>
             </div>
           </div>
 
-          <div className="flex items-start gap-3 group">
-            <div className="mt-1">
-              <Banknote className="h-5 w-5 text-primary" />
+          <div className="flex items-start gap-3">
+            <div className="mt-0.5">
+              <Banknote className="h-4 w-4 text-primary" />
             </div>
             <div>
-              <p className="text-sm font-bold text-foreground">
+              <p className="text-sm font-semibold text-foreground">
                 {tCheckout("payment_methods.cash")}
               </p>
               <div className="space-y-1">
-                <p className="text-xs font-medium text-muted-foreground leading-relaxed">
+                <p className="text-xs text-muted-foreground leading-relaxed">
                   {tCheckout("payment_methods.cash_description")}
                 </p>
               </div>

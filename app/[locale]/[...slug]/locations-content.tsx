@@ -353,7 +353,7 @@ export async function LocationsPageContent({
       <BreadcrumbNav customLastLabel={dynamicTitle || undefined} />
       <PageHeroSection title={dynamicTitle} subtitle={dynamicSubtitle} />
       {/* Locations Grid */}
-      <section className="py-8 sm:py-10 section-contain-auto">
+      <section className="py-12 sm:py-16 section-contain-auto">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5 lg:gap-6">
             {slimLocations.map((location, index) => (
@@ -406,7 +406,7 @@ export async function LocationsPageContent({
       {slimLocations.length > 0 && (
         <section
           id="locations-timing-table"
-          className="py-10 sm:py-12 border-t border-border/40"
+          className="py-14 sm:py-16 border-t border-border/50"
         >
           <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-5xl">
             <div className="text-left mb-6 max-w-3xl">
@@ -417,9 +417,9 @@ export async function LocationsPageContent({
                 {locGuide.tableSubtitle}
               </p>
             </div>
-            <div className="overflow-x-auto rounded-2xl border border-border/50 bg-background/70 shadow-sm">
+            <div className="overflow-x-auto rounded-2xl border border-border/70 bg-card shadow-[var(--shadow-sm)]">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-border/50 bg-muted/40 text-xs uppercase tracking-wider text-muted-foreground">
+                <thead className="border-b border-border/60 bg-muted/35 text-xs text-muted-foreground">
                   <tr>
                     <th className="px-4 py-3 font-medium">
                       {locGuide.colLocation}
@@ -459,7 +459,7 @@ export async function LocationsPageContent({
       {/* SSR-visible FAQ Section + Authoritative Sources (matches FAQPage JSON-LD) */}
       <section
         id="locations-faq"
-        className="py-10 sm:py-14 border-t border-border/40 bg-muted/10"
+        className="py-14 sm:py-20 border-t border-border/50 bg-muted/15"
       >
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-5xl">
           <div className="text-left mb-6 sm:mb-8 max-w-3xl">
@@ -487,8 +487,8 @@ export async function LocationsPageContent({
             ))}
           </div>
 
-          <div className="mt-8 pt-6 border-t border-border/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">
+          <div className="mt-8 pt-6 border-t border-border/60 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <p className="text-xs font-medium text-muted-foreground">
               {locGuide.sourcesLabel}
             </p>
             <div className="flex flex-wrap items-center gap-3">

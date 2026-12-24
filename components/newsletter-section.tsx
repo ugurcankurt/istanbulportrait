@@ -89,21 +89,17 @@ export function NewsletterSection() {
   return (
     <section className="relative py-16 sm:py-24">
       <div className="container relative z-10 px-4 max-w-5xl mx-auto">
-        <Card className="relative overflow-hidden border border-white/20 dark:border-white/10 christmas:border-[#d4af37]/25 bg-background/40 backdrop-blur-3xl shadow-xl">
-          {/* Subtle glowing accents */}
-          <div className="absolute top-0 right-0 -mr-24 -mt-24 w-72 h-72 bg-primary/5 christmas:bg-[#d4af37]/10 blur-[120px] rounded-full pointer-events-none" />
-          <div className="absolute bottom-0 left-0 -ml-24 -mb-24 w-72 h-72 bg-primary/5 christmas:bg-[#881337]/10 blur-[120px] rounded-full pointer-events-none" />
-
+        <Card className="relative overflow-hidden border-border/70 christmas:border-[#d4af37]/25 bg-card shadow-[var(--shadow-md)]">
           <CardContent className="p-8 sm:p-12 md:p-16 relative z-10">
             <div className="text-center mb-10 space-y-4">
-              <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold uppercase tracking-[0.16em]">
-                <Mail className="w-3.5 h-3.5" />
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium tracking-wide">
+                <Mail className="w-3.5 h-3.5" aria-hidden="true" />
                 {getTrans("newsletter_badge", "Special Offer")}
               </span>
-              <h2 className="text-3xl md:text-4xl lg:text-5xl font-serif font-normal tracking-tight text-foreground leading-tight text-balance">
+              <h2 className="text-fluid-h2 font-serif font-normal text-foreground text-balance">
                 {getTrans("newsletter_title", "Get Your Exclusive Promo Code")}
               </h2>
-              <p className="text-muted-foreground text-base md:text-lg max-w-2xl mx-auto leading-relaxed">
+              <p className="text-muted-foreground text-base md:text-lg max-w-[60ch] mx-auto leading-relaxed">
                 {getTrans(
                   "newsletter_subtitle",
                   "Subscribe to our newsletter to receive an instant discount code for your next photoshoot, plus seasonal updates and early access to new packages.",
@@ -113,11 +109,11 @@ export function NewsletterSection() {
 
             <div className="max-w-xl mx-auto">
               {isSuccess ? (
-                <div className="flex flex-col items-center justify-center p-8 text-center bg-primary/5 border border-primary/20 rounded-2xl animate-in zoom-in-95 duration-500">
-                  <div className="w-16 h-16 bg-primary/20 rounded-full flex items-center justify-center mb-4">
-                    <CheckCircle2 className="w-8 h-8 text-primary" />
+                <div className="flex flex-col items-center justify-center p-8 text-center bg-primary/5 border border-primary/20 rounded-xl animate-in zoom-in-95 duration-300">
+                  <div className="w-14 h-14 bg-primary/15 rounded-full flex items-center justify-center mb-4">
+                    <CheckCircle2 className="w-7 h-7 text-primary" />
                   </div>
-                  <h3 className="text-xl font-bold mb-2 text-foreground">
+                  <h3 className="text-xl font-serif font-normal mb-2 text-foreground">
                     {getTrans(
                       "newsletter_success_title",
                       "You're on the list!",
@@ -133,11 +129,11 @@ export function NewsletterSection() {
               ) : (
                 <form
                   onSubmit={handleSubmit}
-                  className="flex flex-col gap-4"
+                  className="flex flex-col gap-3.5"
                   toolname="subscribe_newsletter"
                   tooldescription="Subscribe to the Istanbul Portrait newsletter to receive an instant discount promo code and seasonal photoshoot updates."
                 >
-                  <div className="flex flex-col sm:flex-row gap-4">
+                  <div className="flex flex-col sm:flex-row gap-3.5">
                     <Input
                       type="text"
                       name="firstName"
@@ -147,7 +143,7 @@ export function NewsletterSection() {
                         "newsletter_first_name",
                         "First Name",
                       )}
-                      className="h-14 rounded-xl bg-background border-border shadow-sm text-base flex-1 focus-visible:ring-primary/50 transition-all"
+                      className="h-12 rounded-lg bg-background border-input text-base flex-1"
                       value={firstName}
                       onChange={(e) => setFirstName(e.target.value)}
                       required
@@ -162,14 +158,14 @@ export function NewsletterSection() {
                         "newsletter_last_name",
                         "Last Name",
                       )}
-                      className="h-14 rounded-xl bg-background border-border shadow-sm text-base flex-1 focus-visible:ring-primary/50 transition-all"
+                      className="h-12 rounded-lg bg-background border-input text-base flex-1"
                       value={lastName}
                       onChange={(e) => setLastName(e.target.value)}
                       required
                       disabled={isLoading}
                     />
                   </div>
-                  <div className="flex flex-col sm:flex-row gap-4">
+                  <div className="flex flex-col sm:flex-row gap-3.5">
                     <div className="relative flex-1">
                       <Input
                         type="email"
@@ -180,26 +176,29 @@ export function NewsletterSection() {
                           "newsletter_placeholder",
                           "Enter your email address...",
                         )}
-                        className="pl-11 h-14 rounded-xl bg-background border-border shadow-sm text-base focus-visible:ring-primary/50 transition-all"
+                        className="pl-11 h-12 rounded-lg bg-background border-input text-base"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         required
                         disabled={isLoading}
                       />
-                      <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                      <Mail
+                        aria-hidden="true"
+                        className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground"
+                      />
                     </div>
                     <Button
                       type="submit"
                       size="lg"
-                      className="h-14 rounded-xl px-8 font-semibold shrink-0 sm:w-auto w-full shadow-lg active:scale-[0.98] transition-transform"
+                      className="h-12 rounded-full px-7 font-medium shrink-0 sm:w-auto w-full shadow-[var(--shadow-sm)]"
                       disabled={isLoading}
                     >
                       {isLoading ? (
-                        <Loader2 className="w-5 h-5 animate-spin" />
+                        <Loader2 className="w-4 h-4 animate-spin" />
                       ) : (
                         <>
                           {getTrans("newsletter_button", "Subscribe Now")}
-                          <ArrowRight className="w-4 h-4 ml-2 rtl:rotate-180" />
+                          <ArrowRight className="w-4 h-4 ml-1.5 rtl:rotate-180" />
                         </>
                       )}
                     </Button>

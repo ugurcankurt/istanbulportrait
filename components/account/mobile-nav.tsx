@@ -96,7 +96,7 @@ export function MobileNav({
                 key={link.href}
                 href={link.href as any}
                 onClick={() => setOpen(false)}
-                className={`flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${
+                className={`flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${
                   isActive
                     ? "bg-primary/10 text-primary shadow-sm"
                     : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground"
@@ -120,7 +120,7 @@ export function MobileNav({
           <form action="/api/account/logout" method="POST">
             <button
               type="submit"
-              className="flex w-full items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium text-destructive hover:bg-destructive/10 hover:text-destructive transition-all"
+              className="flex w-full items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium text-destructive hover:bg-destructive/10 hover:text-destructive transition-colors"
             >
               <LogOut className="w-5 h-5" />
               <span>{t("logout")}</span>

@@ -89,7 +89,7 @@ export function PackageReviews({
   return (
     <section
       id="reviews"
-      className="pt-12 pb-6 sm:py-16 border-t border-slate-300 scroll-mt-24"
+      className="py-14 sm:py-20 border-t border-border/60 scroll-mt-24"
     >
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-16">
         {/* LEFT SIDEBAR - Overall Rating & Summary */}
@@ -178,15 +178,15 @@ export function PackageReviews({
                     <div className="flex-1 h-2.5 bg-muted rounded-full overflow-hidden">
                       <div
                         className={cn(
-                          "h-full rounded-full transition-all duration-700",
+                          "h-full w-full origin-left rounded-full transition-transform duration-300 ease-out",
                           filterRating === stars
                             ? "bg-primary"
                             : "bg-muted-foreground/30",
                         )}
-                        style={{ width: `${percentage}%` }}
+                        style={{ transform: `scaleX(${percentage / 100})` }}
                       />
                     </div>
-                    <span className="w-10 text-end text-xs font-bold text-foreground">
+                    <span className="w-10 text-end text-xs font-semibold text-foreground tabular-nums">
                       {stars}.0/5
                     </span>
                   </button>
@@ -220,7 +220,7 @@ export function PackageReviews({
                 {filteredReviews.slice(0, visibleCount).map((review, index) => (
                   <div
                     key={review.id || index}
-                    className="py-10 first:pt-0 last:pb-0 group animate-in fade-in slide-in-from-bottom-2 duration-500"
+                    className="py-10 first:pt-0 last:pb-0 group animate-in fade-in slide-in-from-bottom-2 duration-200"
                   >
                     <div className="space-y-6">
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">

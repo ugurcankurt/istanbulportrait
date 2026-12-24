@@ -5,9 +5,10 @@ import {
   RiGoogleLine as Google,
   RiInstagramLine as Instagram,
   RiLinkedinBoxLine as Linkedin,
+  RiWhatsappLine as WhatsApp,
   RiYoutubeLine as Youtube,
 } from "@remixicon/react";
-import { Mail, MapPin, MessageCircle, Phone, Video } from "lucide-react";
+import { Mail, MapPin, Phone, Video } from "lucide-react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
@@ -99,7 +100,7 @@ export function Footer({
     ...(settings?.whatsapp_number
       ? [
           {
-            icon: MessageCircle,
+            icon: WhatsApp,
             href: `https://wa.me/${settings.whatsapp_number.replace(/[^\d]/g, "")}`,
             label: "WhatsApp",
           },
@@ -143,10 +144,10 @@ export function Footer({
   return (
     <footer
       data-nosnippet
-      className="bg-muted/30 border-t christmas:border-[#d4af37]/25"
+      className="bg-muted/25 border-t border-border/70 christmas:border-[#d4af37]/25"
     >
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-14">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
           {/* Brand */}
           <div className="space-y-4">
             <div className="w-32 sm:w-40">
@@ -280,7 +281,7 @@ export function Footer({
                   <Phone className="h-5 w-5 shrink-0" />
                   <a
                     href={`tel:${settings.contact_phone}`}
-                    className="hover:text-foreground transition-colors phone-number"
+                    className="hover:text-foreground transition-colors phone-number tabular-nums"
                   >
                     {settings.contact_phone}
                   </a>
@@ -295,7 +296,7 @@ export function Footer({
             <p className="text-sm text-muted-foreground text-center md:text-left">
               {t("copyright")}
             </p>
-            <div className="flex flex-wrap gap-x-4 gap-y-1 mt-4 md:mt-0 justify-center">
+            <div className="flex flex-wrap gap-x-4 gap-y-1 mt-4 md:mt-0 md:pe-16 justify-center">
               <Link
                 href={`/${dynamicNavData.privacy?.path || "privacy"}` as any}
                 className="inline-flex min-h-11 items-center px-1 text-sm text-muted-foreground hover:text-foreground transition-colors"

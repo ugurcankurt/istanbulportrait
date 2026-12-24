@@ -247,16 +247,19 @@ function Step1Summary({
               <Button
                 type="button"
                 variant="outline"
+                className="h-11 rounded-xl"
                 onClick={() => {
                   setAppliedPromo(null);
                   setPromoCodeInput("");
                 }}
               >
-                Remove
+                {t("remove") || "Remove"}
               </Button>
             )}
           </div>
-          {promoError && <p className="text-xs text-red-500">{promoError}</p>}
+          {promoError && (
+            <p className="text-xs text-destructive">{promoError}</p>
+          )}
         </div>
 
         {/* Pricing breakdown */}
@@ -989,7 +992,7 @@ export function CheckoutForm({
   return (
     <div className="fixed inset-0 z-[9999] flex flex-col bg-background overflow-hidden">
       {/* ── Mini Header ── */}
-      <header className="shrink-0 flex items-center justify-between px-4 py-3 border-b bg-background/95 backdrop-blur">
+      <header className="shrink-0 flex items-center justify-between px-4 py-3 pt-[calc(0.75rem+env(safe-area-inset-top))] border-b bg-background/95 backdrop-blur">
         <Link
           href={packagesPath}
           className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
@@ -1000,9 +1003,9 @@ export function CheckoutForm({
           </span>
         </Link>
 
-        <div className="text-sm sm:text-base font-serif font-normal text-foreground absolute left-1/2 -translate-x-1/2">
+        <h1 className="text-sm sm:text-base font-serif font-normal text-foreground absolute left-1/2 -translate-x-1/2">
           {t("title")}
-        </div>
+        </h1>
 
         <div className="flex items-center gap-1.5">
           <Lock className="w-3.5 h-3.5 text-success" />
@@ -1013,7 +1016,7 @@ export function CheckoutForm({
       </header>
 
       {/* ── Step Content ── */}
-      <main className="flex-1 overflow-y-auto px-4 py-4 min-h-0">
+      <div className="flex-1 overflow-y-auto px-4 py-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] min-h-0 tabular-nums">
         <div className="max-w-lg mx-auto h-full flex flex-col">
           <Step1Summary
             t={t}
@@ -1038,7 +1041,7 @@ export function CheckoutForm({
             activeDiscounts={activeDiscounts}
           />
         </div>
-      </main>
+      </div>
     </div>
   );
 }

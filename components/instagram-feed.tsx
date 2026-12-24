@@ -1,11 +1,11 @@
 "use client";
 
 import { RiInstagramLine as Instagram } from "@remixicon/react";
-import { AlertCircle } from "lucide-react";
+import { AlertCircle, RefreshCw } from "lucide-react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
-import { buttonVariants } from "@/components/ui/button";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
@@ -64,41 +64,43 @@ export function InstagramFeed({ header, instagramUrl }: InstagramFeedProps) {
     return () => observer.disconnect();
   }, []);
 
-  useEffect(() => {
-    async function fetchPosts() {
-      try {
-        const res = await fetch("/api/instagram");
-        const data = await res.json();
+  const fetchPosts = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/instagram");
+      const data = await res.json();
 
-        if (!res.ok) {
-          throw new Error(data.error || "Failed to fetch posts");
-        }
-
-        // Behold returns an object with a 'posts' array
-        if (data && Array.isArray(data.posts)) {
-          if (data.username) {
-            setUsername(data.username);
-          }
-          // Allow images, carousels, and videos (Reels)
-          const filteredPosts = data.posts.filter((post: BeholdPost) =>
-            ["IMAGE", "CAROUSEL_ALBUM", "VIDEO"].includes(post.mediaType),
-          );
-          setPosts(filteredPosts.slice(0, 6)); // Ensure we only ever show exactly 6
-        }
-      } catch (err: any) {
-        setError(err.message || tui("instagram_feed.error_msg"));
-      } finally {
-        setLoading(false);
+      if (!res.ok) {
+        throw new Error(data.error || "Failed to fetch posts");
       }
-    }
 
-    fetchPosts();
+      // Behold returns an object with a 'posts' array
+      if (data && Array.isArray(data.posts)) {
+        if (data.username) {
+          setUsername(data.username);
+        }
+        // Allow images, carousels, and videos (Reels)
+        const filteredPosts = data.posts.filter((post: BeholdPost) =>
+          ["IMAGE", "CAROUSEL_ALBUM", "VIDEO"].includes(post.mediaType),
+        );
+        setPosts(filteredPosts.slice(0, 6)); // Ensure we only ever show exactly 6
+      }
+    } catch (err: any) {
+      setError(err.message || tui("instagram_feed.error_msg"));
+    } finally {
+      setLoading(false);
+    }
   }, [tui]);
+
+  useEffect(() => {
+    fetchPosts();
+  }, [fetchPosts]);
 
   return (
     <section
       ref={sectionRef}
-      className="py-10 sm:py-16 bg-muted/10 border-y border-border/50"
+      className="py-14 sm:py-20 bg-background border-b border-border/50"
     >
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         {header}
@@ -110,16 +112,26 @@ export function InstagramFeed({ header, instagramUrl }: InstagramFeedProps) {
             ))}
           </div>
         ) : error ? (
-          <div className="flex flex-col items-center justify-center p-8 bg-destructive/10 border border-destructive/20 rounded-xl max-w-2xl mx-auto text-center gap-4">
-            <AlertCircle className="h-10 w-10 text-destructive" />
+          <div className="flex flex-col items-center justify-center p-8 bg-destructive/10 border border-destructive/20 rounded-2xl max-w-2xl mx-auto text-center gap-4">
+            <AlertCircle className="h-9 w-9 text-destructive" />
             <div>
-              <h3 className="text-lg font-semibold text-destructive mb-1">
+              <h3 className="text-lg font-serif font-normal text-foreground mb-1">
                 {tui("instagram_feed.api_error")}
               </h3>
               <p className="text-sm text-balance text-muted-foreground">
                 {error}
               </p>
             </div>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={fetchPosts}
+              className="gap-1.5"
+            >
+              <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Retry</span>
+            </Button>
           </div>
         ) : (
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-4">
@@ -140,7 +152,7 @@ export function InstagramFeed({ header, instagramUrl }: InstagramFeedProps) {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={postAlt}
-                  className="group relative block aspect-square overflow-hidden rounded-xl bg-muted"
+                  className="group relative block aspect-square overflow-hidden rounded-xl bg-muted img-frame"
                 >
                   {post.mediaType === "VIDEO" && shouldPlayVideos ? (
                     <video
@@ -151,14 +163,14 @@ export function InstagramFeed({ header, instagramUrl }: InstagramFeedProps) {
                       loop
                       playsInline
                       preload="metadata"
-                      className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                      className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out motion-safe:group-hover:scale-[1.04]"
                     />
                   ) : (
                     <Image
                       src={posterSrc}
                       alt={postAlt}
                       fill
-                      className="object-cover transition-transform duration-500 group-hover:scale-110"
+                      className="object-cover transition-transform duration-500 ease-out motion-safe:group-hover:scale-[1.04]"
                       sizes="(max-width: 639px) 48vw, (max-width: 1023px) 31vw, 16vw"
                       quality={70}
                       loading="lazy"

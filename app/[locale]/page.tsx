@@ -1,4 +1,4 @@
-import { ArrowRight, Star } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import NextLink from "next/link";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 export const revalidate = 60;
@@ -244,23 +244,6 @@ export default async function HomePage({
     );
   };
 
-  const _renderStars = (rating: number) => {
-    return (
-      <div className="flex items-center space-x-0.5">
-        {[1, 2, 3, 4, 5].map((star) => (
-          <Star
-            key={star}
-            className={`w-5 h-5 ${
-              star <= rating
-                ? "fill-yellow-400 text-yellow-400 drop-shadow-sm"
-                : "fill-gray-300 text-gray-300"
-            }`}
-          />
-        ))}
-      </div>
-    );
-  };
-
   const dynamicFaqs = getDynamicFaqs();
 
   // Compute active discount percentage once for consistent LocalBusiness priceRange & OfferCatalog pricing
@@ -441,11 +424,11 @@ export default async function HomePage({
             activeDiscounts={activeDiscounts}
             parentSlug={packagesParentSlug}
             header={
-              <div key="packages-header" className="text-left mb-6 sm:mb-8">
-                <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif font-normal tracking-tight leading-tight mb-2 sm:mb-3">
+              <div key="packages-header" className="text-left mb-8 sm:mb-10">
+                <h2 className="text-fluid-h2 font-serif font-normal text-foreground mb-2.5">
                   {getDynamicTitle("home-packages", tPackages("title"))}
                 </h2>
-                <p className="text-base sm:text-lg lg:text-xl text-muted-foreground font-light leading-relaxed max-w-4xl">
+                <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-[65ch]">
                   {getDynamicSubtitle("home-packages", tPackages("subtitle"))}
                 </p>
               </div>
@@ -453,7 +436,7 @@ export default async function HomePage({
           />
           <div className="container mx-auto px-4 sm:px-6 lg:px-8 pb-8 sm:pb-10">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-border/40 pt-6">
-              <p className="text-sm sm:text-base text-muted-foreground font-light leading-relaxed max-w-3xl">
+              <p className="text-sm sm:text-base text-muted-foreground leading-relaxed max-w-[65ch]">
                 {tHomeSeo("packages_note")}
               </p>
               <NextLink
@@ -470,52 +453,59 @@ export default async function HomePage({
         {/* High-E-E-A-T Editorial Process & Query Fan-Out Section (SSR Visible) */}
         <section
           id="how-istanbul-photoshoot-works"
-          className="py-10 sm:py-14 border-y border-border/40 bg-muted/15"
+          className="py-16 sm:py-24 border-y border-border/60 bg-muted/20"
         >
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-left max-w-4xl mb-6 sm:mb-8">
-              <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif font-normal tracking-tight leading-tight mb-2 sm:mb-3">
+            <div className="text-left max-w-4xl mb-8 sm:mb-10">
+              <h2 className="text-fluid-h2 font-serif font-normal text-foreground mb-2.5">
                 {tHomeSeo("editorial_title")}
               </h2>
-              <p className="text-base sm:text-lg text-muted-foreground font-light leading-relaxed">
+              <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-[65ch]">
                 {tHomeSeo("editorial_subtitle")}
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6">
+            <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-10">
               {[
                 {
+                  num: "01",
                   title: tHomeSeo("step1_title"),
                   desc: tHomeSeo("step1_desc"),
                 },
                 {
+                  num: "02",
                   title: tHomeSeo("step2_title"),
                   desc: tHomeSeo("step2_desc"),
                 },
                 {
+                  num: "03",
                   title: tHomeSeo("step3_title"),
                   desc: tHomeSeo("step3_desc"),
                 },
                 {
+                  num: "04",
                   title: tHomeSeo("step4_title"),
                   desc: tHomeSeo("step4_desc"),
                 },
               ].map((step) => (
-                <div
+                <li
                   key={step.title}
-                  className="rounded-2xl border border-border/50 bg-background/70 p-6 shadow-sm"
+                  className="border-t border-border/80 pt-5 flex flex-col"
                 >
+                  <span className="font-mono text-xs text-primary/80 tabular-nums mb-3">
+                    {step.num}
+                  </span>
                   <h3 className="text-lg sm:text-xl font-serif font-normal text-foreground tracking-tight mb-2">
-                    {step.title}
+                    {step.title.replace(/^\d+\.\s*/, "")}
                   </h3>
-                  <p className="text-sm text-muted-foreground font-light leading-relaxed">
+                  <p className="text-sm text-muted-foreground leading-relaxed">
                     {step.desc}
                   </p>
-                </div>
+                </li>
               ))}
-            </div>
+            </ol>
 
-            <div className="mt-6 sm:mt-8 pt-6 border-t border-border/40 flex justify-end">
+            <div className="mt-10 pt-6 border-t border-border/50 flex justify-end">
               <NextLink
                 href={`/${locale}/${aboutParentSlug}`}
                 className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline underline-offset-4 shrink-0"
@@ -530,14 +520,14 @@ export default async function HomePage({
         {slimLocations.length > 0 && (
           <section
             id="istanbul-locations"
-            className="py-8 sm:py-10 section-contain-auto"
+            className="py-16 sm:py-20 section-contain-auto"
           >
             <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="text-left mb-6 sm:mb-8">
-                <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif font-normal tracking-tight leading-tight mb-2 sm:mb-3">
+              <div className="text-left mb-8 sm:mb-10">
+                <h2 className="text-fluid-h2 font-serif font-normal text-foreground mb-2.5">
                   {tHomeSeo("locations_title")}
                 </h2>
-                <p className="text-base sm:text-lg lg:text-xl text-muted-foreground font-light leading-relaxed max-w-4xl">
+                <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-[65ch]">
                   {tHomeSeo("locations_subtitle")}
                 </p>
               </div>
@@ -555,7 +545,7 @@ export default async function HomePage({
               </div>
 
               <div className="mt-6 sm:mt-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-border/40 pt-6">
-                <p className="text-sm sm:text-base text-muted-foreground font-light leading-relaxed max-w-3xl">
+                <p className="text-sm sm:text-base text-muted-foreground leading-relaxed max-w-[65ch]">
                   {tHomeSeo("locations_editorial")}
                 </p>
                 <NextLink
@@ -575,11 +565,11 @@ export default async function HomePage({
             locale={locale}
             packages={istanbulPackages}
             header={
-              <div key="gallery-header" className="text-left mb-6 sm:mb-8">
-                <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif font-normal tracking-tight leading-tight mb-2 sm:mb-3">
+              <div key="gallery-header" className="text-left mb-8 sm:mb-10">
+                <h2 className="text-fluid-h2 font-serif font-normal text-foreground mb-2.5">
                   {getDynamicTitle("home-portfolio", tGallery("title"))}
                 </h2>
-                <p className="text-base sm:text-lg lg:text-xl text-muted-foreground font-light leading-relaxed max-w-4xl">
+                <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-[65ch]">
                   {getDynamicSubtitle("home-portfolio", tGallery("subtitle"))}
                 </p>
               </div>
@@ -591,8 +581,8 @@ export default async function HomePage({
           <InstagramFeed
             instagramUrl={settings.instagram_url}
             header={
-              <div key="instagram-header" className="text-left mb-6 sm:mb-8">
-                <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif font-normal tracking-tight leading-tight mb-2 sm:mb-3">
+              <div key="instagram-header" className="text-left mb-8 sm:mb-10">
+                <h2 className="text-fluid-h2 font-serif font-normal text-foreground mb-2.5">
                   {getDynamicTitle(
                     "home-instagram",
                     tUi("instagram_feed.title"),
@@ -613,7 +603,7 @@ export default async function HomePage({
                   );
                   if (!igHandle) {
                     return igText ? (
-                      <p className="text-base sm:text-lg lg:text-xl text-muted-foreground font-light max-w-4xl">
+                      <p className="text-base sm:text-lg text-muted-foreground max-w-[65ch]">
                         {igText}
                       </p>
                     ) : null;
@@ -623,7 +613,7 @@ export default async function HomePage({
                       href={`https://www.instagram.com/${encodeURIComponent(igHandle)}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-base sm:text-lg lg:text-xl text-muted-foreground font-light hover:text-primary transition-colors max-w-4xl"
+                      className="text-base sm:text-lg text-muted-foreground hover:text-primary transition-colors max-w-[65ch]"
                     >
                       {igText}
                     </a>
@@ -638,11 +628,11 @@ export default async function HomePage({
           <FAQSection
             dynamicFaqs={dynamicFaqs}
             header={
-              <div key="faq-header" className="text-left mb-6 sm:mb-8">
-                <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif font-normal tracking-tight leading-tight mb-2 sm:mb-3">
+              <div key="faq-header" className="text-left mb-8 sm:mb-10">
+                <h2 className="text-fluid-h2 font-serif font-normal text-foreground mb-2.5">
                   {getDynamicTitle("home-faq", tFaq("title"))}
                 </h2>
-                <p className="text-base sm:text-lg lg:text-xl text-muted-foreground font-light leading-relaxed max-w-4xl">
+                <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-[65ch]">
                   {getDynamicSubtitle("home-faq", tFaq("subtitle"))}
                 </p>
               </div>
@@ -654,11 +644,11 @@ export default async function HomePage({
           <ReviewsSection
             locale={locale}
             header={
-              <div key="reviews-header" className="text-left mb-6 sm:mb-8">
-                <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif font-normal tracking-tight leading-tight mb-2 sm:mb-3">
+              <div key="reviews-header" className="text-left mb-8 sm:mb-10">
+                <h2 className="text-fluid-h2 font-serif font-normal text-foreground mb-2.5">
                   {getDynamicTitle("home-reviews", tReviews("title"))}
                 </h2>
-                <p className="text-base sm:text-lg lg:text-xl text-muted-foreground font-light leading-relaxed max-w-4xl">
+                <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-[65ch]">
                   {getDynamicSubtitle("home-reviews", tReviews("subtitle"))}
                 </p>
               </div>
@@ -669,14 +659,14 @@ export default async function HomePage({
         {recentBlogPosts.length > 0 && (
           <section
             id="istanbul-guides"
-            className="py-8 sm:py-10 section-contain-auto"
+            className="py-16 sm:py-20 section-contain-auto"
           >
             <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="text-left max-w-4xl mb-6 sm:mb-8">
-                <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif font-normal tracking-tight leading-tight mb-2 sm:mb-3">
+              <div className="text-left max-w-4xl mb-8 sm:mb-10">
+                <h2 className="text-fluid-h2 font-serif font-normal text-foreground mb-2.5">
                   {tHomeSeo("blog_title")}
                 </h2>
-                <p className="text-base sm:text-lg lg:text-xl text-muted-foreground font-light leading-relaxed">
+                <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-[65ch]">
                   {tHomeSeo("blog_subtitle")}
                 </p>
               </div>

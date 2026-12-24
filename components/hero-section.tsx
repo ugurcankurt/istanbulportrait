@@ -72,7 +72,7 @@ export async function HeroSection({
   const trust = HERO_TRUST_COPY[locale] || HERO_TRUST_COPY.en;
 
   return (
-    <section className="relative min-h-[55vh] sm:min-h-[80vh] overflow-hidden flex items-center justify-center">
+    <section className="relative min-h-[64dvh] sm:min-h-[82dvh] overflow-hidden flex items-center justify-center">
       {/* Background Image with Gradient Overlay - Critical LCP Element */}
       <div className="absolute inset-0 z-0">
         {backgroundImage && (
@@ -106,26 +106,26 @@ export async function HeroSection({
             locationsHref={locationsHref}
           >
             {/* First-screen trust proof bar (mobile & desktop above the fold) */}
-            <div className="inline-flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl sm:rounded-full border border-white/20 bg-black/35 backdrop-blur-xl px-4 py-2 text-xs sm:text-sm text-white/95 mb-5 sm:mb-6 shadow-[inset_0_1px_0_oklch(1_0_0/0.12)]">
+            <div className="inline-flex flex-wrap items-center gap-x-2.5 gap-y-1 rounded-full border border-white/15 bg-black/40 backdrop-blur-md px-3.5 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm text-white/95 mb-5 sm:mb-6 tabular-nums">
               {aggregateRating && aggregateRating.count > 0 && (
                 <>
-                  <span className="inline-flex items-center gap-1 font-medium">
+                  <span className="inline-flex items-center gap-1.5 font-medium">
                     <Star
                       aria-hidden="true"
-                      className="w-3.5 h-3.5 fill-amber-400 text-amber-400"
+                      className="w-3.5 h-3.5 fill-white text-white"
                     />
                     {aggregateRating.average.toFixed(1)} (
-                    {aggregateRating.count} {trust.reviews})
+                    {aggregateRating.count}{" "}
+                    <span className="hidden sm:inline">{trust.reviews}</span>
+                    <span className="sm:hidden">Google</span>
+                    {")"}
                   </span>
-                  <span
-                    aria-hidden="true"
-                    className="hidden sm:inline text-white/40"
-                  >
+                  <span aria-hidden="true" className="text-white/40">
                     ·
                   </span>
                 </>
               )}
-              <span>{trust.since}</span>
+              <span className="hidden sm:inline">{trust.since}</span>
               <span
                 aria-hidden="true"
                 className="hidden sm:inline text-white/40"
@@ -143,12 +143,12 @@ export async function HeroSection({
             </div>
 
             {/* Main Title - Server Rendered for LCP */}
-            <h1 className="text-fluid-h1 font-serif font-light mb-5 sm:mb-6 drop-shadow-[0_2px_24px_rgba(0,0,0,0.45)] text-white text-balance max-w-3xl">
+            <h1 className="text-fluid-display font-serif font-normal mb-5 sm:mb-6 drop-shadow-[0_2px_24px_rgba(0,0,0,0.45)] text-white text-balance max-w-3xl">
               {title}
             </h1>
 
             {/* Subtitle - Server Rendered */}
-            <p className="text-base md:text-lg mb-7 sm:mb-9 text-white/90 leading-relaxed font-normal drop-shadow-md max-w-xl">
+            <p className="text-base md:text-lg mb-7 sm:mb-9 text-white/90 leading-relaxed font-normal drop-shadow-md max-w-[54ch]">
               {subtitle}
             </p>
           </HeroClientWrapper>

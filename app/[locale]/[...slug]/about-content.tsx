@@ -148,7 +148,7 @@ export async function AboutPageContent({
       </div>
 
       {/* Verified Editorial Press Mentions (matches JSON-LD subjectOf) */}
-      <section className="py-10 sm:py-12 border-t border-border/40">
+      <section className="py-14 sm:py-16 border-t border-border/50">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-4xl">
           <p className="text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground text-center mb-5">
             {pressLabels.label}

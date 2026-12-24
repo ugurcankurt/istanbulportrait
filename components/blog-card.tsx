@@ -26,23 +26,23 @@ export async function BlogCard({
       href={`/${locale}/${parentSegment}/${post.translation.slug}`}
       className="group h-full block"
     >
-      <article className="rounded-3xl border border-border/60 bg-card overflow-hidden shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-[box-shadow,transform] duration-500 ease-out motion-reduce:transition-none motion-reduce:hover:translate-y-0 h-full flex flex-col">
+      <article className="rounded-2xl border border-border/70 bg-card overflow-hidden shadow-[var(--shadow-sm)] hover:shadow-[var(--shadow-md)] hover:-translate-y-0.5 transition-[box-shadow,transform,border-color] duration-300 ease-out motion-reduce:transition-none motion-reduce:hover:translate-y-0 h-full flex flex-col">
         {post.featured_image && (
           <AspectRatio
             ratio={4 / 3}
-            className="overflow-hidden relative bg-muted"
+            className="overflow-hidden relative bg-muted img-frame"
           >
             <Image
               src={post.featured_image}
               alt={post.translation.title}
               fill
-              className="object-cover group-hover:scale-[1.04] transition-transform duration-700 ease-out motion-reduce:transform-none"
+              className="object-cover group-hover:scale-[1.04] transition-transform duration-500 ease-out motion-reduce:transform-none"
               quality={60}
               sizes="(max-width: 767px) 100vw, (max-width: 1279px) 50vw, 33vw"
             />
             {post.is_featured && (
-              <div className="absolute top-4 left-4">
-                <span className="bg-background/90 text-primary backdrop-blur-sm px-3 py-1.5 rounded-full text-xs uppercase tracking-widest font-semibold shadow-sm">
+              <div className="absolute top-3 left-3">
+                <span className="bg-background/90 text-foreground backdrop-blur-sm px-3 py-1 rounded-full text-xs font-medium shadow-sm border border-border/50">
                   {t("featured")}
                 </span>
               </div>
@@ -51,11 +51,11 @@ export async function BlogCard({
         )}
         <div className="p-5 sm:p-6 flex-1 flex flex-col">
           {post.categories && post.categories.length > 0 && (
-            <div className="flex flex-wrap gap-2 mb-4">
+            <div className="flex flex-wrap gap-2 mb-3.5">
               {post.categories.slice(0, 2).map((cat) => (
                 <span
                   key={cat.category.id}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-secondary text-foreground border border-border/60"
+                  className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-0.5 rounded-full bg-secondary text-foreground border border-border/60"
                 >
                   <span
                     className="h-1.5 w-1.5 rounded-full shrink-0"
@@ -67,23 +67,23 @@ export async function BlogCard({
               ))}
             </div>
           )}
-          <HeadingTag className="text-xl sm:text-2xl font-serif font-normal leading-snug tracking-tight mb-2.5 group-hover:text-primary transition-colors line-clamp-2">
+          <HeadingTag className="text-xl sm:text-2xl font-serif font-normal text-foreground leading-snug tracking-tight mb-2.5 group-hover:text-primary transition-colors line-clamp-2">
             {post.translation.title}
           </HeadingTag>
-          <p className="text-xs uppercase tracking-[0.14em] font-medium text-muted-foreground mb-3 tabular-nums flex flex-wrap items-center gap-2">
+          <p className="text-xs font-medium text-muted-foreground mb-3 tabular-nums flex flex-wrap items-center gap-2">
             <time dateTime={post.published_at || post.created_at}>
               {formatBlogDate(
                 post.published_at || post.created_at,
                 locale as any,
               )}
             </time>
-            <span>•</span>
+            <span aria-hidden="true">·</span>
             <span>
               {t("reading_time", { minutes: post.reading_time_minutes })}
             </span>
           </p>
           {post.translation.excerpt && (
-            <p className="text-muted-foreground/90 leading-relaxed line-clamp-3 flex-1 text-sm">
+            <p className="text-muted-foreground leading-relaxed line-clamp-3 flex-1 text-sm">
               {post.translation.excerpt}
             </p>
           )}

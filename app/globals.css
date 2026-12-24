@@ -56,25 +56,55 @@
 }
 
 :root {
-  --radius: 0.75rem;
+  color-scheme: light;
+
+  /* ── Layer 1: Primitives (Warm Porcelain & Cognac Bronze OKLCH ramps + Spacing) ── */
+  --stone-50: oklch(0.988 0.005 85);
+  --stone-100: oklch(0.955 0.007 80);
+  --stone-200: oklch(0.905 0.009 78);
+  --stone-300: oklch(0.83 0.011 72);
+  --stone-500: oklch(0.55 0.014 62);
+  --stone-700: oklch(0.32 0.012 58);
+  --stone-900: oklch(0.18 0.012 55);
+  --stone-950: oklch(0.135 0.008 55);
+
+  --bronze-100: oklch(0.92 0.03 75);
+  --bronze-300: oklch(0.78 0.115 70);
+  --bronze-500: oklch(0.55 0.11 58);
+  --bronze-700: oklch(0.46 0.125 55);
+  --bronze-900: oklch(0.32 0.08 52);
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+  --space-24: 6rem;
+
+  /* ── Layer 2: Semantic Tokens ── */
+  --radius: 0.625rem;
   /* 2026 Luxury Editorial Warm Palette */
-  --heading-foreground: var(--primary);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.19 0.012 55);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.19 0.012 55);
-  --primary: oklch(0.48 0.12 55);
+  --heading-foreground: var(--foreground);
+  --card: oklch(0.996 0.003 85);
+  --card-foreground: oklch(0.18 0.012 55);
+  --popover: oklch(0.998 0.002 85);
+  --popover-foreground: oklch(0.18 0.012 55);
+  --primary: oklch(0.46 0.125 55);
   --primary-foreground: oklch(0.985 0.005 85);
-  --secondary: oklch(0.955 0.006 80);
+  --secondary: oklch(0.955 0.007 80);
   --secondary-foreground: oklch(0.20 0.012 55);
-  --muted: oklch(0.955 0.006 80);
-  --muted-foreground: oklch(0.50 0.015 60);
-  --accent: oklch(0.955 0.006 80);
+  --muted: oklch(0.952 0.007 80);
+  --muted-foreground: oklch(0.46 0.015 60);
+  --accent: oklch(0.948 0.009 78);
   --accent-foreground: oklch(0.20 0.012 55);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.915 0.008 80);
-  --input: oklch(0.915 0.008 80);
-  --ring: oklch(0.55 0.06 60);
+  --border: oklch(0.905 0.009 78);
+  --input: oklch(0.895 0.010 78);
+  --ring: oklch(0.50 0.10 55);
   --chart-1: oklch(0.65 0.12 55);
   --chart-2: oklch(0.52 0.10 50);
   --chart-3: oklch(0.45 0.08 45);
@@ -103,10 +133,10 @@
   --festive-crimson: oklch(0.39 0.14 15);
   --festive-pine: oklch(0.31 0.06 160);
 
-  /* Dual-layer elevation shadows */
-  --shadow-sm: 0 1px 2px oklch(0.30 0.05 55 / 0.07), 0 0 0 1px oklch(0.30 0.05 55 / 0.03);
-  --shadow-md: 0 10px 24px -8px oklch(0.30 0.05 55 / 0.14), 0 2px 6px -2px oklch(0.30 0.05 55 / 0.07);
-  --shadow-lg: 0 28px 56px -18px oklch(0.30 0.05 55 / 0.20), 0 8px 18px -8px oklch(0.30 0.05 55 / 0.10);
+  /* Dual-layer elevation shadows (ambient + crisp hairline ring) */
+  --shadow-sm: 0 1px 2px oklch(0.25 0.03 55 / 0.06), 0 0 0 1px oklch(0.25 0.03 55 / 0.04);
+  --shadow-md: 0 8px 20px -6px oklch(0.25 0.03 55 / 0.10), 0 2px 6px -2px oklch(0.25 0.03 55 / 0.06);
+  --shadow-lg: 0 20px 44px -14px oklch(0.25 0.03 55 / 0.14), 0 6px 14px -6px oklch(0.25 0.03 55 / 0.08);
 
   /* Motion scale */
   --duration-fast: 150ms;
@@ -124,26 +154,27 @@
 }
 
 .dark {
+  color-scheme: dark;
   /* 2026 Dark Luxury Palette (Obsidian Velvet & Luminous Champagne Gold) */
-  --background: oklch(0.14 0.008 55);
-  --foreground: oklch(0.96 0.006 80);
-  --heading-foreground: var(--primary);
-  --card: oklch(0.17 0.008 55);
-  --card-foreground: oklch(0.96 0.006 80);
-  --popover: oklch(0.17 0.008 55);
-  --popover-foreground: oklch(0.96 0.006 80);
+  --background: oklch(0.135 0.008 55);
+  --foreground: oklch(0.955 0.006 80);
+  --heading-foreground: var(--foreground);
+  --card: oklch(0.168 0.008 55);
+  --card-foreground: oklch(0.955 0.006 80);
+  --popover: oklch(0.175 0.008 55);
+  --popover-foreground: oklch(0.955 0.006 80);
   --primary: oklch(0.78 0.115 70);
   --primary-foreground: oklch(0.14 0.01 50);
-  --secondary: oklch(0.22 0.008 55);
-  --secondary-foreground: oklch(0.96 0.006 80);
-  --muted: oklch(0.22 0.008 55);
-  --muted-foreground: oklch(0.68 0.012 65);
-  --accent: oklch(0.22 0.008 55);
-  --accent-foreground: oklch(0.96 0.006 80);
+  --secondary: oklch(0.215 0.008 55);
+  --secondary-foreground: oklch(0.955 0.006 80);
+  --muted: oklch(0.215 0.008 55);
+  --muted-foreground: oklch(0.70 0.012 65);
+  --accent: oklch(0.225 0.009 55);
+  --accent-foreground: oklch(0.955 0.006 80);
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(0.26 0.008 55);
-  --input: oklch(0.26 0.008 55);
-  --ring: oklch(0.78 0.14 70);
+  --border: oklch(0.265 0.009 55);
+  --input: oklch(0.275 0.009 55);
+  --ring: oklch(0.78 0.12 70);
   --chart-1: oklch(0.78 0.12 70);
   --chart-2: oklch(0.68 0.10 65);
   --chart-3: oklch(0.58 0.08 60);
@@ -180,6 +211,7 @@
     @apply bg-background text-foreground font-sans;
     font-family: var(--font-jakarta), "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    font-synthesis: none;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -199,13 +231,23 @@
   h4,
   h5,
   h6 {
-    color: var(--primary);
+    color: var(--heading-foreground);
     font-family: var(--font-fraunces), var(--font-lora-cyrillic), "Fraunces", "Lora", Georgia, serif;
     font-optical-sizing: auto;
     font-feature-settings: "kern", "liga", "clig";
-    letter-spacing: -0.02em;
     text-wrap: balance;
-    font-variation-settings: "SOFT" 30, "WONK" 0;
+    scroll-margin-top: 5.5rem;
+    font-variation-settings: "SOFT" 24, "WONK" 0;
+  }
+
+  h1,
+  h2 {
+    letter-spacing: -0.025em;
+  }
+
+  h3,
+  h4 {
+    letter-spacing: -0.015em;
   }
 
   p,
@@ -253,38 +295,47 @@
     @apply absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent;
   }
 
+  .img-frame {
+    outline: 1px solid rgb(0 0 0 / 0.1);
+    outline-offset: -1px;
+  }
+
+  .dark .img-frame {
+    outline-color: rgb(255 255 255 / 0.1);
+  }
+
   .backdrop-blur-glass {
     @apply backdrop-blur-md bg-white/10 border border-white/20;
   }
 
-  /* 2026 Modern Responsive Fluid Typography Scales */
+  /* 2026 Modern Responsive Fluid Typography Scale (4–6 distinct ladder steps) */
   .text-fluid-display {
-    font-size: clamp(2.35rem, 5.5vw + 0.5rem, 5.25rem);
-    line-height: 1.05;
-    letter-spacing: -0.04em;
-  }
-
-  .text-fluid-h1 {
-    font-size: clamp(2rem, 3.8vw + 0.5rem, 3.75rem);
-    line-height: 1.12;
+    font-size: clamp(2.5rem, 4.6vw + 0.5rem, 4.5rem);
+    line-height: 1.06;
     letter-spacing: -0.03em;
   }
 
-  .text-fluid-h2 {
-    font-size: clamp(1.65rem, 2.6vw + 0.4rem, 2.85rem);
-    line-height: 1.18;
+  .text-fluid-h1 {
+    font-size: clamp(2rem, 3.2vw + 0.5rem, 3.25rem);
+    line-height: 1.1;
     letter-spacing: -0.025em;
   }
 
-  .text-fluid-h3 {
-    font-size: clamp(1.25rem, 1.8vw + 0.35rem, 2rem);
-    line-height: 1.25;
+  .text-fluid-h2 {
+    font-size: clamp(1.625rem, 2.2vw + 0.35rem, 2.5rem);
+    line-height: 1.14;
     letter-spacing: -0.02em;
   }
 
+  .text-fluid-h3 {
+    font-size: clamp(1.25rem, 1.2vw + 0.35rem, 1.5rem);
+    line-height: 1.22;
+    letter-spacing: -0.01em;
+  }
+
   .text-fluid-lead {
-    font-size: clamp(1.0625rem, 0.75vw + 0.85rem, 1.35rem);
-    line-height: 1.65;
+    font-size: clamp(1.0625rem, 0.5vw + 0.85rem, 1.25rem);
+    line-height: 1.6;
   }
 
   .text-eyebrow {
@@ -393,12 +444,6 @@
   .section-contain-auto {
     content-visibility: auto;
     contain-intrinsic-size: 1px 1000px;
-  }
-
-  /* Offload complex animations to the GPU */
-  .gpu-accelerated {
-    will-change: transform, opacity;
-    transform: translateZ(0);
   }
 }
 
@@ -677,16 +722,18 @@
   @apply bg-muted-foreground/50;
 }
 
-/* Smooth transitions for key interactive properties */
+/* Smooth transitions & zero tap-delay for interactive controls */
 a,
 button,
+[role="button"],
 input,
 select,
 textarea {
+  touch-action: manipulation;
   transition:
-    color 0.15s ease-in-out,
-    background-color 0.15s ease-in-out,
-    border-color 0.15s ease-in-out;
+    color 150ms ease-out,
+    background-color 150ms ease-out,
+    border-color 150ms ease-out;
 }
 
 /* React Phone Number Input styling to match system theme */
@@ -740,104 +787,9 @@ textarea {
   -webkit-backdrop-filter: blur(12px) saturate(180%);
 }
 
-/* Smooth gradient animations */
-@keyframes gradientShift {
-  0%,
-  100% {
-    background-position: 0% 50%;
-  }
-
-  50% {
-    background-position: 100% 50%;
-  }
-}
-
-.gradient-animate {
-  background-size: 200% 200%;
-  animation: gradientShift 3s ease infinite;
-}
-
 /* Enhanced focus styles for accessibility */
 .whatsapp-focus {
   @apply focus:outline-none focus:ring-4 focus:ring-success/30 focus:ring-offset-2 focus:ring-offset-background;
-}
-
-/* Tooltip animation utilities */
-@keyframes tooltipSlideIn {
-  from {
-    opacity: 0;
-    transform: translateY(10px) scale(0.95);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-@keyframes pulseRing {
-  0% {
-    opacity: 0.3;
-    transform: scale(1);
-  }
-
-  50% {
-    opacity: 0.6;
-    transform: scale(1.2);
-  }
-
-  100% {
-    opacity: 0.3;
-    transform: scale(1);
-  }
-}
-
-.animate-tooltip-in {
-  animation: tooltipSlideIn 0.3s ease-out;
-}
-
-.animate-pulse-ring {
-  animation: pulseRing 2s ease-in-out infinite;
-}
-
-/* Enhanced drop shadow utilities */
-.drop-shadow-soft {
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
-}
-
-.drop-shadow-glow {
-  filter: drop-shadow(0 0 8px rgba(37, 211, 102, 0.3));
-}
-
-/* ========================================
-   Performance Optimized Animations
-   Replaces Framer Motion for simple fade-ins
-   ======================================== */
-
-/* Base animation classes */
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 1;
-  }
-}
-
-/* Animation utility classes utilized by few legacy components */
-.animate-fade-in {
-  animation: fadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-/* Start invisible for delayed animations */
-.animate-on-scroll {
-  opacity: 0;
-}
-
-/* Intersection Observer triggered class */
-.animate-on-scroll.is-visible {
-  opacity: 1;
 }
 
 /* Marquee Animation */
@@ -929,6 +881,11 @@ textarea {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  /* Keep loading spinners animating so users can distinguish loading from frozen UI */
+  .animate-spin {
+    animation-duration: 1s !important;
+    animation-iteration-count: infinite !important;
   }
   .festive-snowflake,
   .festive-bokeh,

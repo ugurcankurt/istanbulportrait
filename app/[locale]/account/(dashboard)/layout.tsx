@@ -28,7 +28,7 @@ export default async function AccountLayout({
   const publicSettings = settingsService.toPublicSettings(settings, locale);
 
   return (
-    <div className="min-h-screen bg-muted/30">
+    <div className="min-h-[100dvh] bg-muted/30">
       {/* Mobile Navbar */}
       <div className="md:hidden sticky top-0 z-40 border-b border-border/50 bg-background/80 backdrop-blur-xl p-4 flex items-center justify-between shadow-sm">
         <Link
@@ -70,9 +70,9 @@ export default async function AccountLayout({
         <MobileNav userEmail={user.email || ""} settings={publicSettings} />
       </div>
 
-      <div className="flex flex-col md:flex-row min-h-screen">
+      <div className="flex flex-col md:flex-row min-h-[100dvh]">
         {/* Desktop Sidebar */}
-        <aside className="hidden md:flex w-72 flex-col border-r border-border/50 bg-background/50 backdrop-blur-xl sticky top-0 h-screen">
+        <aside className="hidden md:flex w-72 flex-col border-r border-border/50 bg-background/50 backdrop-blur-xl sticky top-0 h-[100dvh]">
           <div className="p-8 border-b border-border/50">
             <Link
               href="/account/dashboard"
@@ -128,7 +128,7 @@ export default async function AccountLayout({
             <form action="/api/account/logout" method="POST">
               <button
                 type="submit"
-                className="flex w-full items-center space-x-3 px-3 py-2.5 rounded-xl text-sm font-medium text-destructive hover:bg-destructive/10 hover:text-destructive transition-all"
+                className="flex w-full items-center space-x-3 px-3 py-2.5 rounded-xl text-sm font-medium text-destructive hover:bg-destructive/10 hover:text-destructive transition-colors"
               >
                 <LogOut className="w-5 h-5" />
                 <span>{t("logout")}</span>
@@ -139,9 +139,7 @@ export default async function AccountLayout({
 
         {/* Main Content */}
         <main className="flex-1 overflow-auto">
-          <div className="p-4 md:p-8 lg:p-12 max-w-6xl mx-auto animate-in fade-in slide-in-from-bottom-4 duration-500">
-            {children}
-          </div>
+          <div className="p-4 md:p-8 lg:p-12 max-w-6xl mx-auto">{children}</div>
         </main>
       </div>
     </div>

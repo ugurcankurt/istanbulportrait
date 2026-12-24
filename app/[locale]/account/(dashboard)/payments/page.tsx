@@ -56,29 +56,28 @@ export default async function CustomerPaymentsPage() {
     .order("created_at", { ascending: false });
 
   return (
-    <div className="space-y-10">
-      <div className="bg-card p-8 rounded-3xl border border-border/50 shadow-sm relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-primary/10 rounded-full blur-3xl -mr-20 -mt-20"></div>
-        <div className="relative z-10">
-          <h1 className="text-4xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-foreground to-foreground/70">
-            {t("title")}
-          </h1>
-          <p className="text-muted-foreground mt-3 text-lg max-w-2xl">
-            {t("description")}
-          </p>
-        </div>
+    <div className="space-y-8">
+      <div className="bg-card p-7 sm:p-8 rounded-2xl border border-border/70 shadow-[var(--shadow-sm)]">
+        <h1 className="text-3xl sm:text-4xl font-serif font-normal text-foreground tracking-tight">
+          {t("title")}
+        </h1>
+        <p className="text-muted-foreground mt-2.5 text-base sm:text-lg max-w-2xl leading-relaxed">
+          {t("description")}
+        </p>
       </div>
 
       {!bookings || bookings.length === 0 ? (
         <Card className="border-dashed bg-muted/20 border-2">
           <CardContent className="flex flex-col items-center justify-center py-20 text-center">
-            <div className="bg-primary/10 p-6 rounded-full mb-6">
-              <Receipt className="h-12 w-12 text-primary" />
+            <div className="bg-primary/10 p-5 rounded-full mb-5">
+              <Receipt className="h-10 w-10 text-primary" />
             </div>
-            <h3 className="text-xl font-semibold mb-2">
+            <h2 className="text-xl font-serif font-normal text-foreground mb-2">
               {t("noTransactions")}
-            </h3>
-            <p className="text-muted-foreground max-w-md">{t("noRecords")}</p>
+            </h2>
+            <p className="text-muted-foreground max-w-md text-sm">
+              {t("noRecords")}
+            </p>
           </CardContent>
         </Card>
       ) : (

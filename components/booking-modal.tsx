@@ -124,13 +124,13 @@ function BookingModalFormContent({
                     </FormLabel>
                     <FormControl>
                       <Input
-                        className="h-12 rounded-xl bg-muted/40 border-none focus:bg-background focus:ring-1 focus:ring-primary/30 transition-all"
+                        className="h-12 rounded-xl bg-muted/40 border-none focus:bg-background focus:ring-1 focus:ring-primary/30 transition-[background-color,box-shadow]"
                         placeholder={tplaceholders("enter_full_name")}
                         toolparamdescription="Customer's full name for the photoshoot reservation"
                         {...field}
                       />
                     </FormControl>
-                    <FormMessage className="text-[11px]" />
+                    <FormMessage className="text-xs" />
                   </FormItem>
                 )}
               />
@@ -144,14 +144,14 @@ function BookingModalFormContent({
                     </FormLabel>
                     <FormControl>
                       <Input
-                        className="h-12 rounded-xl bg-muted/40 border-none focus:bg-background focus:ring-1 focus:ring-primary/30 transition-all"
+                        className="h-12 rounded-xl bg-muted/40 border-none focus:bg-background focus:ring-1 focus:ring-primary/30 transition-[background-color,box-shadow]"
                         type="email"
                         placeholder={tplaceholders("enter_email")}
                         toolparamdescription="Customer's email address for booking confirmation and photo delivery"
                         {...field}
                       />
                     </FormControl>
-                    <FormMessage className="text-[11px]" />
+                    <FormMessage className="text-xs" />
                   </FormItem>
                 )}
               />
@@ -180,7 +180,7 @@ function BookingModalFormContent({
                         toolparamdescription:
                           "Country ISO code for customer phone number",
                       }}
-                      className="flex h-12 w-full rounded-xl bg-muted/40 border-none focus-within:bg-background focus-within:ring-1 focus-within:ring-primary/30 focus-within:ring-offset-0 transition-all font-medium px-4"
+                      className="flex h-12 w-full rounded-xl bg-muted/40 border-none focus-within:bg-background focus-within:ring-1 focus-within:ring-primary/30 focus-within:ring-offset-0 transition-[background-color,box-shadow] font-medium px-4"
                     />
                   </FormControl>
                   <FormMessage className="text-[11px]" />
@@ -200,7 +200,7 @@ function BookingModalFormContent({
                     <Textarea
                       placeholder={tplaceholders("special_requests")}
                       toolparamdescription="Optional special requests, preferred locations, or outfit notes for the photographer"
-                      className="min-h-[100px] rounded-xl bg-muted/40 border-none focus:bg-background focus:ring-1 focus:ring-primary/30 transition-all resize-none"
+                      className="min-h-[100px] rounded-xl bg-muted/40 border-none focus:bg-background focus:ring-1 focus:ring-primary/30 transition-[background-color,box-shadow] resize-none"
                       {...field}
                     />
                   </FormControl>
@@ -667,7 +667,7 @@ export function BookingModal({
           className="h-[100dvh] w-screen p-0 flex flex-col rounded-none border-none inset-0"
         >
           <SheetHeader className="px-4 py-3 border-b shrink-0 text-center flex flex-col items-center justify-center relative">
-            <SheetTitle className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
+            <SheetTitle className="text-xs font-medium text-muted-foreground tracking-wide">
               {step === "details" ? t("booking_details") : t("form.date_time")}
             </SheetTitle>
             <SheetDescription className="hidden">
@@ -685,7 +685,7 @@ export function BookingModal({
             )}
           >
             {step === "selection" ? (
-              <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
+              <div className="animate-in fade-in slide-in-from-bottom-2 duration-200">
                 <BookingCard
                   idPrefix="modal-"
                   packageId={selectedPackage}
@@ -749,7 +749,7 @@ export function BookingModal({
                 />
               </div>
             ) : (
-              <div className="animate-in fade-in slide-in-from-right-4 duration-500">
+              <div className="animate-in fade-in slide-in-from-right-2 duration-200">
                 <BookingModalFormContent
                   form={form}
                   handleSubmit={handleSubmit}
@@ -791,7 +791,7 @@ export function BookingModal({
         showCloseButton={true}
       >
         <DialogHeader className="px-6 py-8 border-b bg-background text-center flex flex-col items-center justify-center">
-          <span className="text-[11px] sm:text-xs font-semibold text-muted-foreground uppercase tracking-[0.16em]">
+          <span className="text-xs font-medium text-muted-foreground tracking-wide">
             {t("booking_details")}
           </span>
           <DialogTitle className="text-2xl sm:text-3xl font-serif font-normal leading-tight text-foreground tracking-tight mt-2 px-8">

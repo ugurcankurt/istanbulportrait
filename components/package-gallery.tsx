@@ -7,6 +7,7 @@ import {
   ChevronRight,
   Grid,
   Heart,
+  Play,
   Share2,
   X,
 } from "lucide-react";
@@ -33,11 +34,17 @@ const VideoPlayer = ({
   url,
   title = "Photoshoot Showcase Video",
   fit = "cover",
+  poster,
+  autoLoadIframe = false,
 }: {
   url: string;
   title?: string;
   fit?: "cover" | "contain";
+  poster?: string;
+  autoLoadIframe?: boolean;
 }) => {
+  const [isPlaying, setIsPlaying] = React.useState(autoLoadIframe);
+
   const embed = React.useMemo(() => {
     if (!url) return null;
     try {
@@ -60,17 +67,18 @@ const VideoPlayer = ({
         parsed.hostname.includes("youtu.be")
       ) {
         const videoId =
-          parsed.searchParams.get("v") || parsed.pathname.split("/").pop();
+          parsed.searchParams.get("v") ||
+          parsed.pathname.split("/").filter(Boolean).pop();
         return {
           type: "youtube",
-          src: `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1&loop=1&playlist=${videoId}&controls=0`,
+          src: `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1&loop=1&playlist=${videoId}&rel=0&playsinline=1`,
         };
       }
       if (parsed.hostname.includes("vimeo.com")) {
-        const videoId = parsed.pathname.split("/").pop();
+        const videoId = parsed.pathname.split("/").filter(Boolean).pop();
         return {
           type: "vimeo",
-          src: `https://player.vimeo.com/video/${videoId}?autoplay=1&loop=1&muted=1&background=1`,
+          src: `https://player.vimeo.com/video/${videoId}?autoplay=1&loop=1&muted=1`,
         };
       }
       if (parsed.hostname.includes("instagram.com")) {
@@ -96,6 +104,7 @@ const VideoPlayer = ({
     return (
       <video
         src={embed.src}
+        poster={poster}
         autoPlay
         loop
         muted
@@ -109,34 +118,32 @@ const VideoPlayer = ({
     );
   }
 
-  if (embed.type === "youtube" || embed.type === "vimeo") {
-    if (fit === "cover") {
-      return (
-        <div className="absolute inset-0 overflow-hidden pointer-events-none flex items-center justify-center">
-          <iframe
-            src={embed.src}
-            title={title}
-            loading="lazy"
-            className="w-[300%] h-[300%] max-w-none"
-            frameBorder="0"
-            allow="autoplay; encrypted-media"
-            allowFullScreen
-            scrolling="no"
-          />
-        </div>
-      );
-    }
+  if (!isPlaying && poster) {
     return (
-      <iframe
-        src={embed.src}
-        title={title}
-        loading="lazy"
-        className="w-full h-full object-contain pointer-events-none"
-        frameBorder="0"
-        allow="autoplay; encrypted-media"
-        allowFullScreen
-        scrolling="no"
-      />
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          setIsPlaying(true);
+        }}
+        aria-label={`Play ${title}`}
+        className="group/play relative block w-full h-full border-0 p-0 bg-muted cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+      >
+        <Image
+          src={poster}
+          alt={title}
+          fill
+          className="object-cover transition-transform duration-500 ease-out motion-safe:group-hover/play:scale-[1.03]"
+          sizes="(max-width: 768px) 100vw, 50vw"
+          preload
+        />
+        <div className="absolute inset-0 bg-black/25 group-hover/play:bg-black/35 transition-colors duration-200" />
+        <div className="absolute inset-0 flex items-center justify-center">
+          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-background/90 text-foreground shadow-[var(--shadow-lg)] ring-1 ring-black/10 transition-transform duration-200 motion-safe:group-hover/play:scale-105">
+            <Play className="h-5 w-5 fill-current ms-0.5" aria-hidden="true" />
+          </span>
+        </div>
+      </button>
     );
   }
 
@@ -145,14 +152,9 @@ const VideoPlayer = ({
       src={embed.src}
       title={title}
       loading="lazy"
-      className={cn(
-        "w-full h-full",
-        embed.type === "instagram"
-          ? "object-contain bg-black"
-          : "object-cover pointer-events-none",
-      )}
+      className="w-full h-full bg-black"
       frameBorder="0"
-      allow="autoplay; encrypted-media"
+      allow="autoplay; encrypted-media; picture-in-picture"
       allowFullScreen
       scrolling="no"
     />
@@ -223,17 +225,19 @@ export function PackageGallery({
   return (
     <div className="w-full">
       {/* --- MOBILE VIEW: CAROUSEL --- */}
-      <div className="md:hidden relative group bg-black rounded-3xl overflow-hidden shadow-md">
+      <div className="md:hidden relative group bg-muted rounded-2xl overflow-hidden shadow-[var(--shadow-sm)] img-frame">
         <div className="overflow-hidden" ref={emblaRef}>
           <div className="flex items-stretch">
             {videoUrl && (
-              <div className="flex-[0_0_100%] min-w-0 relative aspect-[4/5] bg-black">
-                <VideoPlayer url={videoUrl} title={alt} />
+              <div className="flex-[0_0_100%] min-w-0 relative aspect-[4/5] bg-muted">
+                <VideoPlayer url={videoUrl} title={alt} poster={images[0]} />
               </div>
             )}
             {images.map((src, index) => (
-              <div
-                className="flex-[0_0_100%] min-w-0 relative aspect-[4/5] cursor-pointer"
+              <button
+                type="button"
+                aria-label={`${alt} - ${photoWord} ${index + 1}`}
+                className="flex-[0_0_100%] min-w-0 relative aspect-[4/5] cursor-pointer border-0 p-0 bg-transparent text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
                 key={index}
                 onClick={() => {
                   setSelectedIndex(videoUrl ? index + 1 : index);
@@ -254,7 +258,7 @@ export function PackageGallery({
                   sizes="100vw"
                   preload={!videoUrl && index === 0}
                 />
-              </div>
+              </button>
             ))}
           </div>
         </div>
@@ -269,7 +273,7 @@ export function PackageGallery({
                 size="icon"
                 variant="secondary"
                 aria-label="Go back"
-                className="rounded-full shadow-lg bg-white/90 dark:bg-slate-900/90 hover:bg-white dark:hover:bg-slate-900 text-slate-900 dark:text-slate-100 hover:text-slate-900 dark:hover:text-slate-100 h-9 w-9"
+                className="rounded-full shadow-[var(--shadow-sm)] bg-background/90 hover:bg-background text-foreground border border-border/60 h-11 w-11"
                 onClick={(e) => {
                   e.stopPropagation();
                   onBack();
@@ -286,7 +290,7 @@ export function PackageGallery({
                   size="icon"
                   variant="secondary"
                   aria-label="Share package"
-                  className="rounded-full shadow-lg bg-white/90 dark:bg-slate-900/90 hover:bg-white dark:hover:bg-slate-900 text-slate-900 dark:text-slate-100 hover:text-slate-900 dark:hover:text-slate-100 h-9 w-9"
+                  className="rounded-full shadow-[var(--shadow-sm)] bg-background/90 hover:bg-background text-foreground border border-border/60 h-11 w-11"
                   onClick={(e) => {
                     e.stopPropagation();
                     onShare();
@@ -302,7 +306,7 @@ export function PackageGallery({
                   aria-label={
                     isFavorite ? "Remove from favorites" : "Save to favorites"
                   }
-                  className="rounded-full shadow-lg bg-white/90 dark:bg-slate-900/90 hover:bg-white dark:hover:bg-slate-900 text-slate-900 dark:text-slate-100 hover:text-slate-900 dark:hover:text-slate-100 h-9 w-9"
+                  className="rounded-full shadow-[var(--shadow-sm)] bg-background/90 hover:bg-background text-foreground border border-border/60 h-11 w-11"
                   onClick={(e) => {
                     e.stopPropagation();
                     onFavorite();
@@ -323,21 +327,19 @@ export function PackageGallery({
         <div className="absolute bottom-10 end-4 z-20">
           <Badge
             variant="secondary"
-            className="bg-black/30 text-white border border-white/20 py-1.5 px-3 text-xs font-semibold backdrop-blur-md shadow-luxury"
+            className="bg-black/45 text-white border border-white/15 py-1 px-2.5 text-xs font-medium tabular-nums backdrop-blur-md"
           >
             {selectedIndex + 1} / {totalItems}
           </Badge>
         </div>
 
-        <div className="absolute bottom-6 inset-x-0 flex justify-center gap-2 z-20 pointer-events-none">
+        <div className="absolute bottom-5 inset-x-0 flex justify-center gap-1.5 z-20 pointer-events-none">
           {Array.from({ length: totalItems }).map((_, i) => (
             <div
               key={i}
               className={cn(
-                "h-1.5 w-1.5 rounded-full transition-all duration-300",
-                i === selectedIndex
-                  ? "bg-white scale-125 w-3"
-                  : "bg-white/50 scale-100",
+                "h-1.5 w-1.5 rounded-full transition-[width,background-color] duration-200",
+                i === selectedIndex ? "bg-white w-4" : "bg-white/50",
               )}
             />
           ))}
@@ -346,25 +348,27 @@ export function PackageGallery({
 
       {/* --- DESKTOP VIEW: PREMIUM GRID --- */}
       <div className="hidden md:block">
-        <div className="grid grid-cols-4 grid-rows-2 gap-2 h-[360px] lg:h-[470px] w-full overflow-hidden rounded-2xl relative group/grid">
+        <div className="grid grid-cols-4 grid-rows-2 gap-2 h-[360px] lg:h-[470px] w-full overflow-hidden rounded-2xl relative group/grid img-frame">
           {/* Main Hero (Video or Image) */}
-          <div
-            className="col-span-2 row-span-2 relative cursor-pointer overflow-hidden bg-black flex items-center justify-center"
-            onClick={() => {
-              if (!videoUrl) {
+          {videoUrl ? (
+            <div className="col-span-2 row-span-2 relative overflow-hidden bg-muted flex items-center justify-center">
+              <VideoPlayer url={videoUrl} title={alt} poster={images[0]} />
+            </div>
+          ) : (
+            <button
+              type="button"
+              aria-label={`${alt} - ${photoWord} 1`}
+              className="col-span-2 row-span-2 relative cursor-pointer overflow-hidden bg-muted flex items-center justify-center border-0 p-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+              onClick={() => {
                 setSelectedIndex(0);
                 setIsOpen(true);
-              }
-            }}
-          >
-            {videoUrl ? (
-              <VideoPlayer url={videoUrl} title={alt} />
-            ) : (
+              }}
+            >
               <Image
                 src={images[0]}
                 alt={alt}
                 fill
-                className="object-cover hover:brightness-90 transition-all duration-700 hover:scale-105"
+                className="object-cover transition-transform duration-500 ease-out motion-safe:hover:scale-[1.03]"
                 style={{
                   viewTransitionName: packageSlug
                     ? `package-cover-${packageSlug}`
@@ -373,18 +377,20 @@ export function PackageGallery({
                 sizes="(max-width: 1024px) 50vw, (max-width: 1536px) 50vw, 800px"
                 preload
               />
-            )}
-          </div>
+            </button>
+          )}
 
           {/* Secondary Images (Grid) */}
           {images
-            .slice(videoUrl ? 0 : 1, videoUrl ? 4 : 5)
+            .slice(videoUrl ? 1 : 1, videoUrl ? 5 : 5)
             .map((src, index) => (
-              <div
+              <button
+                type="button"
                 key={index}
-                className="relative cursor-pointer overflow-hidden"
+                aria-label={`${alt} - ${photoWord} ${index + 2}`}
+                className="relative cursor-pointer overflow-hidden bg-muted border-0 p-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
                 onClick={() => {
-                  setSelectedIndex(videoUrl ? index + 1 : index + 1);
+                  setSelectedIndex(videoUrl ? index + 2 : index + 1);
                   setIsOpen(true);
                 }}
               >
@@ -392,17 +398,17 @@ export function PackageGallery({
                   src={src}
                   alt={`${alt} - ${photoWord} ${index + 2}`}
                   fill
-                  className="object-cover hover:brightness-90 transition-all duration-700 hover:scale-105"
+                  className="object-cover transition-transform duration-500 ease-out motion-safe:hover:scale-[1.04]"
                   quality={75}
                   sizes="(max-width: 1024px) 25vw, (max-width: 1536px) 25vw, 400px"
                   loading="lazy"
                 />
-              </div>
+              </button>
             ))}
 
           <div className="absolute bottom-4 end-4 z-20">
             <Button
-              className="bg-white/90 text-black shadow-luxury hover:bg-white backdrop-blur-md border border-white/20 transition-all duration-700 hover:scale-105"
+              className="bg-background/90 text-foreground shadow-[var(--shadow-md)] hover:bg-background backdrop-blur-md border border-border/60 transition-colors duration-150"
               onClick={() => {
                 setSelectedIndex(0);
                 setIsOpen(true);
@@ -419,12 +425,12 @@ export function PackageGallery({
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <DialogPrimitive.Portal>
           <DialogPrimitive.Backdrop className="fixed inset-0 z-[110] bg-background data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
-          <DialogPrimitive.Popup className="fixed inset-0 z-[120] w-screen h-[100dvh] flex flex-col items-center justify-center outline-none bg-background data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 duration-200">
+          <DialogPrimitive.Popup className="fixed inset-0 z-[120] w-screen h-[100dvh] flex flex-col items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-ring bg-background data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 duration-200">
             <DialogTitle className="sr-only">Photo Gallery</DialogTitle>
 
-            <div className="absolute top-0 inset-x-0 h-24 flex items-center justify-end px-4 sm:px-10 z-[130]">
+            <div className="absolute top-0 inset-x-0 h-20 flex items-center justify-end px-4 sm:px-10 z-[130]">
               <div className="absolute left-1/2 -translate-x-1/2">
-                <span className="text-slate-900 font-bold text-sm sm:text-base tracking-tight">
+                <span className="text-foreground font-medium text-sm sm:text-base tracking-tight tabular-nums">
                   {selectedIndex + 1} / {totalItems}
                 </span>
               </div>
@@ -432,10 +438,10 @@ export function PackageGallery({
                 aria-label="Close gallery"
                 className={cn(
                   buttonVariants({ variant: "outline", size: "icon" }),
-                  "h-10 w-10 sm:h-12 sm:w-12 rounded-full bg-white dark:bg-slate-900 shadow-lg border-slate-100 dark:border-slate-800 text-slate-900 dark:text-slate-100 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all hover:scale-110",
+                  "h-10 w-10 sm:h-11 sm:w-11 rounded-full bg-card shadow-[var(--shadow-sm)] border-border text-foreground hover:bg-muted transition-colors",
                 )}
               >
-                <X className="h-5 w-5 sm:h-6 sm:w-6" />
+                <X className="h-5 w-5" />
               </DialogClose>
             </div>
 
@@ -445,7 +451,13 @@ export function PackageGallery({
                   {videoUrl && (
                     <div className="flex-[0_0_100%] min-w-0 h-full relative flex items-center justify-center bg-black">
                       <div className="w-full h-full max-w-4xl relative">
-                        <VideoPlayer url={videoUrl} title={alt} fit="contain" />
+                        <VideoPlayer
+                          url={videoUrl}
+                          title={alt}
+                          fit="contain"
+                          poster={images[0]}
+                          autoLoadIframe
+                        />
                       </div>
                     </div>
                   )}
@@ -479,10 +491,10 @@ export function PackageGallery({
                   variant="outline"
                   size="icon"
                   aria-label="Previous photo"
-                  className="h-10 w-10 sm:h-12 sm:w-12 rounded-full bg-white dark:bg-slate-900 shadow-lg border-slate-100 dark:border-slate-800 text-slate-900 dark:text-slate-100 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all hover:scale-110"
+                  className="h-10 w-10 sm:h-11 sm:w-11 rounded-full bg-card shadow-[var(--shadow-sm)] border-border text-foreground hover:bg-muted transition-colors"
                   onClick={() => lightboxApi?.scrollPrev()}
                 >
-                  <ChevronLeft className="h-6 w-6 sm:h-8 sm:w-8 rtl:rotate-180" />
+                  <ChevronLeft className="h-5 w-5 sm:h-6 sm:w-6 rtl:rotate-180" />
                 </Button>
               </div>
               <div className="absolute end-4 sm:end-10 top-1/2 -translate-y-1/2 z-[130]">
@@ -490,10 +502,10 @@ export function PackageGallery({
                   variant="outline"
                   size="icon"
                   aria-label="Next photo"
-                  className="h-10 w-10 sm:h-12 sm:w-12 rounded-full bg-white dark:bg-slate-900 shadow-lg border-slate-100 dark:border-slate-800 text-slate-900 dark:text-slate-100 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all hover:scale-110"
+                  className="h-10 w-10 sm:h-11 sm:w-11 rounded-full bg-card shadow-[var(--shadow-sm)] border-border text-foreground hover:bg-muted transition-colors"
                   onClick={() => lightboxApi?.scrollNext()}
                 >
-                  <ChevronRight className="h-6 w-6 sm:h-8 sm:w-8 rtl:rotate-180" />
+                  <ChevronRight className="h-5 w-5 sm:h-6 sm:w-6 rtl:rotate-180" />
                 </Button>
               </div>
             </div>

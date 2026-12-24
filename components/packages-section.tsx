@@ -131,21 +131,19 @@ export function PackagesSection({
   };
 
   const renderPackageCard = (pkg: any, asHeading: boolean = true) => (
-    <div
-      className="relative cursor-pointer h-full"
-      onClick={() => handlePackageClick(pkg)}
-    >
+    <div className="relative h-full">
       <Link
         href={`/${locale}/${parentSlug || "packages"}/${pkg.id}`}
         prefetch={true}
-        className="block h-full group"
+        onClick={() => handlePackageClick(pkg)}
+        className="block h-full group rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       >
         <Card
           className={cn(
-            "relative w-full aspect-[3/4] sm:aspect-[4/5] overflow-hidden bg-card border-none rounded-2xl ring-1 ring-foreground/5 transition-[transform,box-shadow] duration-500 ease-out motion-safe:hover:-translate-y-1.5 group-hover:shadow-lg group-focus-visible:ring-2 group-focus-visible:ring-ring christmas:ring-1 christmas:ring-[#d4af37]/20",
+            "relative w-full aspect-[3/4] sm:aspect-[4/5] overflow-hidden bg-card border-0 rounded-2xl img-frame transition-[transform,box-shadow] duration-300 ease-out motion-safe:hover:-translate-y-1 group-hover:shadow-[var(--shadow-lg)] group-focus-visible:ring-2 group-focus-visible:ring-ring christmas:ring-1 christmas:ring-[#d4af37]/25",
             pkg.popular
-              ? "shadow-md ring-primary/40 sm:scale-[1.02] christmas:ring-[#d4af37]/45"
-              : "shadow-sm",
+              ? "shadow-[var(--shadow-md)] ring-1 ring-primary/45 christmas:ring-[#d4af37]/45"
+              : "shadow-[var(--shadow-sm)]",
           )}
         >
           {/* Background Image */}
@@ -154,7 +152,7 @@ export function PackagesSection({
               src={pkg.image}
               alt={getPackageImageAlt(pkg.name)}
               fill
-              className="object-cover transition-transform duration-700 ease-out motion-safe:group-hover:scale-105"
+              className="object-cover transition-transform duration-300 ease-out motion-safe:group-hover:scale-[1.04]"
               style={{ viewTransitionName: `package-cover-${pkg.dbSlug}` }}
               sizes="(max-width: 639px) 80vw, (max-width: 1023px) 45vw, 22vw"
               quality={60}
@@ -170,48 +168,43 @@ export function PackagesSection({
           <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/60 to-transparent z-0 pointer-events-none" />
           <div className="absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-black/90 via-black/45 to-transparent z-0 pointer-events-none" />
 
-          {/* Top Left Badges */}
-          <div className="absolute top-3 start-3 z-10 flex flex-col gap-2 items-start">
-            {pkg.isPerPerson && (
-              <Badge className="bg-black/45 backdrop-blur-md border border-white/20 text-white px-2.5 py-1 text-[11px] tracking-[0.14em] uppercase font-medium">
-                {t("per_person")}
-              </Badge>
-            )}
-          </div>
-
-          {/* Seasonal Discount Badge (Top Right) */}
-          <div className="absolute top-3 end-3 z-10 flex flex-col gap-2 items-end">
-            {pkg.popular && (
-              <Badge className="bg-primary/90 backdrop-blur-md border border-white/20 text-primary-foreground px-3 py-1 text-[11px] sm:text-xs tracking-[0.14em] uppercase font-semibold">
-                {tui("most_popular")}
-              </Badge>
-            )}
-            {pkg.pricing?.isDiscounted &&
-              pkg.pricing.discountPercentage > 0 && (
-                <Badge className="bg-red-600/90 christmas:bg-gradient-to-r christmas:from-[#7f1d1d] christmas:to-[#991b1b] backdrop-blur-md border border-red-500 christmas:border-[#d4af37]/50 text-white px-2.5 py-1 text-xs tracking-wide font-medium">
-                  {pkg.pricing.discountName}
+          {/* Top Badges — Max 1 left + 1 right to avoid stacking clutter */}
+          <div className="absolute top-3 inset-x-3 z-10 flex items-start justify-between gap-2">
+            <div>
+              {pkg.popular && (
+                <Badge className="bg-primary/95 backdrop-blur-md border border-white/15 text-primary-foreground px-2.5 py-0.5 text-xs font-medium">
+                  {tui("most_popular")}
                 </Badge>
               )}
+            </div>
+            <div>
+              {pkg.pricing?.isDiscounted &&
+                pkg.pricing.discountPercentage > 0 && (
+                  <Badge className="bg-sale/95 christmas:bg-gradient-to-r christmas:from-[#7f1d1d] christmas:to-[#991b1b] backdrop-blur-md border border-white/15 christmas:border-[#d4af37]/50 text-sale-foreground px-2.5 py-0.5 text-xs font-medium">
+                    {pkg.pricing.discountName}
+                  </Badge>
+                )}
+            </div>
           </div>
 
           {/* Footer Content Area Overlaid on Image */}
           <div className="absolute inset-0 z-10 flex flex-col justify-end p-4 sm:p-5">
             {asHeading ? (
-              <HeadingTag className="text-xl sm:text-2xl lg:text-[1.625rem] font-serif font-normal text-white line-clamp-2 mb-2 leading-tight drop-shadow-md tracking-tight">
+              <HeadingTag className="text-xl sm:text-2xl font-serif font-normal text-white line-clamp-2 mb-2 leading-tight drop-shadow-md tracking-tight">
                 {pkg.name}
               </HeadingTag>
             ) : (
-              <div className="text-xl sm:text-2xl lg:text-[1.625rem] font-serif font-normal text-white line-clamp-2 mb-2 leading-tight drop-shadow-md tracking-tight">
+              <div className="text-xl sm:text-2xl font-serif font-normal text-white line-clamp-2 mb-2 leading-tight drop-shadow-md tracking-tight">
                 {pkg.name}
               </div>
             )}
 
             <div className="flex flex-row items-end justify-between pt-2 border-t border-white/20">
               {/* Left: Review Rating */}
-              <div className="flex items-center">
+              <div className="flex items-center tabular-nums">
                 {aggregateRating ? (
                   <div className="flex items-center gap-1.5">
-                    <Star className="h-4 w-4 fill-white text-white drop-shadow-sm" />
+                    <Star className="h-3.5 w-3.5 fill-white text-white drop-shadow-sm" />
                     <span className="text-sm font-medium text-white drop-shadow-sm">
                       {aggregateRating.average}
                     </span>
@@ -221,7 +214,7 @@ export function PackagesSection({
                   </div>
                 ) : (
                   <div className="flex items-center gap-1.5">
-                    <Star className="h-4 w-4 fill-white text-white drop-shadow-sm" />
+                    <Star className="h-3.5 w-3.5 fill-white text-white drop-shadow-sm" />
                     <span className="text-sm font-medium text-white drop-shadow-sm">
                       5.0
                     </span>
@@ -238,7 +231,7 @@ export function PackagesSection({
                 )}
                 <div className="flex items-end gap-1.5">
                   <span className="text-xs text-white/85 lowercase tracking-wide drop-shadow-md pb-[2px]">
-                    {t("starting_from")} /
+                    {pkg.isPerPerson ? t("per_person") : t("starting_from")} /
                   </span>
                   <span className="text-xl lg:text-2xl font-serif font-medium text-white drop-shadow-md tracking-tight tabular-nums">
                     {formatPrice(
@@ -257,7 +250,7 @@ export function PackagesSection({
   );
 
   return (
-    <section className="py-8 sm:py-10">
+    <section className="py-14 sm:py-20">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         {header}
 

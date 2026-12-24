@@ -26,7 +26,7 @@ export function SidebarNav() {
           <Link
             key={link.href}
             href={link.href as any}
-            className={`flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${
+            className={`flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${
               isActive
                 ? "bg-primary/10 text-primary shadow-sm"
                 : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground"

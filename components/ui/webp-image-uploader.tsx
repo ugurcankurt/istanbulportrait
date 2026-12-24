@@ -152,7 +152,7 @@ export function WebpImageUploader({
           {value && (
             <button
               onClick={() => onChange("")}
-              className="absolute top-1 right-1 bg-background/80 hover:bg-destructive hover:text-destructive-foreground p-1 rounded-full opacity-0 group-hover:opacity-100 transition-all"
+              className="absolute top-1 right-1 bg-background/80 hover:bg-destructive hover:text-destructive-foreground p-1 rounded-full opacity-0 group-hover:opacity-100 transition-[opacity,background-color,color]"
               type="button"
             >
               <X className="w-3 h-3" />

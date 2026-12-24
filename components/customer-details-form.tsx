@@ -277,7 +277,7 @@ export function CustomerDetailsForm({
                                         }
                                         size="sm"
                                         className={cn(
-                                          "h-10 sm:h-11 flex items-center justify-center gap-1 text-xs sm:text-sm font-medium transition-all min-w-0 px-1.5 sm:px-2",
+                                          "h-10 sm:h-11 flex items-center justify-center gap-1 text-xs sm:text-sm font-medium transition-colors min-w-0 px-1.5 sm:px-2",
                                           timeField.value === time
                                             ? "bg-primary text-primary-foreground shadow-md ring-2 ring-primary ring-offset-1"
                                             : "hover:bg-muted hover:text-foreground hover:border-primary/50",

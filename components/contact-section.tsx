@@ -52,33 +52,33 @@ export function ContactSection({ settings }: { settings?: any } = {}) {
   )}`;
 
   return (
-    <section className="py-12 sm:py-16 bg-gradient-to-b from-background to-muted/20">
+    <section className="py-14 sm:py-20 bg-background">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-6xl">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 mx-auto">
           {/* Contact Information */}
-          <div className="group">
-            <Card className="h-full flex flex-col rounded-3xl border border-white/20 dark:border-white/10 bg-background/40 backdrop-blur-3xl transition-all duration-500 shadow-xl hover:shadow-2xl">
-              <CardHeader className="px-8 lg:px-12 pt-8 lg:pt-12 pb-6">
-                <CardTitle className="text-3xl sm:text-4xl font-serif font-normal text-center lg:text-left text-primary leading-tight tracking-tight">
+          <div>
+            <Card className="h-full flex flex-col rounded-2xl border-border/70 bg-card shadow-[var(--shadow-sm)]">
+              <CardHeader className="px-7 lg:px-10 pt-7 lg:pt-10 pb-5">
+                <CardTitle className="text-2xl sm:text-3xl font-serif font-normal text-left text-foreground leading-tight tracking-tight">
                   <h2>{tui("contact_information")}</h2>
                 </CardTitle>
               </CardHeader>
-              <CardContent className="flex-1 px-8 lg:px-12 pb-8 lg:pb-12 pt-0">
-                <div className="space-y-6 sm:space-y-8 mt-2">
-                  <address className="not-italic space-y-6 sm:space-y-8">
-                    <div className="flex items-start space-x-4 sm:space-x-5 rtl:space-x-reverse">
-                      <div className="p-4 bg-primary/5 border border-primary/20 shadow-sm rounded-[1.25rem] flex-shrink-0">
-                        <MapPin className="w-5 h-5 sm:w-6 sm:h-6 text-primary" />
+              <CardContent className="flex-1 px-7 lg:px-10 pb-7 lg:pb-10 pt-0">
+                <div className="space-y-6 mt-2">
+                  <address className="not-italic space-y-6">
+                    <div className="flex items-start space-x-4 rtl:space-x-reverse">
+                      <div className="p-3 bg-primary/10 border border-primary/15 rounded-xl flex-shrink-0">
+                        <MapPin className="w-5 h-5 text-primary" />
                       </div>
-                      <div className="flex-1 min-w-0 pt-1">
-                        <h3 className="text-xs sm:text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground mb-1.5">
+                      <div className="flex-1 min-w-0 pt-0.5">
+                        <h3 className="text-xs font-medium text-muted-foreground mb-1">
                           {tui("location")}
                         </h3>
                         <a
                           href={GOOGLE_BUSINESS_PROFILE_URL}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-foreground/90 hover:text-primary transition-colors font-medium text-sm sm:text-base md:text-lg leading-relaxed inline-flex items-baseline gap-1.5"
+                          className="text-foreground hover:text-primary transition-colors font-medium text-sm sm:text-base leading-relaxed inline-flex items-baseline gap-1.5"
                         >
                           <span>{addressString}</span>
                           <ExternalLink className="w-3.5 h-3.5 shrink-0 opacity-70" />
@@ -86,17 +86,17 @@ export function ContactSection({ settings }: { settings?: any } = {}) {
                       </div>
                     </div>
 
-                    <div className="flex items-start space-x-4 sm:space-x-5 rtl:space-x-reverse">
-                      <div className="p-4 bg-primary/5 border border-primary/20 shadow-sm rounded-[1.25rem] flex-shrink-0">
-                        <Mail className="w-5 h-5 sm:w-6 sm:h-6 text-primary" />
+                    <div className="flex items-start space-x-4 rtl:space-x-reverse">
+                      <div className="p-3 bg-primary/10 border border-primary/15 rounded-xl flex-shrink-0">
+                        <Mail className="w-5 h-5 text-primary" />
                       </div>
-                      <div className="flex-1 min-w-0 pt-1">
-                        <h3 className="text-xs sm:text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground mb-1.5">
+                      <div className="flex-1 min-w-0 pt-0.5">
+                        <h3 className="text-xs font-medium text-muted-foreground mb-1">
                           {tui("email")}
                         </h3>
                         <a
                           href={`mailto:${settings?.contact_email || t("info.email")}`}
-                          className="text-foreground/90 hover:text-primary transition-colors text-sm sm:text-base md:text-lg break-all font-medium block"
+                          className="text-foreground hover:text-primary transition-colors text-sm sm:text-base break-all font-medium block"
                           onClick={() =>
                             import("@/lib/analytics").then(({ trackContact }) =>
                               trackContact("Email"),
@@ -108,17 +108,17 @@ export function ContactSection({ settings }: { settings?: any } = {}) {
                       </div>
                     </div>
 
-                    <div className="flex items-start space-x-4 sm:space-x-5 rtl:space-x-reverse">
-                      <div className="p-4 bg-primary/5 border border-primary/20 shadow-sm rounded-[1.25rem] flex-shrink-0">
-                        <Phone className="w-5 h-5 sm:w-6 sm:h-6 text-primary" />
+                    <div className="flex items-start space-x-4 rtl:space-x-reverse">
+                      <div className="p-3 bg-primary/10 border border-primary/15 rounded-xl flex-shrink-0">
+                        <Phone className="w-5 h-5 text-primary" />
                       </div>
-                      <div className="flex-1 min-w-0 pt-1">
-                        <h3 className="text-xs sm:text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground mb-1.5">
+                      <div className="flex-1 min-w-0 pt-0.5">
+                        <h3 className="text-xs font-medium text-muted-foreground mb-1">
                           {tui("phone")}
                         </h3>
                         <a
                           href={`tel:${settings?.contact_phone || t("info.phone")}`}
-                          className="text-foreground/90 hover:text-primary transition-colors text-sm sm:text-base md:text-lg phone-number font-medium block"
+                          className="text-foreground hover:text-primary transition-colors text-sm sm:text-base phone-number font-medium block tabular-nums"
                           onClick={() =>
                             import("@/lib/analytics").then(({ trackContact }) =>
                               trackContact("Phone"),
@@ -131,15 +131,15 @@ export function ContactSection({ settings }: { settings?: any } = {}) {
                     </div>
                   </address>
 
-                  <div className="flex items-start space-x-4 sm:space-x-5 rtl:space-x-reverse">
-                    <div className="p-4 bg-primary/5 border border-primary/20 shadow-sm rounded-[1.25rem] flex-shrink-0">
-                      <Clock className="w-5 h-5 sm:w-6 sm:h-6 text-primary" />
+                  <div className="flex items-start space-x-4 rtl:space-x-reverse">
+                    <div className="p-3 bg-primary/10 border border-primary/15 rounded-xl flex-shrink-0">
+                      <Clock className="w-5 h-5 text-primary" />
                     </div>
-                    <div className="flex-1 min-w-0 pt-1">
-                      <h3 className="text-xs sm:text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground mb-1.5">
+                    <div className="flex-1 min-w-0 pt-0.5">
+                      <h3 className="text-xs font-medium text-muted-foreground mb-1">
                         {tui("availability")}
                       </h3>
-                      <p className="text-foreground/90 font-medium text-sm sm:text-base md:text-lg">
+                      <p className="text-foreground font-medium text-sm sm:text-base">
                         {settings?.working_hours?.[locale] ||
                           settings?.working_hours?.en ||
                           t("info.hours")}
@@ -147,7 +147,7 @@ export function ContactSection({ settings }: { settings?: any } = {}) {
                     </div>
                   </div>
 
-                  <div className="pt-4 border-t border-border/50 space-y-3">
+                  <div className="pt-5 border-t border-border/60 space-y-3.5">
                     <a
                       href={whatsappHref}
                       target="_blank"
@@ -159,19 +159,19 @@ export function ContactSection({ settings }: { settings?: any } = {}) {
                       }
                       className={cn(
                         buttonVariants({ size: "lg" }),
-                        "w-full h-12 rounded-xl font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-md",
+                        "w-full h-12 rounded-full font-medium bg-whatsapp hover:bg-whatsapp/90 text-white shadow-[var(--shadow-sm)]",
                       )}
                     >
                       <WhatsApp className="w-5 h-5 mr-2" />
                       <span>{whatsappCtaLabel}</span>
                     </a>
 
-                    <div className="flex flex-wrap gap-2.5">
+                    <div className="flex flex-wrap gap-2">
                       <a
                         href={instagramUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 rounded-full border border-border/60 bg-background/70 px-3.5 py-2 text-xs sm:text-sm font-medium text-foreground/90 hover:border-primary/40 hover:text-primary transition-colors"
+                        className="inline-flex items-center gap-2 rounded-full border border-border/70 bg-background px-3.5 py-2 text-xs sm:text-sm font-medium text-foreground hover:border-primary/40 hover:text-primary transition-colors"
                       >
                         <Instagram className="w-4 h-4" />
                         <span>@istanbulportrait</span>
@@ -180,7 +180,7 @@ export function ContactSection({ settings }: { settings?: any } = {}) {
                         href={facebookUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 rounded-full border border-border/60 bg-background/70 px-3.5 py-2 text-xs sm:text-sm font-medium text-foreground/90 hover:border-primary/40 hover:text-primary transition-colors"
+                        className="inline-flex items-center gap-2 rounded-full border border-border/70 bg-background px-3.5 py-2 text-xs sm:text-sm font-medium text-foreground hover:border-primary/40 hover:text-primary transition-colors"
                       >
                         <Facebook className="w-4 h-4" />
                         <span>Facebook</span>
@@ -189,7 +189,7 @@ export function ContactSection({ settings }: { settings?: any } = {}) {
                         href={GOOGLE_BUSINESS_PROFILE_URL}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 rounded-full border border-border/60 bg-background/70 px-3.5 py-2 text-xs sm:text-sm font-medium text-foreground/90 hover:border-primary/40 hover:text-primary transition-colors"
+                        className="inline-flex items-center gap-2 rounded-full border border-border/70 bg-background px-3.5 py-2 text-xs sm:text-sm font-medium text-foreground hover:border-primary/40 hover:text-primary transition-colors"
                       >
                         <Google className="w-4 h-4" />
                         <span>Google Business</span>
@@ -202,8 +202,8 @@ export function ContactSection({ settings }: { settings?: any } = {}) {
           </div>
 
           {/* Dynamic Map Embed */}
-          <div className="group h-full min-h-[350px] lg:min-h-full">
-            <Card className="h-full w-full rounded-3xl border border-white/20 dark:border-white/10 bg-background/40 backdrop-blur-3xl shadow-xl overflow-hidden flex p-0 hover:shadow-2xl transition-all duration-500">
+          <div className="h-full min-h-[360px] lg:min-h-full">
+            <Card className="h-full w-full rounded-2xl border-border/70 bg-card shadow-[var(--shadow-sm)] overflow-hidden flex p-0">
               <iframe
                 src={mapUrl}
                 title={
@@ -211,7 +211,7 @@ export function ContactSection({ settings }: { settings?: any } = {}) {
                 }
                 width="100%"
                 height="100%"
-                className="w-full h-full border-0 min-h-[350px] lg:min-h-full object-cover"
+                className="w-full h-full border-0 min-h-[360px] lg:min-h-full object-cover"
                 allowFullScreen
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"

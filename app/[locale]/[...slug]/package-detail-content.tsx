@@ -16,6 +16,7 @@ import {
 } from "@/lib/public-cache";
 import { reviewsService } from "@/lib/reviews-service";
 import {
+  buildFAQSchema,
   buildServiceSchema,
   generateSeoDescription,
   getBaseUrl,
@@ -118,6 +119,320 @@ export async function PackageDetailPageContent({
 
   const baseUrl = getBaseUrl(settings.app_base_url);
   const isRooftopPackage = pkg.slug.toLowerCase().includes("rooftop");
+  const isCappadociaPackage = pkg.slug.toLowerCase().includes("cappadocia");
+
+  const effectivePrice = currentDiscount
+    ? Math.round(
+        Number(pkg.price) * (1 - Number(currentDiscount.discount_percentage)),
+      )
+    : Math.round(Number(pkg.price));
+  const locationsCount = pkg.locations || 1;
+  const isPerPerson = Boolean(pkg.is_per_person);
+
+  const pkgFactsAndFaqByLocale: Record<
+    string,
+    {
+      factsTitle: string;
+      colDetail: string;
+      colInfo: string;
+      rowDuration: string;
+      rowLocations: string;
+      rowDelivery: string;
+      rowPrice: string;
+      rowDeposit: string;
+      locationsVal: string;
+      deliveryVal: string;
+      priceVal: string;
+      depositVal: string;
+      faqTitle: string;
+      faqs: Array<{ question: string; answer: string }>;
+    }
+  > = {
+    en: {
+      factsTitle: `${title} — Quick Facts`,
+      colDetail: "Detail",
+      colInfo: "Information",
+      rowDuration: "Duration",
+      rowLocations: "Locations",
+      rowDelivery: "Delivery Time",
+      rowPrice: "Price",
+      rowDeposit: "Deposit",
+      locationsVal: isRooftopPackage
+        ? "Private Suleymaniye rooftop terrace with Bosphorus views (access included)"
+        : isCappadociaPackage
+          ? `${locationsCount} iconic Cappadocia sunrise ${locationsCount === 1 ? "location" : "locations"}`
+          : `${locationsCount} iconic Istanbul ${locationsCount === 1 ? "location" : "locations"}`,
+      deliveryVal:
+        "Within 48 hours via private online gallery (high-resolution, color-graded)",
+      priceVal: `€${effectivePrice} (${isPerPerson ? "per person" : "flat session rate"}, zero hidden fees)`,
+      depositVal:
+        "€0 upfront deposit — reserve online, pay on the day of your shoot",
+      faqTitle: `Frequently Asked Questions About ${title}`,
+      faqs: [
+        {
+          question: `How much does the ${title} cost?`,
+          answer: `The ${title} costs €${effectivePrice} ${isPerPerson ? "per person" : "total per session"} with transparent EUR pricing and zero hidden studio fees. Your rate covers guided posing, local location planning, and professional color grading. Furthermore, ${isRooftopPackage ? "private Suleymaniye rooftop terrace entry is included directly in the package" : "there are no surprise add-on charges on the day of your session"}.`,
+        },
+        {
+          question: `What is included in this ${title} package?`,
+          answer: `Your ${title} session lasts ${_dur} and covers ${locationsCount} ${locationsCount === 1 ? "curated spot" : "curated spots"} with an experienced local photographer shooting since 2011. We guide every pose naturally so you feel relaxed in front of the camera. Afterwards, we hand-edit your best frames and deliver full-resolution digital files ready for printing and sharing.`,
+        },
+        {
+          question: `How fast will we receive our edited photos from ${title}?`,
+          answer: `You receive your finished, color-graded photos within 48 hours of your photoshoot. Every image is delivered through a private, password-free online gallery in full high resolution without watermarks. Therefore, you can easily download and share your portraits on your phone or laptop before your trip ends.`,
+        },
+        {
+          question: "Do I need to pay an upfront deposit to book?",
+          answer: `No upfront deposit is required for standard bookings of the ${title}. Simply select your preferred date and time slot online to lock in your reservation immediately. You then pay €${effectivePrice} directly in cash on the day of your shoot. However, optional add-ons can also be chosen during booking.`,
+        },
+        {
+          question: `What should we wear for the ${title}?`,
+          answer: `Solid jewel tones, cream, white, or flowing fabrics photograph beautifully against ${isCappadociaPackage ? "Cappadocia's valleys and sunrise balloons" : "Istanbul's historic domes and Bosphorus skyline"}. Avoid busy logos or heavy neon prints so the focus stays on you. Additionally, comfortable walking shoes help when moving between angles, and you can switch into heels for portraits.`,
+        },
+        {
+          question: "Can we reschedule if the weather changes?",
+          answer: `Yes, we monitor the local forecast closely before every ${title} session. If heavy rain or strong winds affect outdoor light, we reschedule your shoot to the nearest clear time slot at zero extra cost. For example, shifting to sunrise or the following morning keeps your lighting crisp and comfortable.`,
+        },
+      ],
+    },
+    de: {
+      factsTitle: `${title} — Wichtige Fakten`,
+      colDetail: "Detail",
+      colInfo: "Information",
+      rowDuration: "Dauer",
+      rowLocations: "Locations",
+      rowDelivery: "Lieferzeit",
+      rowPrice: "Preis",
+      rowDeposit: "Anzahlung",
+      locationsVal: isRooftopPackage
+        ? "Private Süleymaniye-Dachterrasse mit Bosporus-Blick (Zugang inklusive)"
+        : isCappadociaPackage
+          ? `${locationsCount} ikonische Sonnenaufgangs-${locationsCount === 1 ? "Location" : "Locations"} in Kappadokien`
+          : `${locationsCount} ikonische ${locationsCount === 1 ? "Location" : "Locations"} in Istanbul`,
+      deliveryVal:
+        "Innerhalb von 48 Stunden per privater Online-Galerie (hohe Auflösung, bearbeitet)",
+      priceVal: `€${effectivePrice} (${isPerPerson ? "pro Person" : "Pauschalpreis"}, keine versteckten Gebühren)`,
+      depositVal:
+        "€0 Anzahlung — online reservieren, am Tag des Shootings bezahlen",
+      faqTitle: `Häufig gestellte Fragen zu ${title}`,
+      faqs: [
+        {
+          question: `Wie viel kostet das Paket ${title}?`,
+          answer: `Das Paket ${title} kostet €${effectivePrice} ${isPerPerson ? "pro Person" : "gesamt pro Shooting"} bei transparenten EUR-Preisen ohne versteckte Gebühren. Im Preis enthalten sind Posing-Anleitung, lokale Routenplanung und professionelle Farbbearbeitung. Außerdem ${isRooftopPackage ? "ist der Zugang zur privaten Süleymaniye-Dachterrasse bereits inklusive" : "gibt es vor Ort keine unerwarteten Zusatzkosten"}.`,
+        },
+        {
+          question: `Was ist im Paket ${title} enthalten?`,
+          answer: `Ihr ${title} dauert ${_dur} und umfasst ${locationsCount} ausgewählte ${locationsCount === 1 ? "Location" : "Locations"} mit einem erfahrenen lokalen Fotografen (seit 2011). Wir leiten jede Pose entspannt an, damit natürliche Aufnahmen entstehen. Anschließend erhalten Sie professionell bearbeitete Fotos in voller Auflösung zum einfachen Herunterladen.`,
+        },
+        {
+          question: "Wie schnell erhalten wir unsere bearbeiteten Fotos?",
+          answer: `Sie erhalten alle fertig bearbeiteten und farbkorrigierten Fotos innerhalb von 48 Stunden nach dem Shooting. Die Lieferung erfolgt über eine private Online-Galerie in voller Auflösung und ohne Wasserzeichen. Dadurch können Sie Ihre Erinnerungen noch während Ihrer Reise herunterladen und teilen.`,
+        },
+        {
+          question: "Muss ich bei der Buchung eine Anzahlung leisten?",
+          answer: `Für Standardbuchungen von ${title} ist keine Vorauszahlung erforderlich. Sie wählen einfach Ihr Wunschdatum und Ihre Uhrzeit online aus und sichern sich Ihren Termin sofort. Die Zahlung von €${effectivePrice} erfolgt bequem am Tag des Shootings vor Ort.`,
+        },
+        {
+          question: `Was sollten wir für ${title} anziehen?`,
+          answer: `Einfarbige Töne wie Creme, Weiß, Rot oder Smaragdgrün wirken vor ${isCappadociaPackage ? "den Tälern Kappadokiens" : "der Skyline Istanbuls und dem Bosporus"} besonders harmonisch. Vermeiden Sie große Logos oder unruhige Muster. Zudem empfehlen wir bequeme Schuhe für kurze Wege zwischen den Fotospots.`,
+        },
+        {
+          question: "Können wir bei schlechtem Wetter kostenlos umbuchen?",
+          answer: `Ja, wir beobachten die Wettervorhersage vor jedem Shooting sehr genau. Sollte starker Regen oder Wind das Licht beeinträchtigen, verschieben wir Ihren Termin kostenlos auf das nächste sonnige Zeitfenster. So bleiben Ihre Aufnahmen bei bestem Licht entspannt und hochwertig.`,
+        },
+      ],
+    },
+    fr: {
+      factsTitle: `${title} — Informations Clés`,
+      colDetail: "Détail",
+      colInfo: "Information",
+      rowDuration: "Durée",
+      rowLocations: "Lieux",
+      rowDelivery: "Délai de livraison",
+      rowPrice: "Tarif",
+      rowDeposit: "Acompte",
+      locationsVal: isRooftopPackage
+        ? "Terrasse rooftop privée à Süleymaniye avec vue sur le Bosphore (accès inclus)"
+        : isCappadociaPackage
+          ? `${locationsCount} ${locationsCount === 1 ? "lieu emblématique" : "lieux emblématiques"} en Cappadoce`
+          : `${locationsCount} ${locationsCount === 1 ? "lieu emblématique" : "lieux emblématiques"} à Istanbul`,
+      deliveryVal:
+        "Sous 48 heures via une galerie en ligne privée (haute résolution, retouchée)",
+      priceVal: `€${effectivePrice} (${isPerPerson ? "par personne" : "tarif forfaitaire"}, zéro frais cachés)`,
+      depositVal:
+        "€0 d'acompte — réservez en ligne, réglez le jour de la séance",
+      faqTitle: `Questions fréquentes sur ${title}`,
+      faqs: [
+        {
+          question: `Combien coûte le forfait ${title} ?`,
+          answer: `Le forfait ${title} est proposé à €${effectivePrice} ${isPerPerson ? "par personne" : "par séance"} en EUR, en toute transparence et sans frais cachés. Ce tarif inclut le guidage des poses, l'itinéraire local et la retouche colorimétrique professionnelle. De plus, ${isRooftopPackage ? "l'accès à la terrasse privée de Süleymaniye est directement inclus" : "aucun supplément imprévu n'est facturé sur place"}.`,
+        },
+        {
+          question: `Qu'est-ce qui est inclus dans ${title} ?`,
+          answer: `Votre séance ${title} dure ${_dur} et couvre ${locationsCount} ${locationsCount === 1 ? "spot sélectionné" : "spots sélectionnés"} avec un photographe local expérimenté depuis 2011. Nous vous guidons naturellement pour des portraits authentiques et élégants. Ensuite, vos meilleures photos sont retouchées et livrées en haute définition.`,
+        },
+        {
+          question: "Sous quel délai recevons-nous les photos retouchées ?",
+          answer: `Vous recevez vos photos retouchées et étalonnées sous 48 heures après la séance. Chaque image est accessible dans une galerie en ligne privée en pleine résolution et sans filigrane. Ainsi, vous pouvez télécharger et partager vos portraits avant même la fin de votre séjour.`,
+        },
+        {
+          question: "Faut-il verser un acompte lors de la réservation ?",
+          answer: `Aucun acompte n'est demandé pour réserver ${title}. Il vous suffit de choisir votre date et votre créneau horaire en ligne pour confirmer votre séance. Vous réglez ensuite €${effectivePrice} directement le jour du shooting, en toute simplicité.`,
+        },
+        {
+          question: `Quelle tenue choisir pour ${title} ?`,
+          answer: `Les couleurs unies comme le blanc, le crème, le bordeaux ou le bleu profond ressortent magnifiquement face ${isCappadociaPackage ? "aux vallées de Cappadoce" : "au Bosphore et aux coupoles d'Istanbul"}. Évitez les logos voyants. Par ailleurs, prévoyez des chaussures confortables pour vous déplacer facilement entre les angles.`,
+        },
+        {
+          question: "Pouvons-nous reporter la séance en cas de mauvais temps ?",
+          answer: `Oui, nous suivons attentivement la météo avant chaque séance. En cas de forte pluie ou de vent important, nous déplaçons votre rendez-vous au prochain créneau dégagé sans aucun frais supplémentaire. Cela garantit une lumière idéale et une expérience agréable.`,
+        },
+      ],
+    },
+    es: {
+      factsTitle: `${title} — Datos Clave`,
+      colDetail: "Detalle",
+      colInfo: "Información",
+      rowDuration: "Duración",
+      rowLocations: "Ubicaciones",
+      rowDelivery: "Plazo de entrega",
+      rowPrice: "Precio",
+      rowDeposit: "Depósito",
+      locationsVal: isRooftopPackage
+        ? "Terraza privada en Süleymaniye con vistas al Bósforo (acceso incluido)"
+        : isCappadociaPackage
+          ? `${locationsCount} ${locationsCount === 1 ? "ubicación icónica" : "ubicaciones icónicas"} en Capadocia`
+          : `${locationsCount} ${locationsCount === 1 ? "ubicación icónica" : "ubicaciones icónicas"} en Estambul`,
+      deliveryVal:
+        "En 48 horas mediante galería privada online (alta resolución, editadas)",
+      priceVal: `€${effectivePrice} (${isPerPerson ? "por persona" : "tarifa fija"}, sin cargos ocultos)`,
+      depositVal:
+        "€0 de depósito inicial — reserva online y paga el día de la sesión",
+      faqTitle: `Preguntas frecuentes sobre ${title}`,
+      faqs: [
+        {
+          question: `¿Cuánto cuesta el paquete ${title}?`,
+          answer: `El paquete ${title} cuesta €${effectivePrice} ${isPerPerson ? "por persona" : "por sesión"} con precios transparentes en EUR y sin cargos ocultos. Incluye dirección de poses, planificación de ruta local y edición profesional de color. Además, ${isRooftopPackage ? "el acceso a la terraza privada en Süleymaniye está incluido" : "no hay sorpresas ni recargos el día del rodaje"}.`,
+        },
+        {
+          question: `¿Qué incluye esta sesión de ${title}?`,
+          answer: `Tu sesión de ${title} dura ${_dur} e incluye ${locationsCount} ${locationsCount === 1 ? "escenario seleccionado" : "escenarios seleccionados"} junto a un fotógrafo local con experiencia desde 2011. Te guiamos en cada pose para lograr retratos naturales. Después, editamos tus mejores tomas y las entregamos en máxima resolución.`,
+        },
+        {
+          question: "¿En cuánto tiempo recibimos las fotos editadas?",
+          answer: `Recibirás todas tus fotos editadas y corregidas de color en un plazo máximo de 48 horas tras la sesión. Se entregan en una galería privada online en alta resolución y sin marcas de agua. Por lo tanto, podrás descargarlas y compartirlas antes de volver a casa.`,
+        },
+        {
+          question: "¿Necesito pagar un depósito por adelantado para reservar?",
+          answer: `No se requiere ningún depósito inicial para reservas estándar de ${title}. Solo tienes que elegir tu fecha y hora online para confirmar tu cita al instante. Luego pagas €${effectivePrice} directamente el día de la sesión de fotos.`,
+        },
+        {
+          question: `¿Qué ropa recomiendan llevar para ${title}?`,
+          answer: `Los tonos lisos como blanco, crema, rojo o esmeralda destacan muchísimo frente a ${isCappadociaPackage ? "los valles de Capadocia" : "las cúpulas históricas y el Bósforo de Estambul"}. Evita logotipos grandes o estampados recargados. Asimismo, lleva calzado cómodo para caminar entre puntos fotográficos.`,
+        },
+        {
+          question: "¿Podemos reprogramar si cambia el clima?",
+          answer: `Sí, revisamos el pronóstico meteorológico antes de cada sesión. Si llueve intensamente o hay viento fuerte, movemos tu cita al siguiente horario despejado sin coste adicional. De este modo aseguramos una luz limpia y una experiencia cómoda.`,
+        },
+      ],
+    },
+    ru: {
+      factsTitle: `${title} — Краткая информация`,
+      colDetail: "Параметр",
+      colInfo: "Информация",
+      rowDuration: "Длительность",
+      rowLocations: "Локации",
+      rowDelivery: "Срок готовности",
+      rowPrice: "Стоимость",
+      rowDeposit: "Предоплата",
+      locationsVal: isRooftopPackage
+        ? "Частная терраса Сулеймание с видом на Босфор (вход включён)"
+        : isCappadociaPackage
+          ? `${locationsCount} знаковые локации Каппадокии`
+          : `${locationsCount} знаковые локации Стамбула`,
+      deliveryVal:
+        "В течение 48 часов в закрытой онлайн-галерее (высокое разрешение, цветокоррекция)",
+      priceVal: `€${effectivePrice} (${isPerPerson ? "за человека" : "фиксированная цена"}, без скрытых доплат)`,
+      depositVal:
+        "€0 предоплаты — бронируйте онлайн, оплачивайте в день съёмки",
+      faqTitle: `Частые вопросы о пакете ${title}`,
+      faqs: [
+        {
+          question: `Сколько стоит пакет ${title}?`,
+          answer: `Стоимость пакета ${title} составляет €${effectivePrice} ${isPerPerson ? "за человека" : "за всю съёмку"} в евро без скрытых доплат. В цену входят помощь с позированием, продуманный маршрут и профессиональная цветокоррекция. Кроме того, ${isRooftopPackage ? "вход на частную террасу Сулеймание уже включён в пакет" : "на месте не возникает неожиданных расходов"}.`,
+        },
+        {
+          question: `Что входит в фотосессию ${title}?`,
+          answer: `Фотосессия ${title} длится ${_dur} и проходит в ${locationsCount} тщательно выбранных точках с местным фотографом, работающим с 2011 года. Мы подсказываем естественные позы, чтобы вы чувствовали себя свободно. После съёмки лучшие кадры проходят авторскую обработку и передаются в полном качестве.`,
+        },
+        {
+          question: "Как быстро мы получим готовые фотографии?",
+          answer: `Все обработанные фотографии с цветокоррекцией будут готовы в течение 48 часов после съёмки. Вы получите ссылку на приватную онлайн-галерею с файлами в высоком разрешении и без водяных знаков. Поэтому вы сможете скачать и опубликовать снимки ещё до окончания поездки.`,
+        },
+        {
+          question: "Нужна ли предоплата для бронирования?",
+          answer: `Для стандартного бронирования пакета ${title} предоплата не требуется. Просто выберите удобную дату и время на сайте, чтобы закрепить слот. Оплату в размере €${effectivePrice} вы вносите напрямую наличными в день фотосессии.`,
+        },
+        {
+          question: `Что лучше надеть на фотосессию ${title}?`,
+          answer: `Однотонные наряды глубоких оттенков, белый или кремовый цвет отлично смотрятся на фоне ${isCappadociaPackage ? "долин и шаров Каппадокии" : "Босфора и архитектуры Стамбула"}. Избегайте крупных логотипов. Также советуем взять удобную обувь для переходов между ракурсами.`,
+        },
+        {
+          question: "Можно ли перенести съёмку из-за плохой погоды?",
+          answer: `Да, мы заранее отслеживаем прогноз погоды перед каждой встречей. Если сильный дождь или ветер мешают съёмке, мы бесплатно переносим время на ближайший ясный слот. Это позволяет сохранить мягкий свет и комфортную атмосферу.`,
+        },
+      ],
+    },
+    ro: {
+      factsTitle: `${title} — Informații Rapide`,
+      colDetail: "Detaliu",
+      colInfo: "Informație",
+      rowDuration: "Durată",
+      rowLocations: "Locații",
+      rowDelivery: "Timp de livrare",
+      rowPrice: "Preț",
+      rowDeposit: "Avans",
+      locationsVal: isRooftopPackage
+        ? "Terasă privată în Süleymaniye cu vedere la Bosfor (acces inclus)"
+        : isCappadociaPackage
+          ? `${locationsCount} ${locationsCount === 1 ? "locație iconică" : "locații iconice"} în Cappadocia`
+          : `${locationsCount} ${locationsCount === 1 ? "locație iconică" : "locații iconice"} în Istanbul`,
+      deliveryVal:
+        "În 48 de ore prin galerie online privată (rezoluție maximă, editate)",
+      priceVal: `€${effectivePrice} (${isPerPerson ? "de persoană" : "tarif fix"}, fără taxe ascunse)`,
+      depositVal: "€0 avans — rezervi online și plătești în ziua ședinței foto",
+      faqTitle: `Întrebări frecvente despre ${title}`,
+      faqs: [
+        {
+          question: `Cât costă pachetul ${title}?`,
+          answer: `Pachetul ${title} costă €${effectivePrice} ${isPerPerson ? "de persoană" : "per sesiune"}, cu preț transparent în EUR și fără taxe ascunse. Tariful acoperă ghidarea pozițiilor, planificarea traseului local și editarea profesională de culoare. În plus, ${isRooftopPackage ? "accesul pe terasa privată din Süleymaniye este inclus" : "nu există costuri suplimentare neprevăzute la fața locului"}.`,
+        },
+        {
+          question: `Ce este inclus în pachetul ${title}?`,
+          answer: `Sesiunea ${title} durează ${_dur} și acoperă ${locationsCount} ${locationsCount === 1 ? "locație atent aleasă" : "locații atent alese"} alături de un fotograf local cu experiență din 2011. Te ghidăm natural la fiecare cadru pentru portrete relaxate. Ulterior, edităm cele mai bune fotografii și le livrăm la rezoluție maximă.`,
+        },
+        {
+          question: "Cât de repede primim fotografiile editate?",
+          answer: `Primești toate fotografiile editate și colorizate în cel mult 48 de ore de la ședința foto. Imaginile sunt livrate într-o galerie online privată, la rezoluție completă și fără watermark. Astfel, le poți descărca și distribui chiar înainte de finalul vacanței.`,
+        },
+        {
+          question: "Trebuie să plătesc avans pentru a rezerva?",
+          answer: `Nu este necesar niciun avans pentru rezervările standard ale pachetului ${title}. Alege pur și simplu data și ora dorite online pentru confirmare imediată. Apoi achiți €${effectivePrice} direct în ziua ședinței foto.`,
+        },
+        {
+          question: `Ce ținută este recomandată pentru ${title}?`,
+          answer: `Culorile uni precum alb, crem, roșu sau verde smarald arată excelent pe fundalul ${isCappadociaPackage ? "văilor din Cappadocia" : "Bosforului și cupolelor din Istanbul"}. Evită imprimeurile încărcate sau logo-urile mari. De asemenea, încălțămintea comodă te ajută între cadre.`,
+        },
+        {
+          question: "Putem reprograma dacă vremea nu este favorabilă?",
+          answer: `Da, urmărim atent prognoza meteo înainte de fiecare ședință foto. Dacă ploaia puternică sau vântul afectează lumina, reprogramăm gratuit pentru cel mai apropiat interval senin. În acest fel obținem cadre clare și o experiență plăcută.`,
+        },
+      ],
+    },
+  };
+  const pkgFactsAndFaq =
+    pkgFactsAndFaqByLocale[locale] || pkgFactsAndFaqByLocale.en;
+  const faqSchema = buildFAQSchema(pkgFactsAndFaq.faqs);
 
   const serviceType = isRooftopPackage
     ? "Istanbul Rooftop & Portrait Photography"
@@ -415,6 +730,7 @@ export async function PackageDetailPageContent({
     <div>
       <SchemaInjector schema={serviceSchema} />
       {videoSchema && <SchemaInjector schema={videoSchema} />}
+      {faqSchema && <SchemaInjector schema={faqSchema} />}
       <BreadcrumbNav
         customLastLabel={title}
         customParentLabel={
@@ -435,7 +751,94 @@ export async function PackageDetailPageContent({
         availableAddons={slimAddons}
         whatsappNumber={settings.whatsapp_number}
       />
-      <section className="py-8 sm:py-10 border-t border-border/40 bg-background">
+
+      {/* Structured Package Quick Facts Table + SSR FAQ Section (matches FAQPage JSON-LD) */}
+      <section className="py-14 sm:py-16 border-t border-border/50 bg-muted/15">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-5xl space-y-10">
+          <div>
+            <h2 className="text-xl sm:text-2xl font-serif font-normal tracking-tight mb-4">
+              {pkgFactsAndFaq.factsTitle}
+            </h2>
+            <div className="overflow-x-auto rounded-2xl border border-border/50 bg-background/70 shadow-sm">
+              <table className="w-full text-left text-sm">
+                <thead className="border-b border-border/50 bg-muted/40 text-xs uppercase tracking-wider text-muted-foreground">
+                  <tr>
+                    <th className="px-4 py-3 font-medium">
+                      {pkgFactsAndFaq.colDetail}
+                    </th>
+                    <th className="px-4 py-3 font-medium">
+                      {pkgFactsAndFaq.colInfo}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border/40">
+                  <tr>
+                    <td className="px-4 py-3 font-medium text-foreground">
+                      {pkgFactsAndFaq.rowDuration}
+                    </td>
+                    <td className="px-4 py-3 text-muted-foreground">{_dur}</td>
+                  </tr>
+                  <tr>
+                    <td className="px-4 py-3 font-medium text-foreground">
+                      {pkgFactsAndFaq.rowLocations}
+                    </td>
+                    <td className="px-4 py-3 text-muted-foreground">
+                      {pkgFactsAndFaq.locationsVal}
+                    </td>
+                  </tr>
+                  <tr>
+                    <td className="px-4 py-3 font-medium text-foreground">
+                      {pkgFactsAndFaq.rowDelivery}
+                    </td>
+                    <td className="px-4 py-3 text-muted-foreground">
+                      {pkgFactsAndFaq.deliveryVal}
+                    </td>
+                  </tr>
+                  <tr>
+                    <td className="px-4 py-3 font-medium text-foreground">
+                      {pkgFactsAndFaq.rowPrice}
+                    </td>
+                    <td className="px-4 py-3 text-muted-foreground">
+                      {pkgFactsAndFaq.priceVal}
+                    </td>
+                  </tr>
+                  <tr>
+                    <td className="px-4 py-3 font-medium text-foreground">
+                      {pkgFactsAndFaq.rowDeposit}
+                    </td>
+                    <td className="px-4 py-3 text-muted-foreground">
+                      {pkgFactsAndFaq.depositVal}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <h2 className="text-xl sm:text-2xl font-serif font-normal tracking-tight mb-5">
+              {pkgFactsAndFaq.faqTitle}
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+              {pkgFactsAndFaq.faqs.map((faq) => (
+                <div
+                  key={faq.question}
+                  className="rounded-2xl border border-border/50 bg-background/70 p-5 shadow-sm"
+                >
+                  <h3 className="text-base sm:text-lg font-serif font-normal text-foreground leading-snug mb-2">
+                    {faq.question}
+                  </h3>
+                  <p className="text-sm text-muted-foreground font-light leading-relaxed">
+                    {faq.answer}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="py-14 sm:py-16 border-t border-border/50 bg-background">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-xl sm:text-2xl font-serif font-normal text-foreground tracking-tight mb-4">
             {copy.heading}

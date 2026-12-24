@@ -119,7 +119,7 @@ export function NotFoundContent({
                 />
               }
               size="lg"
-              className="w-full sm:w-auto bg-primary hover:bg-primary/90 text-primary-foreground transition-all duration-300 shadow-lg hover:shadow-xl px-6 sm:px-8"
+              className="w-full sm:w-auto bg-primary hover:bg-primary/90 text-primary-foreground transition-[background-color,box-shadow] duration-200 shadow-lg hover:shadow-xl px-6 sm:px-8"
             >
               <Home className="w-4 h-4 sm:w-5 sm:h-5" />
               <span className="text-sm sm:text-base font-medium">
@@ -154,7 +154,7 @@ export function NotFoundContent({
             <Button
               variant="ghost"
               size="default"
-              className="text-white/60 hover:text-white hover:bg-white/10 transition-all duration-300 px-4 sm:px-6"
+              className="text-white/60 hover:text-white hover:bg-white/10 transition-colors duration-200 px-4 sm:px-6"
               onClick={() => window.history.back()}
             >
               <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5 mr-2" />

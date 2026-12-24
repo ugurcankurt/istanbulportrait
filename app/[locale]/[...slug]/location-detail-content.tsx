@@ -399,7 +399,7 @@ export async function LocationDetailPageContent({
   const faqSchema = buildFAQSchema(locDetailCopy.faqs);
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-[100dvh]">
       <SchemaInjector schema={touristAttractionSchema} />
       {faqSchema && <SchemaInjector schema={faqSchema} />}
 
@@ -488,7 +488,7 @@ export async function LocationDetailPageContent({
                   {photographyTips.map((tip, _index) => (
                     <Card
                       key={tip}
-                      className="group hover:shadow-lg hover:border-primary/20 transition-all duration-300 py-0 gap-0"
+                      className="group hover:shadow-lg hover:border-primary/20 transition-[box-shadow,border-color] duration-200 py-0 gap-0"
                     >
                       <CardContent className="p-4 sm:p-5 flex items-start gap-3 sm:gap-4">
                         <div className="flex-shrink-0 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
@@ -522,7 +522,7 @@ export async function LocationDetailPageContent({
                           src={img}
                           alt={`${dynamicTitle} ${galleryPhotoSuffix} ${index + 1}`}
                           fill
-                          className="object-cover group-hover:scale-110 transition-transform duration-700"
+                          className="object-cover motion-safe:group-hover:scale-[1.04] transition-transform duration-300 ease-out"
                           sizes="(max-width: 768px) 50vw, 33vw"
                         />
                         <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-300" />
@@ -665,7 +665,7 @@ export async function LocationDetailPageContent({
                     href={`/${packagesSegment}` as any}
                     className={cn(
                       buttonVariants({ variant: "secondary" }),
-                      "w-full font-semibold shadow-lg hover:shadow-xl transition-all",
+                      "w-full font-semibold shadow-lg hover:shadow-xl transition-[background-color,box-shadow]",
                     )}
                   >
                     {t("viewPackages")}
@@ -678,7 +678,7 @@ export async function LocationDetailPageContent({
       </section>
 
       {/* Structured Quick Facts + SSR FAQ Section (matches FAQPage JSON-LD) */}
-      <section className="py-10 sm:py-12 border-t border-border/30 bg-muted/10">
+      <section className="py-14 sm:py-16 border-t border-border/50 bg-muted/15">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-5xl space-y-10">
           <div>
             <h2 className="text-xl sm:text-2xl font-serif font-normal tracking-tight mb-4">

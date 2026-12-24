@@ -171,44 +171,43 @@ export function ResumeViewingCard({
               return (
                 <CarouselItem
                   key={`${packageId}-${index}`}
-                  className="ps-2 md:ps-4 basis-[88%] sm:basis-1/2 lg:basis-[92%]"
+                  className="ps-2 md:ps-4 basis-full"
                 >
                   <Link
                     href={`/${locale}${packagesHref ? (packagesHref.startsWith("/") ? packagesHref : `/${packagesHref}`) : "/packages"}/${nativeSlug}`}
                     prefetch={false}
                     className="group block w-full"
                   >
-                    <Card className="relative flex flex-row overflow-hidden p-2.5 gap-4 border-[0.5px] border-border/50 bg-white text-black transition-shadow duration-300 shadow-lg hover:shadow-xl rounded-[2rem] min-h-[136px] sm:min-h-[154px]">
-                      {/* History Badge - Absolute Top Left */}
-                      <div className="absolute top-3 start-3 flex items-center gap-1 text-[9px] font-bold uppercase tracking-widest bg-black/60 text-white backdrop-blur-md px-3 py-1.5 rounded-full z-10 border border-white/20">
-                        <History className="w-3 h-3" />
-                        <span>
-                          {format.relativeTime(new Date(visited.timestamp))}
-                        </span>
-                      </div>
-
-                      <div className="relative w-32 sm:w-40 h-full overflow-hidden shrink-0 rounded-xl">
+                    <Card className="relative flex flex-row items-stretch overflow-hidden p-2.5 gap-3.5 border border-border/70 bg-card/95 backdrop-blur-md text-card-foreground transition-shadow duration-200 shadow-[var(--shadow-md)] hover:shadow-[var(--shadow-lg)] rounded-2xl">
+                      <div className="relative w-28 sm:w-32 h-32 sm:h-36 overflow-hidden shrink-0 rounded-xl bg-muted img-frame">
+                        {/* History Badge */}
+                        <div className="absolute top-2 start-2 flex items-center gap-1 text-xs font-medium bg-black/65 text-white backdrop-blur-sm px-2 py-0.5 rounded-full z-10 border border-white/15 tabular-nums">
+                          <History className="w-2.5 h-2.5" aria-hidden="true" />
+                          <span>
+                            {format.relativeTime(new Date(visited.timestamp))}
+                          </span>
+                        </div>
                         {packageImage ? (
                           <Image
                             src={packageImage}
                             alt={locName}
                             fill
-                            className="object-cover transition-transform duration-500 group-hover:scale-110"
-                            sizes="(max-width: 640px) 150px, 200px"
+                            className="object-cover transition-transform duration-500 ease-out motion-safe:group-hover:scale-[1.04]"
+                            sizes="(max-width: 640px) 128px, 160px"
                           />
                         ) : (
-                          <div className="w-full h-full bg-slate-100 flex items-center justify-center">
-                            <Images className="w-6 h-6 text-slate-300" />
+                          <div className="w-full h-full bg-muted flex items-center justify-center">
+                            <Images className="w-5 h-5 text-muted-foreground/40" />
                           </div>
                         )}
                       </div>
-                      <CardHeader className="flex-1 flex flex-col justify-between p-0 py-1.5 pe-2 uppercase-none">
-                        <div className="space-y-1">
-                          <div className="font-serif text-base sm:text-lg leading-tight group-hover:text-amber-800 transition-colors line-clamp-2 text-slate-900">
+                      <CardHeader className="flex-1 min-w-0 flex flex-col justify-between p-0 py-1 pe-2">
+                        <div className="space-y-1.5">
+                          <div className="font-serif text-base sm:text-lg leading-snug group-hover:text-primary transition-colors line-clamp-2 text-foreground">
                             {locName}
                           </div>
 
-                          <div className="flex items-center gap-2 text-[10px] sm:text-xs text-slate-600 font-medium">
+                          <div className="flex items-center gap-2.5 text-xs text-muted-foreground font-medium tabular-nums">
                             <div className="flex items-center gap-1">
                               <Clock className="w-3 h-3" aria-hidden="true" />
                               <span>{locDuration}</span>
@@ -222,20 +221,20 @@ export function ResumeViewingCard({
                           </div>
                         </div>
 
-                        <div className="flex items-center flex-wrap gap-2 mt-1.5 pb-0.5">
+                        <div className="flex items-center flex-wrap gap-2 mt-2 pb-0.5 tabular-nums">
                           <div className="flex items-baseline gap-1.5">
-                            <span className="text-lg sm:text-xl font-bold text-slate-900">
+                            <span className="text-lg sm:text-xl font-serif font-medium text-foreground">
                               {formatPrice(pricing.price)}
                             </span>
                             {pricing.isDiscounted && (
-                              <span className="text-xs text-slate-600 line-through">
+                              <span className="text-xs text-muted-foreground line-through">
                                 {formatPrice(basePrice)}
                               </span>
                             )}
                           </div>
                           {pricing.isDiscounted &&
                             pricing.discountPercentage > 0 && (
-                              <Badge className="bg-red-700 border border-red-600 text-white px-2 py-0.5 text-[10px] shadow-sm whitespace-nowrap">
+                              <Badge className="bg-sale border border-sale/30 text-sale-foreground px-2 py-0.5 text-xs font-medium whitespace-nowrap">
                                 {pricing.discountName}
                               </Badge>
                             )}
@@ -247,11 +246,11 @@ export function ResumeViewingCard({
               );
             })}
           </CarouselContent>
-          {resolvedVisited.length > 3 && (
-            <>
-              <CarouselPrevious className="hidden xl:flex bg-white/10 border-white/20 hover:bg-white/20 text-white" />
-              <CarouselNext className="hidden xl:flex bg-white/10 border-white/20 hover:bg-white/20 text-white" />
-            </>
+          {resolvedVisited.length > 1 && (
+            <div className="flex items-center justify-end gap-2 mt-2.5">
+              <CarouselPrevious className="static translate-y-0 h-8 w-8 bg-black/40 border-white/20 hover:bg-black/60 text-white" />
+              <CarouselNext className="static translate-y-0 h-8 w-8 bg-black/40 border-white/20 hover:bg-black/60 text-white" />
+            </div>
           )}
         </Carousel>
       </div>
@@ -260,7 +259,7 @@ export function ResumeViewingCard({
 
   if (withContainer) {
     return (
-      <section className="py-8 sm:py-10 animate-in fade-in slide-in-from-bottom-4 duration-1000 delay-500 fill-mode-both">
+      <section className="py-8 sm:py-10 animate-in fade-in slide-in-from-bottom-2 duration-300 fill-mode-both">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">{content}</div>
       </section>
     );

@@ -231,7 +231,7 @@ export function BookingSuccess({
                       <span className="font-bold text-success text-sm sm:text-base">
                         {remainingLabel}:
                       </span>
-                      <span className="font-black text-success text-lg sm:text-xl">
+                      <span className="font-semibold text-success text-lg sm:text-xl tabular-nums">
                         {formatCurrency(remainingAmount, locale)}
                       </span>
                     </div>

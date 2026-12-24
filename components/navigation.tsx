@@ -4,8 +4,9 @@ import {
   RiFacebookCircleLine as Facebook,
   RiGoogleLine as Google,
   RiInstagramLine as Instagram,
+  RiWhatsappLine as WhatsApp,
 } from "@remixicon/react";
-import { Globe, Menu, MessageCircle, User } from "lucide-react";
+import { Globe, Menu, User } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -163,7 +164,7 @@ export function Navigation({ dynamicNavData = {}, settings }: NavigationProps) {
   return (
     <header
       data-nosnippet
-      className="sticky top-0 z-50 w-full border-b border-border/60 christmas:border-[#d4af37]/25 bg-background/85 backdrop-blur-xl supports-[backdrop-filter]:bg-background/70"
+      className="sticky top-0 z-50 w-full pt-[env(safe-area-inset-top)] border-b border-border/60 christmas:border-[#d4af37]/25 bg-background/85 backdrop-blur-xl supports-[backdrop-filter]:bg-background/70"
     >
       <div className="container mx-auto flex h-14 sm:h-16 items-center justify-between px-4 sm:px-6 lg:px-8">
         {/* Logo */}
@@ -213,29 +214,27 @@ export function Navigation({ dynamicNavData = {}, settings }: NavigationProps) {
         </Link>
 
         {/* Desktop Navigation */}
-        <nav className="hidden lg:flex items-center space-x-5 xl:space-x-6 text-sm font-medium">
-          {navItems.map((item, index) => (
-            <div
+        <nav className="hidden lg:flex items-center space-x-6 xl:space-x-7 text-sm font-medium">
+          {navItems.map((item) => (
+            <Link
               key={item.href}
-              className=""
-              style={{ animationDelay: `${index * 100}ms` }}
+              href={item.href as any}
+              prefetch={true}
+              className={cn(
+                "relative py-2 transition-colors duration-150 hover:text-foreground",
+                isLinkActive(item.href as string)
+                  ? "text-foreground"
+                  : "text-foreground/65",
+              )}
             >
-              <Link
-                href={item.href as any}
-                prefetch={true}
-                className={cn(
-                  "relative py-2 transition-colors duration-200 hover:text-foreground",
-                  isLinkActive(item.href as string)
-                    ? "text-foreground"
-                    : "text-foreground/60",
-                )}
-              >
-                {item.label}
-                {isLinkActive(item.href as string) && (
-                  <div className="absolute bottom-0 left-0 right-0 h-px bg-primary" />
-                )}
-              </Link>
-            </div>
+              {item.label}
+              {isLinkActive(item.href as string) && (
+                <span
+                  aria-hidden="true"
+                  className="absolute bottom-0 left-0 right-0 h-[1.5px] rounded-full bg-primary"
+                />
+              )}
+            </Link>
           ))}
         </nav>
 
@@ -305,7 +304,7 @@ export function Navigation({ dynamicNavData = {}, settings }: NavigationProps) {
 
               <div className="space-y-6 pt-4">
                 <div>
-                  <p className="text-sm font-semibold mb-3 text-muted-foreground uppercase tracking-wider">
+                  <p className="text-xs font-medium mb-3 text-muted-foreground tracking-wide">
                     {t("selectLanguage")}
                   </p>
                   <div className="grid grid-cols-2 gap-2">
@@ -314,25 +313,25 @@ export function Navigation({ dynamicNavData = {}, settings }: NavigationProps) {
                         key={loc.code}
                         variant={locale === loc.code ? "default" : "outline"}
                         className={cn(
-                          "justify-start gap-3 h-12 px-4 transition-all duration-200",
+                          "justify-start gap-3 h-11 rounded-lg px-3.5 transition-colors duration-150",
                           locale === loc.code
-                            ? "bg-primary shadow-md hover:bg-primary/90"
-                            : "hover:bg-muted/50 hover:scale-[1.02] active:scale-[0.98]",
+                            ? "bg-primary shadow-sm hover:bg-primary/90"
+                            : "hover:bg-muted/60",
                         )}
                         onClick={() => {
                           handleLocaleChange(loc.code);
                           setIsLangOpen(false);
                         }}
                       >
-                        <span className="text-xl leading-none">{loc.flag}</span>
+                        <span className="text-lg leading-none">{loc.flag}</span>
                         <span className="font-medium">{loc.name}</span>
                       </Button>
                     ))}
                   </div>
                 </div>
 
-                <div className="border-t pt-4">
-                  <p className="text-sm font-semibold mb-3 text-muted-foreground uppercase tracking-wider">
+                <div className="border-t border-border/60 pt-4">
+                  <p className="text-xs font-medium mb-3 text-muted-foreground tracking-wide">
                     Currency
                   </p>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -356,17 +355,17 @@ export function Navigation({ dynamicNavData = {}, settings }: NavigationProps) {
                               : "outline"
                           }
                           className={cn(
-                            "h-12 transition-all duration-200",
+                            "h-11 rounded-lg transition-colors duration-150 tabular-nums",
                             currentCurrency === curr.code
-                              ? "bg-primary shadow-md hover:bg-primary/90"
-                              : "hover:bg-muted/50 hover:scale-[1.02] active:scale-[0.98]",
+                              ? "bg-primary shadow-sm hover:bg-primary/90"
+                              : "hover:bg-muted/60",
                           )}
                           onClick={() => {
                             setCurrency(curr.code);
                           }}
                         >
                           <span className="font-medium">{curr.code}</span>
-                          <span className="ml-1 text-muted-foreground/70 text-xs">
+                          <span className="ml-1 opacity-75 text-xs">
                             ({curr.symbol})
                           </span>
                         </Button>
@@ -397,7 +396,10 @@ export function Navigation({ dynamicNavData = {}, settings }: NavigationProps) {
               </div>
               <span className="sr-only">{openMenuLabel}</span>
             </SheetTrigger>
-            <SheetContent side="right" className="w-80 p-0 flex flex-col">
+            <SheetContent
+              side="right"
+              className="w-[min(20rem,88vw)] p-0 flex flex-col pb-[env(safe-area-inset-bottom)]"
+            >
               <SheetHeader className="p-6 pb-4 bg-muted/30">
                 <div className="relative flex items-center justify-center w-32 h-10 mx-auto">
                   {settings?.logo_url ? (
@@ -440,52 +442,41 @@ export function Navigation({ dynamicNavData = {}, settings }: NavigationProps) {
                 </div>
               </SheetHeader>
 
-              <nav className="flex flex-col flex-1 p-6 space-y-2 overflow-y-auto">
-                {navItems.map((item, index) => (
-                  <div
+              <nav className="flex flex-col flex-1 p-5 space-y-1.5 overflow-y-auto">
+                {navItems.map((item) => (
+                  <Link
                     key={item.href}
-                    className="animate-slide-in-right"
-                    style={{ animationDelay: `${index * 100}ms` }}
+                    href={item.href}
+                    className={cn(
+                      "flex items-center px-4 py-3.5 rounded-lg transition-colors duration-150",
+                      isLinkActive(item.href as string)
+                        ? "bg-primary text-primary-foreground shadow-sm"
+                        : "hover:bg-muted/70 text-foreground/90",
+                    )}
+                    onClick={() => setIsOpen(false)}
                   >
-                    <Link
-                      href={item.href}
-                      className={cn(
-                        "flex items-center px-5 py-4 rounded-md transition-all duration-300 group hover:scale-[1.03] active:scale-[0.98] hover:translate-x-2",
-                        isLinkActive(item.href as string)
-                          ? "bg-primary text-primary-foreground shadow-md"
-                          : "hover:bg-muted/60 text-foreground/90",
-                      )}
-                      onClick={() => setIsOpen(false)}
-                    >
-                      <span className="text-lg font-semibold tracking-tight">
-                        {item.label}
-                      </span>
-                    </Link>
-                  </div>
+                    <span className="text-base font-medium tracking-tight">
+                      {item.label}
+                    </span>
+                  </Link>
                 ))}
 
                 {/* Mobile Login Button */}
-                <div
-                  className="animate-slide-in-right mt-6 border-t border-border/50 pt-4"
-                  style={{ animationDelay: `${navItems.length * 100}ms` }}
-                >
+                <div className="mt-5 border-t border-border/60 pt-4">
                   <Link
                     href={`/${locale}/account/login`}
-                    className="flex items-center justify-center px-5 py-4 min-h-11 rounded-2xl transition-colors duration-200 bg-secondary/50 hover:bg-secondary text-foreground group active:scale-[0.98] motion-reduce:transform-none"
+                    className="flex items-center justify-center px-4 py-3.5 min-h-11 rounded-lg transition-colors duration-150 bg-secondary/70 hover:bg-secondary text-foreground active:scale-[0.98] motion-reduce:transform-none"
                     onClick={() => setIsOpen(false)}
                   >
-                    <User className="w-5 h-5 mr-3 text-primary" />
-                    <span className="text-lg font-semibold tracking-tight">
+                    <User className="w-4 h-4 mr-2.5 text-primary" />
+                    <span className="text-base font-medium tracking-tight">
                       {t("myAccount") || "My Account"}
                     </span>
                   </Link>
                 </div>
 
                 {/* Mobile Social Links */}
-                <div
-                  className="animate-slide-in-right mt-auto pt-6 flex justify-center space-x-6 rtl:space-x-reverse border-t border-border/50"
-                  style={{ animationDelay: `${(navItems.length + 1) * 100}ms` }}
-                >
+                <div className="mt-auto pt-5 flex justify-center space-x-5 rtl:space-x-reverse border-t border-border/60">
                   <a
                     href={
                       normalizeSocialUrl(settings?.instagram_url) ||
@@ -496,7 +487,7 @@ export function Navigation({ dynamicNavData = {}, settings }: NavigationProps) {
                     className="text-muted-foreground hover:text-foreground transition-colors"
                     aria-label="Instagram (@istanbulportrait)"
                   >
-                    <Instagram className="h-6 w-6" />
+                    <Instagram className="h-5 w-5" />
                   </a>
                   <a
                     href={
@@ -508,7 +499,7 @@ export function Navigation({ dynamicNavData = {}, settings }: NavigationProps) {
                     className="text-muted-foreground hover:text-foreground transition-colors"
                     aria-label="Facebook (istanbulportrait)"
                   >
-                    <Facebook className="h-6 w-6" />
+                    <Facebook className="h-5 w-5" />
                   </a>
                   <a
                     href={GOOGLE_BUSINESS_PROFILE_URL}
@@ -517,17 +508,17 @@ export function Navigation({ dynamicNavData = {}, settings }: NavigationProps) {
                     className="text-muted-foreground hover:text-foreground transition-colors"
                     aria-label="Google Business Profile (Istanbul Portrait)"
                   >
-                    <Google className="h-6 w-6" />
+                    <Google className="h-5 w-5" />
                   </a>
                   {settings?.whatsapp_number && (
                     <a
                       href={`https://wa.me/${settings.whatsapp_number.replace(/[^\d]/g, "")}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-muted-foreground hover:text-whatsapp hover:scale-110 transition-all"
+                      className="text-muted-foreground hover:text-whatsapp transition-colors"
                       aria-label="WhatsApp"
                     >
-                      <MessageCircle className="h-6 w-6" />
+                      <WhatsApp className="h-5 w-5" />
                     </a>
                   )}
                 </div>

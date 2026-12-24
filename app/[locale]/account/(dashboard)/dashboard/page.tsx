@@ -39,35 +39,32 @@ export default async function CustomerDashboardPage() {
     .order("booking_date", { ascending: false });
 
   return (
-    <div className="space-y-10">
-      <div className="bg-card p-8 rounded-3xl border border-border/50 shadow-sm relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-primary/10 rounded-full blur-3xl -mr-20 -mt-20"></div>
-        <div className="relative z-10">
-          <h1 className="text-4xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-foreground to-foreground/70">
-            {t("title")}
-          </h1>
-          <p className="text-muted-foreground mt-3 text-lg max-w-2xl">
-            {t("description")}
-          </p>
-        </div>
+    <div className="space-y-8">
+      <div className="bg-card p-7 sm:p-8 rounded-2xl border border-border/70 shadow-[var(--shadow-sm)]">
+        <h1 className="text-3xl sm:text-4xl font-serif font-normal text-foreground tracking-tight">
+          {t("title")}
+        </h1>
+        <p className="text-muted-foreground mt-2.5 text-base sm:text-lg max-w-2xl leading-relaxed">
+          {t("description")}
+        </p>
       </div>
 
       {!bookings || bookings.length === 0 ? (
         <Card className="border-dashed bg-muted/20 border-2">
           <CardContent className="flex flex-col items-center justify-center py-20 text-center">
-            <div className="bg-primary/10 p-6 rounded-full mb-6">
-              <Calendar className="h-12 w-12 text-primary" />
+            <div className="bg-primary/10 p-5 rounded-full mb-5">
+              <Calendar className="h-10 w-10 text-primary" />
             </div>
-            <h3 className="text-xl font-semibold mb-2">
+            <h2 className="text-xl font-serif font-normal text-foreground mb-2">
               {t("noReservations")}
-            </h3>
-            <p className="text-muted-foreground max-w-md">
+            </h2>
+            <p className="text-muted-foreground max-w-md text-sm">
               {t("noReservationsDesc")}
             </p>
           </CardContent>
         </Card>
       ) : (
-        <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {/* biome-ignore lint/suspicious/noExplicitAny: Data is dynamic */}
           {bookings.map((booking: any) => {
             const date = new Date(booking.booking_date);
@@ -76,24 +73,22 @@ export default async function CustomerDashboardPage() {
             return (
               <Card
                 key={booking.id}
-                className="group overflow-hidden flex flex-col rounded-2xl border-border/50 bg-card hover:shadow-xl hover:border-primary/20 transition-all duration-300 hover:-translate-y-1"
+                className="group overflow-hidden flex flex-col rounded-2xl border-border/70 bg-card shadow-[var(--shadow-sm)] hover:shadow-[var(--shadow-md)] hover:border-primary/25 transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-0.5 py-0 gap-0"
               >
-                <div className="bg-gradient-to-br from-primary/5 to-transparent p-5 border-b border-border/50 relative">
-                  <div className="mt-1">
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-primary mb-1">
-                      {booking.package_id.replace(/-/g, " ")}
-                    </p>
-                    <h3 className="text-xl font-bold tracking-tight">
-                      {date.toLocaleDateString("en-US", {
-                        month: "short",
-                        day: "numeric",
-                        year: "numeric",
-                      })}
-                    </h3>
-                  </div>
+                <div className="bg-muted/25 p-5 border-b border-border/60">
+                  <p className="text-xs font-medium text-primary mb-1 capitalize">
+                    {booking.package_id.replace(/-/g, " ")}
+                  </p>
+                  <h2 className="text-xl font-serif font-normal text-foreground tracking-tight tabular-nums">
+                    {date.toLocaleDateString("en-US", {
+                      month: "short",
+                      day: "numeric",
+                      year: "numeric",
+                    })}
+                  </h2>
                 </div>
 
-                <CardContent className="p-5 flex-1 space-y-4">
+                <CardContent className="p-5 flex-1 space-y-4 tabular-nums">
                   <div className="grid grid-cols-2 gap-3">
                     <div className="bg-secondary/30 p-2.5 rounded-lg flex items-center">
                       <Clock className="w-4 h-4 mr-2 text-primary" />
@@ -138,10 +133,10 @@ export default async function CustomerDashboardPage() {
 
                   <div className="pt-1 flex justify-between items-end">
                     <div>
-                      <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-semibold mb-1">
+                      <p className="text-xs text-muted-foreground font-medium mb-0.5">
                         {t("totalAmount")}
                       </p>
-                      <p className="text-lg font-bold">
+                      <p className="text-lg font-semibold text-foreground">
                         {formatCurrency(booking.total_amount, "EUR")}
                       </p>
                     </div>
@@ -156,10 +151,10 @@ export default async function CustomerDashboardPage() {
                         params: { bookingId: booking.id },
                       }}
                     >
-                      <Button className="w-full rounded-lg h-10 bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground transition-all group-hover:shadow-md">
+                      <Button className="w-full rounded-lg h-10 bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground transition-colors">
                         <ImageIcon className="w-4 h-4 mr-2" />
                         {t("viewGallery")}
-                        <ArrowRight className="w-4 h-4 ml-auto opacity-50 group-hover:opacity-100 transition-opacity" />
+                        <ArrowRight className="w-4 h-4 ml-auto opacity-60 group-hover:opacity-100 transition-opacity" />
                       </Button>
                     </Link>
                   ) : (
@@ -168,7 +163,7 @@ export default async function CustomerDashboardPage() {
                       variant="outline"
                       disabled
                     >
-                      <Clock className="w-4 h-4 mr-2 animate-pulse" />
+                      <Clock className="w-4 h-4 mr-2" />
                       {t("photosProcessing")}
                     </Button>
                   )}

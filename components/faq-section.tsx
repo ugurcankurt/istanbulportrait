@@ -18,20 +18,20 @@ export function FAQSection({ header, dynamicFaqs }: FAQSectionProps) {
   }
 
   return (
-    <section className="py-12 sm:py-16 bg-gradient-to-b from-muted/20 to-background">
+    <section className="py-14 sm:py-20 bg-background">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         {header}
 
         <div className="mx-auto">
-          <Accordion className="w-full bg-transparent">
+          <Accordion className="w-full bg-card border-border/70 rounded-2xl shadow-[var(--shadow-sm)]">
             {dynamicFaqs.map((faq) => (
               <AccordionItem key={faq.id} value={faq.id}>
-                <AccordionTrigger className="text-left hover:text-primary transition-colors py-4 sm:py-5">
+                <AccordionTrigger className="text-left hover:text-primary transition-colors py-4 sm:py-5 px-5 sm:px-6">
                   <span className="font-serif font-normal text-base sm:text-lg lg:text-xl text-foreground text-left tracking-tight">
                     {faq.question}
                   </span>
                 </AccordionTrigger>
-                <AccordionContent className="text-muted-foreground text-base leading-relaxed max-w-3xl pb-4 sm:pb-6">
+                <AccordionContent className="text-muted-foreground text-base leading-relaxed max-w-3xl px-5 sm:px-6 pb-5 sm:pb-6">
                   <p>{faq.answer}</p>
                 </AccordionContent>
               </AccordionItem>
