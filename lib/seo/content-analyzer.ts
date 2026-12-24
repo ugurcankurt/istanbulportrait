@@ -473,9 +473,11 @@ function decodeHtmlEntities(str: string): string {
  * Extracts structured `author` metadata from JSON-LD `<script type="application/ld+json">`
  * blocks so `@power-seo/content-analysis` E-E-A-T checks evaluate real page schema.
  */
-function extractAuthorFromJsonLd(
-  rawHtml: string,
-): ContentAnalysisInput["author"] | undefined {
+function extractAuthorFromJsonLd(rawHtml: string): {
+  author?: ContentAnalysisInput["author"];
+  publishDate?: string;
+  modifiedDate?: string;
+} {
   const scriptRegex =
     /<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
   const nodes: Array<Record<string, unknown>> = [];
@@ -507,7 +509,7 @@ function extractAuthorFromJsonLd(
     match = scriptRegex.exec(rawHtml);
   }
 
-  if (nodes.length === 0) return undefined;
+  if (nodes.length === 0) return {};
 
   const orgNode = nodes.find((n) => {
     const t = String(n["@type"] || "");
@@ -520,7 +522,12 @@ function extractAuthorFromJsonLd(
   const authorObj = nodes.find((n) => String(n["@type"] || "") === "Person");
 
   const primary = founderObj || authorObj || orgNode;
-  if (!primary) return undefined;
+  if (!primary) {
+    return {
+      publishDate: extractDateFromNodes(nodes, "datePublished"),
+      modifiedDate: extractDateFromNodes(nodes, "dateModified"),
+    };
+  }
 
   const sameAs = [
     ...(Array.isArray(primary.sameAs) ? primary.sameAs : []),
@@ -544,7 +551,12 @@ function extractAuthorFromJsonLd(
         ? orgNode.name.trim()
         : "";
 
-  if (!name) return undefined;
+  if (!name) {
+    return {
+      publishDate: extractDateFromNodes(nodes, "datePublished"),
+      modifiedDate: extractDateFromNodes(nodes, "dateModified"),
+    };
+  }
 
   const detectPlatform = (profileUrl: string): string => {
     try {
@@ -573,41 +585,76 @@ function extractAuthorFromJsonLd(
         : undefined;
 
   return {
-    name,
-    url:
-      typeof primary.url === "string"
-        ? primary.url
-        : typeof orgNode?.url === "string"
-          ? orgNode.url
-          : undefined,
-    jobTitle:
-      typeof primary.jobTitle === "string" ? primary.jobTitle : undefined,
-    bio:
-      typeof primary.description === "string"
-        ? primary.description
-        : typeof orgNode?.description === "string"
-          ? orgNode.description
-          : undefined,
-    knowsAbout: Array.isArray(primary.knowsAbout)
-      ? primary.knowsAbout.filter(
-          (topic): topic is string =>
-            typeof topic === "string" && topic.trim().length > 0,
-        )
-      : undefined,
-    image: imageUrl,
-    worksFor:
-      typeof orgNode?.name === "string"
-        ? {
-            name: orgNode.name,
-            url: typeof orgNode.url === "string" ? orgNode.url : undefined,
-            logo: orgLogoUrl,
-          }
+    author: {
+      name,
+      url:
+        typeof primary.url === "string"
+          ? primary.url
+          : typeof orgNode?.url === "string"
+            ? orgNode.url
+            : undefined,
+      jobTitle:
+        typeof primary.jobTitle === "string" ? primary.jobTitle : undefined,
+      bio:
+        typeof primary.description === "string"
+          ? primary.description
+          : typeof orgNode?.description === "string"
+            ? orgNode.description
+            : undefined,
+      knowsAbout: Array.isArray(primary.knowsAbout)
+        ? primary.knowsAbout.filter(
+            (topic): topic is string =>
+              typeof topic === "string" && topic.trim().length > 0,
+          )
         : undefined,
-    socialProfiles:
-      uniqueSameAs.length > 0
-        ? uniqueSameAs.map((u) => ({ platform: detectPlatform(u), url: u }))
-        : undefined,
+      image: imageUrl,
+      worksFor:
+        typeof orgNode?.name === "string"
+          ? {
+              name: orgNode.name,
+              url: typeof orgNode.url === "string" ? orgNode.url : undefined,
+              logo: orgLogoUrl,
+            }
+          : undefined,
+      socialProfiles:
+        uniqueSameAs.length > 0
+          ? uniqueSameAs.map((u) => ({ platform: detectPlatform(u), url: u }))
+          : undefined,
+    },
+    publishDate: extractDateFromNodes(nodes, "datePublished"),
+    modifiedDate: extractDateFromNodes(nodes, "dateModified"),
   };
+}
+
+function extractDateFromNodes(
+  nodes: Array<Record<string, unknown>>,
+  field: "datePublished" | "dateModified",
+): string | undefined {
+  for (const node of nodes) {
+    const val = node[field];
+    if (typeof val === "string" && val.trim().length > 0) {
+      return val.trim();
+    }
+  }
+  return undefined;
+}
+
+function extractMetaContent(rawHtml: string, key: string): string | undefined {
+  const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const m1 = rawHtml.match(
+    new RegExp(
+      `<meta\\b[^>]*(?:property|name)=["']${escaped}["'][^>]*content=["']([^"']*)["'][^>]*>`,
+      "i",
+    ),
+  );
+  if (m1?.[1]?.trim()) return m1[1].trim();
+  const m2 = rawHtml.match(
+    new RegExp(
+      `<meta\\b[^>]*content=["']([^"']*)["'][^>]*(?:property|name)=["']${escaped}["'][^>]*>`,
+      "i",
+    ),
+  );
+  return m2?.[1]?.trim() || undefined;
 }
 
 /**
@@ -645,7 +692,13 @@ export function extractHtmlForSeoAnalysis(
     ? rawLang
     : "en";
 
-  const author = extractAuthorFromJsonLd(rawHtml);
+  const jsonLd = extractAuthorFromJsonLd(rawHtml);
+  const publishDate =
+    jsonLd.publishDate || extractMetaContent(rawHtml, "article:published_time");
+  const modifiedDate =
+    jsonLd.modifiedDate ||
+    extractMetaContent(rawHtml, "article:modified_time") ||
+    publishDate;
 
   // Prefer <main> content if present to avoid header/footer navigation noise
   const mainMatch =
@@ -680,7 +733,9 @@ export function extractHtmlForSeoAnalysis(
     siteUrl: baseUrl,
     slug,
     locale,
-    author,
+    author: jsonLd.author,
+    publishDate,
+    modifiedDate,
     images: extractImagesFromHtml(bodyHtml),
     ...extractLinksFromHtml(bodyHtml, baseUrl),
   };
