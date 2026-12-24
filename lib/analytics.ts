@@ -868,8 +868,9 @@ export function trackSchedule(
 
   if (typeof window !== "undefined" && window.gtag) {
     window.gtag("event", "schedule", {
-      event_category: "Booking",
-      event_label: packageId,
+      package_id: packageId,
+      package_name: stdPackageName,
+      scheduled_date: scheduledDate,
     });
   }
 
@@ -939,8 +940,7 @@ export function trackContact(method: string) {
   // Google Analytics & Google Ads
   if (typeof window !== "undefined" && window.gtag) {
     window.gtag("event", "contact", {
-      event_category: "Engagement",
-      event_label: method,
+      contact_method: method.toLowerCase(),
       transport_type: "beacon",
     });
   }
