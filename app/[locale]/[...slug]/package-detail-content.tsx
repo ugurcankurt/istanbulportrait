@@ -622,7 +622,7 @@ export async function PackageDetailPageContent({
       rooftopGuide: "Istanbul Rooftop Photoshoot Guide: Hours & Dress Tips",
       flyingDressGuide: "Istanbul Flying Dress Photoshoot: What to Expect",
       pricesGuide: "2026 Istanbul Photographer Prices & Cost Guide",
-      exploreLocations: "Explore 15 Best Photoshoot Locations in Istanbul",
+      exploreLocations: "View 15 Best Photoshoot Locations in Istanbul",
       rooftopPackages: "Istanbul Rooftop Photoshoot Packages",
       planningGuide: "Istanbul Photographer Prices & Planning Guide (2026)",
       meetPhotographer: "Meet Your Local Istanbul Photographer (Since 2011)",
@@ -705,7 +705,7 @@ export async function PackageDetailPageContent({
       kindGuide: "Guide",
       kindPackages: "Packages",
       kindStudio: "Studio",
-      actionExplore: "Explore",
+      actionExplore: "View Details",
       actionRead: "Read guide",
       relatedEyebrow: "More Sessions",
       viewAllPackages: "View all packages",
@@ -1011,7 +1011,7 @@ export async function PackageDetailPageContent({
                 <span>
                   {(
                     {
-                      en: "Explore Istanbul photographer & photoshoot studio",
+                      en: "Compare Istanbul photographer packages & pricing",
                       de: "Fotograf in Istanbul & Fotoshooting entdecken",
                       fr: "Découvrir notre photographe à Istanbul",
                       es: "Conocer a tu fotógrafo en Estambul",
@@ -1019,7 +1019,7 @@ export async function PackageDetailPageContent({
                       ro: "Descoperă fotograf în Istanbul & ședințe foto",
                     } as Record<string, string>
                   )[locale] ||
-                    "Explore Istanbul photographer & photoshoot studio"}
+                    "Compare Istanbul photographer packages & pricing"}
                 </span>
                 <ArrowRight
                   aria-hidden="true"

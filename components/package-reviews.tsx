@@ -26,7 +26,7 @@ export function PackageReviews({
   const t = useTranslations("reviews");
   const locale = useLocale();
   const [filterRating, setFilterRating] = useState<number | null>(null);
-  const [visibleCount, setVisibleCount] = useState(10);
+  const [visibleCount, setVisibleCount] = useState(5);
 
   const renderStars = (
     rating: number,
@@ -78,8 +78,12 @@ export function PackageReviews({
   };
 
   const filteredReviews = useMemo(() => {
-    if (!filterRating) return reviews;
-    return reviews.filter((review) => review.rating === filterRating);
+    const written = reviews.filter(
+      (review) => (review.text || "").trim().length > 0,
+    );
+    const pool = written.length > 0 ? written : reviews;
+    if (!filterRating) return pool;
+    return pool.filter((review) => review.rating === filterRating);
   }, [reviews, filterRating]);
 
   const handleShowMore = () => {
@@ -252,12 +256,12 @@ export function PackageReviews({
                           )}
                         </div>
                         <div className="space-y-0.5">
-                          <div className="text-base font-serif font-medium text-foreground flex items-center gap-2">
+                          <h3 className="text-base font-serif font-medium text-foreground flex items-center gap-2">
                             {review.author.name}
                             <span title="Verified Customer">
                               <CheckCircle className="w-3.5 h-3.5 text-primary fill-primary/10" />
                             </span>
-                          </div>
+                          </h3>
                           <time
                             dateTime={
                               !Number.isNaN(Date.parse(review.date))
@@ -274,13 +278,13 @@ export function PackageReviews({
                       {review.text && review.text.trim() !== "" ? (
                         <div className="relative">
                           <blockquote className="text-base font-normal leading-relaxed text-foreground/90">
-                            {review.text}
+                            <p>{review.text}</p>
                           </blockquote>
                         </div>
                       ) : (
-                        <div className="text-sm italic text-muted-foreground font-medium py-3 px-4 bg-muted/50 rounded-xl border-s-4 border-border/50">
+                        <p className="text-sm italic text-muted-foreground font-medium py-3 px-4 bg-muted/50 rounded-xl border-s-4 border-border/50">
                           {t("rating_no_text")}
-                        </div>
+                        </p>
                       )}
                     </div>
                   </div>
