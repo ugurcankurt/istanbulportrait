@@ -664,7 +664,13 @@ export default async function HomePage({
 
               <div className="mt-8 border-t border-border/60 pt-5">
                 <p className="text-sm text-muted-foreground leading-relaxed max-w-[65ch]">
-                  {tHomeSeo("locations_editorial")}
+                  {tHomeSeo.rich("locations_editorial", {
+                    strong: (chunks) => (
+                      <strong className="font-semibold text-foreground">
+                        {chunks}
+                      </strong>
+                    ),
+                  })}
                 </p>
               </div>
             </div>

@@ -125,9 +125,9 @@ export function ReviewsClient({
 
                             {/* User Info */}
                             <div className="flex-1 min-w-0">
-                              <strong className="text-base sm:text-lg font-serif font-normal text-foreground mb-1 block tracking-tight truncate">
+                              <h3 className="text-base sm:text-lg font-serif font-normal text-foreground mb-1 block tracking-tight truncate">
                                 {review.author.name}
-                              </strong>
+                              </h3>
                               <div className="flex items-center gap-2 mb-1">
                                 {renderStars(review.rating, "sm")}
                                 <span className="text-xs font-medium text-foreground tabular-nums">

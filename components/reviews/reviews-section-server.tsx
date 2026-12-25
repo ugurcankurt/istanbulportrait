@@ -20,9 +20,21 @@ export async function ReviewsSection({
       return null; // Don't render empty reviews section
     }
 
-    // Limit homepage carousel to 8 most recent reviews to trim DOM & inline SVG weight
-    // (aggregateRating still reflects the full review count)
-    const displayReviews = reviews.slice(0, 8);
+    // Limit homepage carousel to 8 most recent reviews and cap excerpt length
+    // (cards are visually clamped to 4-5 lines, so keeping excerpts concise improves DOM weight & readability)
+    const trimReviewExcerpt = (text: string, maxWords = 55) => {
+      const words = text.trim().split(/\s+/);
+      if (words.length <= maxWords) return text.trim();
+      return `${words
+        .slice(0, maxWords)
+        .join(" ")
+        .replace(/[,;:\s]+$/, "")}…`;
+    };
+
+    const displayReviews = reviews.slice(0, 8).map((review) => ({
+      ...review,
+      text: trimReviewExcerpt(review.text || ""),
+    }));
 
     // Pass data to client component for UI rendering
     return (
