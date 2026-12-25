@@ -1,5 +1,13 @@
-import { Camera, Clock, ExternalLink, MapPin, Sparkles } from "lucide-react";
+import {
+  ArrowRight,
+  Camera,
+  Clock,
+  ExternalLink,
+  MapPin,
+  Sparkles,
+} from "lucide-react";
 import Image from "next/image";
+import NextLink from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { BreadcrumbNav } from "@/components/breadcrumb-nav";
@@ -770,13 +778,35 @@ export async function LocationDetailPageContent({
             aggregateRating={aggregateRating}
             parentSlug={packagesSegment}
             header={
-              <div className="text-left mb-6 sm:mb-8">
-                <h2 className="text-2xl sm:text-3xl md:text-4xl font-serif font-normal tracking-tight leading-tight mb-2">
+              <div className="text-left mb-6 sm:mb-8 space-y-2">
+                <h2 className="text-2xl sm:text-3xl md:text-4xl font-serif font-normal tracking-tight leading-tight">
                   {t("packagesAtLocation", { location: dynamicTitle })}
                 </h2>
                 <p className="text-sm sm:text-base lg:text-lg text-muted-foreground font-light leading-relaxed max-w-3xl">
                   {t("packagesAtLocationSubtitle", { location: dynamicTitle })}
                 </p>
+                <NextLink
+                  href={`/${locale}`}
+                  className="group inline-flex items-center gap-1.5 pt-1 text-sm font-medium text-primary hover:underline underline-offset-4 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                >
+                  <span>
+                    {(
+                      {
+                        en: "Book your Istanbul photoshoot with a local Istanbul photographer",
+                        de: "Istanbul Fotoshooting mit lokalem Fotograf in Istanbul buchen",
+                        fr: "Réservez votre séance photo avec un photographe à Istanbul",
+                        es: "Reserva tu sesión de fotos con un fotógrafo en Estambul",
+                        ru: "Забронируйте фотосессию — локальный фотограф в Стамбуле",
+                        ro: "Rezervă o ședință foto cu un fotograf în Istanbul",
+                      } as Record<string, string>
+                    )[locale] ||
+                      "Book your Istanbul photoshoot with a local Istanbul photographer"}
+                  </span>
+                  <ArrowRight
+                    aria-hidden="true"
+                    className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none rtl:rotate-180"
+                  />
+                </NextLink>
               </div>
             }
           />

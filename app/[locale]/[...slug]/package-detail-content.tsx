@@ -997,13 +997,35 @@ export async function PackageDetailPageContent({
       <section className="py-14 sm:py-20 border-t border-border/60 bg-background section-contain-auto">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-            <div className="lg:col-span-4 lg:sticky lg:top-28 space-y-2.5">
+            <div className="lg:col-span-4 lg:sticky lg:top-28 space-y-3">
               <p className="text-[11px] font-medium uppercase tracking-widest text-primary">
                 {planLabels.eyebrow}
               </p>
               <h2 className="text-fluid-h2 font-serif font-normal text-foreground text-balance">
                 {copy.heading}
               </h2>
+              <NextLink
+                href={`/${locale}`}
+                className="group inline-flex items-center gap-1.5 pt-1 text-sm font-medium text-primary hover:underline underline-offset-4 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              >
+                <span>
+                  {(
+                    {
+                      en: "Explore Istanbul photographer & photoshoot studio",
+                      de: "Fotograf in Istanbul & Fotoshooting entdecken",
+                      fr: "Découvrir notre photographe à Istanbul",
+                      es: "Conocer a tu fotógrafo en Estambul",
+                      ru: "Фотограф в Стамбуле и все фотосессии",
+                      ro: "Descoperă fotograf în Istanbul & ședințe foto",
+                    } as Record<string, string>
+                  )[locale] ||
+                    "Explore Istanbul photographer & photoshoot studio"}
+                </span>
+                <ArrowRight
+                  aria-hidden="true"
+                  className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none rtl:rotate-180"
+                />
+              </NextLink>
             </div>
 
             <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">

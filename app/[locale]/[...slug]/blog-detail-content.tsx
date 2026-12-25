@@ -392,6 +392,27 @@ export async function BlogDetailPageContent({
                       className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none rtl:rotate-180"
                     />
                   </NextLink>
+                  <NextLink
+                    href={`/${locale}`}
+                    className="group inline-flex items-center gap-1.5 pt-2 text-xs font-medium text-muted-foreground hover:text-primary transition-colors rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                  >
+                    <span>
+                      {(
+                        {
+                          en: "Book a local Istanbul photographer",
+                          de: "Lokalen Fotograf in Istanbul buchen",
+                          fr: "Réserver un photographe à Istanbul",
+                          es: "Reservar fotógrafo en Estambul",
+                          ru: "Забронировать фотографа в Стамбуле",
+                          ro: "Rezervă un fotograf în Istanbul",
+                        } as Record<string, string>
+                      )[locale] || "Book a local Istanbul photographer"}
+                    </span>
+                    <ArrowRight
+                      aria-hidden="true"
+                      className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none rtl:rotate-180"
+                    />
+                  </NextLink>
                 </div>
               </div>
             </aside>
