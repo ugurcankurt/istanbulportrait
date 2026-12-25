@@ -505,7 +505,7 @@ export function buildCorePageAnalysisInput(
         page.slug,
         locale,
       ),
-      contentCategory: "Photography & Travel Services",
+      contentCategory: "Portrait Photography",
       expectedIntent: overrides?.expectedIntent,
       slug: pageSegment,
       locale,

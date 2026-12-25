@@ -289,7 +289,7 @@ export async function GET(request: NextRequest) {
                   page.slug,
                   locale,
                 ),
-                contentCategory: "Photography & Travel Services",
+                contentCategory: "Portrait Photography",
                 modifiedDate:
                   extracted.modifiedDate ||
                   page.updated_at ||
@@ -685,8 +685,7 @@ export async function POST(request: NextRequest) {
                     urlLocale,
                   )
                 : undefined,
-          contentCategory:
-            extracted.contentCategory || "Photography & Travel Services",
+          contentCategory: extracted.contentCategory || "Portrait Photography",
           expectedIntent: body.expectedIntent as ExpectedIntent | undefined,
         },
         {
