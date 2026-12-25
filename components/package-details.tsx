@@ -242,7 +242,7 @@ export function PackageDetails({
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 pt-3 pb-6 sm:py-6 lg:py-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-y-4 sm:gap-y-6 md:gap-y-8 lg:gap-x-10 items-start">
           {/* --- UNIFIED RESPONSIVE HEADER (Single visible <h1> on both Mobile & Desktop) --- */}
-          <div className="order-2 md:order-1 lg:col-span-12">
+          <div className="order-2 md:order-1 lg:col-span-12 lg:row-start-1">
             {/* Quiet Editorial Eyebrow (replaces 3-pill stack on mobile) */}
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] sm:text-[11px] font-medium uppercase tracking-widest text-muted-foreground mb-1.5 sm:mb-2.5">
               <span>{tui("professional_photographer")}</span>
@@ -453,7 +453,7 @@ export function PackageDetails({
           </div>
 
           {/* --- GALLERY (Mobile: top / Desktop: left 8 cols below header) --- */}
-          <div className="order-1 md:order-2 lg:col-span-8">
+          <div className="order-1 md:order-2 lg:col-start-1 lg:col-span-8 lg:row-start-2">
             <PackageGallery
               packageSlug={packageData.slug}
               images={gallery}
@@ -466,55 +466,8 @@ export function PackageDetails({
             />
           </div>
 
-          {/* --- DESKTOP STICKY BOOKING CARD (Right 4 cols spanning Gallery + Description) --- */}
-          <div className="hidden lg:block lg:order-2 lg:col-span-4 lg:row-span-2 lg:sticky lg:top-20">
-            <BookingCard
-              idPrefix="desktop-"
-              packageId={packageData.slug as any}
-              packageDisplayName={packageName}
-              basePrice={basePrice}
-              pricing={{
-                price: pricing.price,
-                isDiscounted: pricing.isDiscounted,
-                discountPercentage: pricing.discountPercentage,
-                depositAmount: fullPricing.depositAmount,
-                remainingAmount: fullPricing.remainingAmount,
-                originalPrice: pricing.originalPrice,
-              }}
-              displayPrice={displayPrice}
-              selectedDate={selectedDate}
-              setSelectedDate={setSelectedDate}
-              selectedTime={selectedTime}
-              setSelectedTime={setSelectedTime}
-              peopleCount={peopleCount}
-              setPeopleCount={setPeopleCount}
-              dateFnsLocale={dateFnsLocale}
-              tCheckout={tCheckout}
-              t={t}
-              packageDuration={packageDur}
-              isPerPerson={packageData.is_per_person}
-              onCheckAvailability={() => {
-                // add_to_cart fires once from BookingModal on open
-                setIsModalOpen(true);
-              }}
-              activeDiscounts={activeDiscounts}
-              timeSurcharges={timeSurcharges}
-              availableAddons={availableAddons}
-              whatsappNumber={whatsappNumber}
-              selectedAddons={selectedAddons}
-              setSelectedAddons={setSelectedAddons}
-              addonQuantities={addonQuantities}
-              setAddonQuantities={setAddonQuantities}
-              onYieldChange={(multiplier, reason) => {
-                setYieldMultiplier(multiplier);
-                setYieldReason(reason);
-              }}
-              yieldReason={yieldReason}
-            />
-          </div>
-
-          {/* --- SHARED DESCRIPTION & WHAT TO EXPECT (Left 8 cols) --- */}
-          <div className="order-3 lg:col-span-8 space-y-8">
+          {/* --- SHARED DESCRIPTION & WHAT TO EXPECT (Left 8 cols; precedes sidebar in DOM for reading order & SEO) --- */}
+          <div className="order-3 lg:col-start-1 lg:col-span-8 lg:row-start-3 space-y-8">
             <div className="prose prose-slate dark:prose-invert max-w-none space-y-4">
               {packageDesc
                 .split(/\n{2,}/)
@@ -581,6 +534,59 @@ export function PackageDetails({
               </ul>
             </div>
           </div>
+
+          {/* --- DESKTOP STICKY BOOKING CARD (Right 4 cols spanning Gallery + Description) --- */}
+          <aside
+            aria-label={tui("book_package")}
+            className="hidden lg:block lg:col-start-9 lg:col-span-4 lg:row-start-2 lg:row-span-2 lg:sticky lg:top-20"
+          >
+            <h2 className="sr-only">
+              {tui("book_package")}: {packageName}
+            </h2>
+            <BookingCard
+              idPrefix="desktop-"
+              packageId={packageData.slug as any}
+              packageDisplayName={packageName}
+              basePrice={basePrice}
+              pricing={{
+                price: pricing.price,
+                isDiscounted: pricing.isDiscounted,
+                discountPercentage: pricing.discountPercentage,
+                depositAmount: fullPricing.depositAmount,
+                remainingAmount: fullPricing.remainingAmount,
+                originalPrice: pricing.originalPrice,
+              }}
+              displayPrice={displayPrice}
+              selectedDate={selectedDate}
+              setSelectedDate={setSelectedDate}
+              selectedTime={selectedTime}
+              setSelectedTime={setSelectedTime}
+              peopleCount={peopleCount}
+              setPeopleCount={setPeopleCount}
+              dateFnsLocale={dateFnsLocale}
+              tCheckout={tCheckout}
+              t={t}
+              packageDuration={packageDur}
+              isPerPerson={packageData.is_per_person}
+              onCheckAvailability={() => {
+                // add_to_cart fires once from BookingModal on open
+                setIsModalOpen(true);
+              }}
+              activeDiscounts={activeDiscounts}
+              timeSurcharges={timeSurcharges}
+              availableAddons={availableAddons}
+              whatsappNumber={whatsappNumber}
+              selectedAddons={selectedAddons}
+              setSelectedAddons={setSelectedAddons}
+              addonQuantities={addonQuantities}
+              setAddonQuantities={setAddonQuantities}
+              onYieldChange={(multiplier, reason) => {
+                setYieldMultiplier(multiplier);
+                setYieldReason(reason);
+              }}
+              yieldReason={yieldReason}
+            />
+          </aside>
         </div>
       </div>
 

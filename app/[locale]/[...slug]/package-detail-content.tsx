@@ -158,7 +158,7 @@ export async function PackageDetailPageContent({
     }
   > = {
     en: {
-      factsTitle: `${title} — Quick Facts`,
+      factsTitle: `${title}: Quick Facts`,
       colDetail: "Detail",
       colInfo: "Information",
       rowDuration: "Duration",
@@ -167,40 +167,38 @@ export async function PackageDetailPageContent({
       rowPrice: "Price",
       rowDeposit: "Deposit",
       locationsVal: isRooftopPackage
-        ? "Private Suleymaniye rooftop terrace with Bosphorus views (access included)"
+        ? "Private Süleymaniye rooftop terrace with Bosphorus views (entry included)"
         : isCappadociaPackage
-          ? `${locationsCount} iconic Cappadocia sunrise ${locationsCount === 1 ? "location" : "locations"}`
-          : `${locationsCount} iconic Istanbul ${locationsCount === 1 ? "location" : "locations"}`,
-      deliveryVal:
-        "Within 48 hours via private online gallery (high-resolution, color-graded)",
+          ? `${locationsCount} iconic Cappadocia sunrise ${locationsCount === 1 ? "spot" : "spots"}`
+          : `${locationsCount} iconic Istanbul ${locationsCount === 1 ? "spot" : "spots"}`,
+      deliveryVal: "Within 48 hours via a private high-res online gallery",
       priceVal: `€${effectivePrice} (${isPerPerson ? "per person" : "flat session rate"}, zero hidden fees)`,
-      depositVal:
-        "€0 upfront deposit — reserve online, pay on the day of your shoot",
+      depositVal: "€0 upfront deposit: reserve online, pay cash on shoot day",
       faqTitle: `Frequently Asked Questions About ${title}`,
       faqs: [
         {
           question: `How much does the ${title} cost?`,
-          answer: `The ${title} costs €${effectivePrice} ${isPerPerson ? "per person" : "total per session"} with transparent EUR pricing and zero hidden studio fees. Your rate covers guided posing, local location planning, and professional color grading. Furthermore, ${isRooftopPackage ? "private Suleymaniye rooftop terrace entry is included directly in the package" : "there are no surprise add-on charges on the day of your session"}.`,
+          answer: `The ${title} costs €${effectivePrice} ${isPerPerson ? "per person" : "total per shoot"} with clear EUR pricing and zero hidden fees. Your rate covers guided posing, route planning, and hand color editing. ${isRooftopPackage ? "Also, private Süleymaniye rooftop terrace entry is part of the package." : "Also, we never add surprise fees on shoot day."}`,
         },
         {
           question: `What is included in this ${title} package?`,
-          answer: `Your ${title} session lasts ${_dur} and covers ${locationsCount} ${locationsCount === 1 ? "curated spot" : "curated spots"} with an experienced local photographer shooting since 2011. We guide every pose naturally so you feel relaxed in front of the camera. Afterwards, we hand-edit your best frames and deliver full-resolution digital files ready for printing and sharing.`,
+          answer: `Your ${title} lasts ${_dur} and covers ${locationsCount} ${locationsCount === 1 ? "curated spot" : "curated spots"} with a local photographer shooting since 2011. We guide every pose step by step so you feel at ease. Next, we hand-edit your top frames and send full-size digital files ready to print or share.`,
         },
         {
           question: `How fast will we receive our edited photos from ${title}?`,
-          answer: `You receive your finished, color-graded photos within 48 hours of your photoshoot. Every image is delivered through a private, password-free online gallery in full high resolution without watermarks. Therefore, you can easily download and share your portraits on your phone or laptop before your trip ends.`,
+          answer: `We send your edited photos within 48 hours of your shoot. You get a private, password-free online gallery in full resolution with zero watermarks. So you can save and share your photos on your phone before your trip ends.`,
         },
         {
           question: "Do I need to pay an upfront deposit to book?",
-          answer: `No upfront deposit is required for standard bookings of the ${title}. Simply select your preferred date and time slot online to lock in your reservation immediately. You then pay €${effectivePrice} directly in cash on the day of your shoot. However, optional add-ons can also be chosen during booking.`,
+          answer: `No deposit is needed for standard bookings of the ${title}. Pick your date and time slot online to lock in your booking right away. Then pay €${effectivePrice} in cash on shoot day. You can also add optional extras during checkout.`,
         },
         {
           question: `What should we wear for the ${title}?`,
-          answer: `Solid jewel tones, cream, white, or flowing fabrics photograph beautifully against ${isCappadociaPackage ? "Cappadocia's valleys and sunrise balloons" : "Istanbul's historic domes and Bosphorus skyline"}. Avoid busy logos or heavy neon prints so the focus stays on you. Additionally, comfortable walking shoes help when moving between angles, and you can switch into heels for portraits.`,
+          answer: `Solid jewel tones, cream, white, or flowing fabrics stand out best against ${isCappadociaPackage ? "Cappadocia's valleys and sunrise balloons" : "Istanbul's historic domes and Bosphorus views"}. Skip loud logos or busy neon prints so the focus stays on you. Also, wear flat walking shoes between spots and switch into heels for poses.`,
         },
         {
           question: "Can we reschedule if the weather changes?",
-          answer: `Yes, we monitor the local forecast closely before every ${title} session. If heavy rain or strong winds affect outdoor light, we reschedule your shoot to the nearest clear time slot at zero extra cost. For example, shifting to sunrise or the following morning keeps your lighting crisp and comfortable.`,
+          answer: `Yes, we check the hourly forecast before every ${title}. If heavy rain or strong winds hit your slot, we move your shoot to the next clear time for free. For example, shifting to sunrise or the next morning keeps the light crisp and bright.`,
         },
       ],
     },
