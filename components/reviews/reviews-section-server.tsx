@@ -31,7 +31,12 @@ export async function ReviewsSection({
         .replace(/[,;:\s]+$/, "")}…`;
     };
 
-    const displayReviews = reviews.slice(0, 8).map((review) => ({
+    const writtenReviews = reviews.filter(
+      (review) => (review.text || "").trim().length > 0,
+    );
+    const sourceReviews = writtenReviews.length > 0 ? writtenReviews : reviews;
+
+    const displayReviews = sourceReviews.slice(0, 8).map((review) => ({
       ...review,
       text: trimReviewExcerpt(review.text || ""),
     }));

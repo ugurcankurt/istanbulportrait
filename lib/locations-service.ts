@@ -223,7 +223,7 @@ export const getLocationsData = unstable_cache(
     return await locationsService.getLocations();
   },
   ["active-locations"],
-  { revalidate: 3600, tags: ["locations"] },
+  { revalidate: 60, tags: ["locations"] },
 );
 
 export const getLocationBySlug = async (slug: string) => {
