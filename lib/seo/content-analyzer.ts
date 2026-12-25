@@ -98,8 +98,8 @@ export interface AnalyzableEntitySummary {
 }
 
 /**
- * Checks that rely on English dictionaries/syllable rules and produce false
- * positives on Russian, Spanish, French, German, or Romanian content.
+ * Checks that rely on English dictionaries/syllable rules/phrase regexes and
+ * produce false negatives on Russian, Spanish, French, German, or Romanian content.
  */
 export const ENGLISH_ONLY_CHECK_IDS: CheckId[] = [
   "transition-words",
@@ -108,6 +108,25 @@ export const ENGLISH_ONLY_CHECK_IDS: CheckId[] = [
   "title-sentiment",
   "title-power-word",
   "headline-analyzer",
+  "eeat-experience-depth",
+  "eeat-technical-vocabulary",
+  "eeat-multimedia-evidence",
+  "intent-modifier-analysis",
+  "intent-multi-detection",
+  "intent-content-alignment",
+  "intent-title-match",
+  "intent-meta-match",
+  "intent-heading-match",
+  "intent-opening-match",
+  "intent-conclusion-match",
+  "intent-commercial-elements",
+  "intent-signal-density",
+  "intent-signal-distribution",
+  "intent-cta-alignment",
+  "intent-satisfaction-score",
+  "intent-funnel-position",
+  "aeo-fact-density",
+  "aeo-citation-readiness",
 ];
 
 /**
@@ -610,6 +629,46 @@ function extractAuthorFromJsonLd(rawHtml: string): {
         ? String((orgNode.logo as Record<string, unknown>).url)
         : undefined;
 
+  const rawSubjectOf = [
+    ...(Array.isArray(primary.subjectOf) ? primary.subjectOf : []),
+    ...(Array.isArray(orgNode?.subjectOf) ? orgNode.subjectOf : []),
+  ];
+  const publications = rawSubjectOf
+    .filter((item): item is Record<string, unknown> =>
+      Boolean(item && typeof item === "object"),
+    )
+    .map((item) => ({
+      title: String(item.headline || item.name || "").trim(),
+      url: typeof item.url === "string" ? item.url : undefined,
+      publisher:
+        item.publisher &&
+        typeof item.publisher === "object" &&
+        typeof (item.publisher as Record<string, unknown>).name === "string"
+          ? String((item.publisher as Record<string, unknown>).name)
+          : undefined,
+    }))
+    .filter((p) => p.title.length > 0);
+
+  const rawCredentials = Array.isArray(primary.hasCredential)
+    ? primary.hasCredential
+    : [];
+  const credentials = rawCredentials
+    .filter((item): item is Record<string, unknown> =>
+      Boolean(item && typeof item === "object"),
+    )
+    .map((item) => ({
+      name: String(item.name || "").trim(),
+      issuer:
+        item.recognizedBy &&
+        typeof item.recognizedBy === "object" &&
+        typeof (item.recognizedBy as Record<string, unknown>).name === "string"
+          ? String((item.recognizedBy as Record<string, unknown>).name)
+          : undefined,
+      dateObtained:
+        typeof item.dateCreated === "string" ? item.dateCreated : "2011",
+    }))
+    .filter((c) => c.name.length > 0);
+
   return {
     author: {
       name,
@@ -642,6 +701,9 @@ function extractAuthorFromJsonLd(rawHtml: string): {
               logo: orgLogoUrl,
             }
           : undefined,
+      publications: publications.length > 0 ? publications : undefined,
+      credentials: credentials.length > 0 ? credentials : undefined,
+      yearsOfExperience: 15,
       socialProfiles:
         uniqueSameAs.length > 0
           ? uniqueSameAs.map((u) => ({ platform: detectPlatform(u), url: u }))

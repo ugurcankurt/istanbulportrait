@@ -6,17 +6,97 @@ import { CORE_PAGE_LOCALIZED_SLUGS } from "@/lib/core-page-slugs";
 import type { LocationDB } from "@/lib/locations-service";
 import type { PackageDB } from "@/lib/packages-service";
 import { getCorePageSegment, type PageDB } from "@/lib/pages-content-service";
-import { getBrandSocialProfiles } from "@/lib/seo-utils";
+import { BRAND_PRESS_FEATURES, getBrandSocialProfiles } from "@/lib/seo-utils";
 import { generateNativeSlug } from "@/lib/slug-generator";
 import type { BlogPostWithAllTranslations } from "@/types/blog";
 
-const CORE_PAGE_DEFAULT_KEYPHRASES: Record<string, string> = {
-  home: "istanbul photographer",
-  packages: "istanbul photoshoot packages",
-  locations: "istanbul photoshoot locations",
-  about: "istanbul portrait photographer",
-  contact: "book istanbul photographer",
-  blog: "istanbul photography guide",
+const CORE_PAGE_DEFAULT_KEYPHRASES: Record<string, Record<string, string>> = {
+  home: {
+    en: "istanbul photographer",
+    ru: "фотограф в Стамбуле",
+    de: "fotograf in istanbul",
+    fr: "photographe à istanbul",
+    es: "fotógrafo en estambul",
+    ro: "fotograf în istanbul",
+  },
+  packages: {
+    en: "istanbul photoshoot packages",
+    ru: "пакеты фотосессий в Стамбуле",
+    de: "istanbul fotoshooting pakete",
+    fr: "forfaits séance photo istanbul",
+    es: "paquetes sesión de fotos estambul",
+    ro: "pachete ședință foto istanbul",
+  },
+  locations: {
+    en: "istanbul photoshoot locations",
+    ru: "локации для фотосессии в Стамбуле",
+    de: "istanbul fotoshooting locations",
+    fr: "lieux séance photo istanbul",
+    es: "lugares fotos estambul",
+    ro: "locații ședință foto istanbul",
+  },
+  about: {
+    en: "istanbul portrait photographer",
+    ru: "портретный фотограф в Стамбуле",
+    de: "porträtfotograf istanbul",
+    fr: "photographe portrait istanbul",
+    es: "fotógrafo retratos estambul",
+    ro: "fotograf portrete istanbul",
+  },
+  contact: {
+    en: "book istanbul photographer",
+    ru: "забронировать фотографа в Стамбуле",
+    de: "fotograf istanbul buchen",
+    fr: "réserver photographe istanbul",
+    es: "reservar fotógrafo estambul",
+    ro: "rezervă fotograf istanbul",
+  },
+  blog: {
+    en: "istanbul photography guide",
+    ru: "гид по фотосессиям в Стамбуле",
+    de: "istanbul fotografie guide",
+    fr: "guide photo istanbul",
+    es: "guía fotografía estambul",
+    ro: "ghid fotografie istanbul",
+  },
+};
+
+const CORE_PAGE_SECONDARY_KEYPHRASES: Record<
+  string,
+  Record<string, string[]>
+> = {
+  home: {
+    en: [
+      "istanbul photoshoot",
+      "rooftop photoshoot istanbul",
+      "flying dress istanbul",
+    ],
+    ru: [
+      "фотосессия в Стамбуле",
+      "фотосессия на крыше в Стамбуле",
+      "летящее платье Стамбул",
+    ],
+    de: [
+      "istanbul fotoshooting",
+      "rooftop fotoshooting istanbul",
+      "flying dress istanbul",
+    ],
+    fr: [
+      "séance photo istanbul",
+      "shooting rooftop istanbul",
+      "robe volante istanbul",
+    ],
+    es: [
+      "sesión de fotos en estambul",
+      "fotos azotea estambul",
+      "vestido volador estambul",
+    ],
+    ro: [
+      "ședință foto istanbul",
+      "ședință foto pe acoperiș istanbul",
+      "flying dress istanbul",
+    ],
+  },
 };
 
 function detectPlatform(url: string): string {
@@ -60,6 +140,19 @@ export function buildDefaultSiteAuthor(
       url: baseUrl,
       logo: `${baseUrl}/logo.png`,
     },
+    publications: BRAND_PRESS_FEATURES.map((f) => ({
+      title: f.headline,
+      url: f.url,
+      publisher: f.publisherName,
+    })),
+    credentials: [
+      {
+        name: "Professional Portrait & Editorial Photographer",
+        issuer: "Istanbul Portrait Studio",
+        dateObtained: "2011",
+      },
+    ],
+    yearsOfExperience: 15,
     socialProfiles: profiles,
   };
 }
@@ -68,10 +161,22 @@ export function getDefaultCorePageKeyphrase(
   slug: string,
   locale: string,
 ): string {
-  if (locale === "en") {
-    return CORE_PAGE_DEFAULT_KEYPHRASES[slug] || "";
-  }
-  return "";
+  return (
+    CORE_PAGE_DEFAULT_KEYPHRASES[slug]?.[locale] ||
+    CORE_PAGE_DEFAULT_KEYPHRASES[slug]?.en ||
+    ""
+  );
+}
+
+export function getDefaultCorePageSecondaryKeyphrases(
+  slug: string,
+  locale: string,
+): string[] {
+  return (
+    CORE_PAGE_SECONDARY_KEYPHRASES[slug]?.[locale] ||
+    CORE_PAGE_SECONDARY_KEYPHRASES[slug]?.en ||
+    []
+  );
 }
 
 function escapeHtmlText(text: string): string {
@@ -396,6 +501,11 @@ export function buildCorePageAnalysisInput(
       content: htmlParts.join("\n"),
       contentFormat: "html",
       focusKeyphrase,
+      secondaryKeyphrases: getDefaultCorePageSecondaryKeyphrases(
+        page.slug,
+        locale,
+      ),
+      contentCategory: "Photography & Travel Services",
       expectedIntent: overrides?.expectedIntent,
       slug: pageSegment,
       locale,

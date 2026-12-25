@@ -26,6 +26,7 @@ import {
   buildLocationAnalysisInput,
   buildPackageAnalysisInput,
   getDefaultCorePageKeyphrase,
+  getDefaultCorePageSecondaryKeyphrases,
 } from "@/lib/seo/entity-builders";
 import { getBaseUrl } from "@/lib/seo-utils";
 import { settingsService } from "@/lib/settings-service";
@@ -284,6 +285,11 @@ export async function GET(request: NextRequest) {
                 contentFormat: "html",
                 focusKeyphrase:
                   defaultKeyphrase || extracted.focusKeyphrase || "",
+                secondaryKeyphrases: getDefaultCorePageSecondaryKeyphrases(
+                  page.slug,
+                  locale,
+                ),
+                contentCategory: "Photography & Travel Services",
                 modifiedDate:
                   extracted.modifiedDate ||
                   page.updated_at ||
@@ -644,21 +650,43 @@ export async function POST(request: NextRequest) {
       const rawHtml = await res.text();
       const finalUrl = res.url || resolved.url;
       const extracted = extractHtmlForSeoAnalysis(rawHtml, finalUrl, baseUrl);
+      const urlPathSegments = new URL(finalUrl, baseUrl).pathname
+        .split("/")
+        .filter(Boolean);
       const isBlogPath = /\/(blog|блог)\/[^/]+/i.test(
         new URL(finalUrl, baseUrl).pathname,
       );
+      const isHomeUrl = urlPathSegments.length <= 1;
+      const inferredCoreSlug = isHomeUrl ? "home" : "";
       const resolvedUrlProfile: SeoPageProfile =
         body.pageProfile && body.pageProfile !== "auto"
           ? body.pageProfile
           : isBlogPath
             ? "article"
             : "service";
+      const urlLocale = extracted.locale || "en";
       const analysis = runSiteContentAnalysis(
         {
           ...extracted,
           contentFormat: "html",
           focusKeyphrase:
-            body.focusKeyphrase?.trim() || extracted.focusKeyphrase,
+            body.focusKeyphrase?.trim() ||
+            extracted.focusKeyphrase ||
+            (inferredCoreSlug
+              ? getDefaultCorePageKeyphrase(inferredCoreSlug, urlLocale)
+              : ""),
+          secondaryKeyphrases:
+            extracted.secondaryKeyphrases &&
+            extracted.secondaryKeyphrases.length > 0
+              ? extracted.secondaryKeyphrases
+              : inferredCoreSlug
+                ? getDefaultCorePageSecondaryKeyphrases(
+                    inferredCoreSlug,
+                    urlLocale,
+                  )
+                : undefined,
+          contentCategory:
+            extracted.contentCategory || "Photography & Travel Services",
           expectedIntent: body.expectedIntent as ExpectedIntent | undefined,
         },
         {

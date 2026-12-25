@@ -276,7 +276,9 @@ export function enrichSeoDescription(
   locale: string = "en",
   _siteName: string = "Istanbul Portrait",
 ): string {
-  const cleaned = generateSeoDescription(rawDesc, 160, locale);
+  // Cyrillic characters render slightly wider in Google SERP (~920px cap)
+  const maxChars = locale === "ru" ? 145 : 155;
+  const cleaned = generateSeoDescription(rawDesc, maxChars, locale);
 
   if (cleaned && cleaned.length >= 75) {
     return cleaned;
@@ -804,6 +806,17 @@ export function buildOrganizationSchema(
             "@type": "Organization",
             "@id": orgId,
           },
+          hasCredential: [
+            {
+              "@type": "EducationalOccupationalCredential",
+              name: "Professional Portrait & Editorial Photographer (15+ Years in Istanbul)",
+              credentialCategory: "Professional Experience",
+              recognizedBy: {
+                "@type": "Organization",
+                name: orgName,
+              },
+            },
+          ],
           ...(settings.founder_image_url
             ? {
                 image: resolveSchemaImage(settings.founder_image_url),
