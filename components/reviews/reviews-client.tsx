@@ -157,9 +157,9 @@ export function ReviewsClient({
                           {/* Quote */}
                           <blockquote className="font-serif text-base leading-relaxed text-foreground/90 italic relative pl-4">
                             <div className="absolute left-0 top-1 bottom-1 w-0.5 bg-border" />
-                            <span className="relative z-10 line-clamp-4 md:line-clamp-5">
+                            <p className="relative z-10 line-clamp-4 md:line-clamp-5">
                               &ldquo;{review.text}&rdquo;
-                            </span>
+                            </p>
                           </blockquote>
                         </div>
                       </CardContent>
