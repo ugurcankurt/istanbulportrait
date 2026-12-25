@@ -91,7 +91,7 @@ export function PackageReviews({
       id="reviews"
       className="py-14 sm:py-20 border-t border-border/60 scroll-mt-24"
     >
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-16">
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-10 lg:gap-16">
         {/* LEFT SIDEBAR - Overall Rating & Summary */}
         <div className="lg:col-span-1 space-y-10 lg:sticky lg:top-28 h-fit">
           <div className="space-y-6">
@@ -158,7 +158,7 @@ export function PackageReviews({
                       setVisibleCount(10);
                     }}
                     className={cn(
-                      "w-full flex items-center gap-4 group transition-opacity rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+                      "w-full flex items-center gap-4 py-1.5 min-h-10 group transition-opacity rounded-md touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
                       filterRating && filterRating !== stars
                         ? "opacity-30"
                         : "opacity-100",
@@ -200,7 +200,7 @@ export function PackageReviews({
         </div>
 
         {/* RIGHT COLUMN - Review List */}
-        <div className="lg:col-span-3 space-y-10">
+        <div className="lg:col-span-3 space-y-6 sm:space-y-10">
           {/* Marketplace Header */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border">
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -214,13 +214,13 @@ export function PackageReviews({
           </div>
 
           {/* Reviews List */}
-          <div className="divide-y divide-border min-h-[400px]">
+          <div className="divide-y divide-border min-h-[200px] sm:min-h-[400px]">
             {filteredReviews.length > 0 ? (
               <>
                 {filteredReviews.slice(0, visibleCount).map((review, index) => (
                   <div
                     key={review.id || index}
-                    className="py-10 first:pt-0 last:pb-0 group animate-in fade-in slide-in-from-bottom-2 duration-200"
+                    className="py-6 sm:py-10 first:pt-0 last:pb-0 group animate-in fade-in slide-in-from-bottom-2 duration-200"
                   >
                     <div className="space-y-6">
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">

@@ -238,13 +238,13 @@ export function PackageDetails({
   };
 
   return (
-    <div className="flex flex-col min-h-[100dvh] bg-background pb-24 lg:pb-0">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-y-6 md:gap-y-8 lg:gap-x-10 items-start">
+    <div className="flex flex-col bg-background">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8 pt-3 pb-6 sm:py-6 lg:py-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-y-4 sm:gap-y-6 md:gap-y-8 lg:gap-x-10 items-start">
           {/* --- UNIFIED RESPONSIVE HEADER (Single visible <h1> on both Mobile & Desktop) --- */}
           <div className="order-2 md:order-1 lg:col-span-12">
             {/* Quiet Editorial Eyebrow (replaces 3-pill stack on mobile) */}
-            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] font-medium uppercase tracking-widest text-muted-foreground mb-2.5">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] sm:text-[11px] font-medium uppercase tracking-widest text-muted-foreground mb-1.5 sm:mb-2.5">
               <span>{tui("professional_photographer")}</span>
               {packageData.is_popular && (
                 <>
@@ -267,9 +267,9 @@ export function PackageDetails({
               )}
             </div>
 
-            <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
-              <div className="space-y-2 max-w-4xl">
-                <h1 className="text-fluid-h1 font-serif font-normal text-foreground text-balance">
+            <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-3 md:gap-4">
+              <div className="space-y-1.5 sm:space-y-2 max-w-4xl">
+                <h1 className="text-[1.625rem] leading-[1.16] tracking-tight sm:text-3xl md:text-fluid-h1 font-serif font-normal text-foreground text-balance">
                   {packageName}
                 </h1>
               </div>
@@ -374,21 +374,26 @@ export function PackageDetails({
             </div>
 
             {/* Mobile Rating, Price & Unified 3-Col Hairline Metric Strip */}
-            <div className="md:hidden space-y-4 mt-3">
-              <div className="flex flex-wrap items-baseline justify-between gap-3 tabular-nums">
-                <div className="flex items-baseline gap-2">
+            <div className="md:hidden space-y-3 mt-2.5">
+              <div className="flex items-center justify-between gap-2 tabular-nums">
+                <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-1 min-w-0">
                   <span className="text-xs text-muted-foreground font-medium lowercase">
                     {packageData.is_per_person
                       ? t("per_person")
                       : t("starting_from")}
                   </span>
-                  <div className="text-3xl font-serif font-medium text-foreground tracking-tight">
+                  <div className="text-2xl sm:text-3xl font-serif font-medium text-foreground tracking-tight leading-none">
                     {formatPrice(pricing.price)}
                   </div>
                   {pricing.isDiscounted && (
-                    <span className="text-base text-muted-foreground line-through font-normal">
-                      {formatPrice(pricing.originalPrice)}
-                    </span>
+                    <>
+                      <span className="text-sm text-muted-foreground line-through font-normal">
+                        {formatPrice(pricing.originalPrice)}
+                      </span>
+                      <Badge className="bg-sale text-sale-foreground border border-sale/30 text-[10px] px-1.5 py-0.5 font-semibold leading-none self-center tabular-nums">
+                        -{Math.round(pricing.discountPercentage * 100)}%
+                      </Badge>
+                    </>
                   )}
                 </div>
 
@@ -399,7 +404,7 @@ export function PackageDetails({
                       .getElementById("reviews")
                       ?.scrollIntoView({ behavior: "smooth" })
                   }
-                  className="inline-flex items-center gap-1.5 text-sm font-medium text-foreground hover:text-primary"
+                  className="inline-flex items-center gap-1 min-h-11 px-1 -me-1 text-sm font-medium text-foreground hover:text-primary shrink-0 touch-manipulation"
                 >
                   <Star
                     aria-hidden="true"
@@ -412,18 +417,8 @@ export function PackageDetails({
                 </button>
               </div>
 
-              {pricing.isDiscounted && (
-                <div>
-                  <Badge className="bg-sale text-sale-foreground border border-sale/30 text-xs px-2.5 py-0.5 font-medium tabular-nums">
-                    {tui("save_percentage", {
-                      percentage: Math.round(pricing.discountPercentage * 100),
-                    })}
-                  </Badge>
-                </div>
-              )}
-
               {/* Unified 3-Column Hairline Spec Strip (Mobile) */}
-              <div className="grid grid-cols-3 divide-x divide-border/60 border-y border-border/60 py-3 tabular-nums">
+              <div className="grid grid-cols-3 divide-x divide-border/60 border-y border-border/60 py-2.5 tabular-nums">
                 {[
                   { icon: Clock, label: tui("duration"), val: packageDur },
                   {
@@ -439,16 +434,16 @@ export function PackageDetails({
                 ].map((stat) => (
                   <div
                     key={stat.label}
-                    className="flex flex-col items-center justify-center text-center px-2"
+                    className="flex flex-col items-center justify-center text-center px-1.5 min-w-0"
                   >
                     <stat.icon
                       aria-hidden="true"
-                      className="h-4 w-4 text-primary/80 mb-1"
+                      className="h-4 w-4 text-primary/80 mb-1 shrink-0"
                     />
-                    <span className="text-sm font-medium text-foreground">
+                    <span className="text-sm font-medium text-foreground leading-tight break-words">
                       {stat.val}
                     </span>
-                    <span className="text-[11px] text-muted-foreground">
+                    <span className="text-[11px] text-muted-foreground leading-tight mt-0.5">
                       {stat.label}
                     </span>
                   </div>
@@ -531,7 +526,7 @@ export function PackageDetails({
                       <p
                         // biome-ignore lint/suspicious/noArrayIndexKey: Static description paragraphs
                         key={index}
-                        className="text-lg sm:text-xl text-foreground/85 leading-relaxed border-s-2 border-primary/50 ps-5 sm:ps-6 py-1"
+                        className="text-base sm:text-xl text-foreground/85 leading-relaxed border-s-2 border-primary/50 ps-4 sm:ps-6 py-1"
                       >
                         {block}
                       </p>
@@ -635,15 +630,15 @@ export function PackageDetails({
           )}
         >
           <div className="overflow-hidden">
-            <div className="flex items-center justify-between gap-3 px-4 py-2.5 text-xs font-medium text-foreground">
+            <div className="flex items-center justify-between gap-2 px-4 py-1.5 text-[11px] sm:text-xs font-medium text-foreground">
               <span className="flex items-center gap-1.5 min-w-0">
-                <CheckCircle2 className="h-4 w-4 shrink-0 text-success" />
+                <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-success" />
                 <span className="truncate">
                   {tCheckout("cancellation.title")}
                 </span>
               </span>
               <span className="flex items-center gap-1.5 min-w-0">
-                <Banknote className="h-4 w-4 shrink-0 text-primary" />
+                <Banknote className="h-3.5 w-3.5 shrink-0 text-primary" />
                 <span className="truncate">
                   {tCheckout("payment_methods.cash")}
                 </span>
@@ -653,19 +648,17 @@ export function PackageDetails({
         </div>
 
         {/* Action Bar */}
-        <div className="px-4 pt-3 flex items-center justify-between gap-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
-          <div className="flex flex-col tabular-nums">
-            <div className="flex items-baseline gap-1.5">
-              <span className="text-xs font-medium text-muted-foreground lowercase">
-                {packageData.is_per_person
-                  ? t("per_person")
-                  : t("starting_from")}
-              </span>
-              <span className="text-2xl font-serif font-medium text-foreground">
+        <div className="px-4 pt-2 flex items-center justify-between gap-3 pb-[calc(0.625rem+env(safe-area-inset-bottom))]">
+          <div className="flex flex-col min-w-0 tabular-nums">
+            <span className="text-[11px] font-medium text-muted-foreground lowercase leading-tight">
+              {packageData.is_per_person ? t("per_person") : t("starting_from")}
+            </span>
+            <div className="flex items-baseline gap-1.5 flex-wrap">
+              <span className="text-2xl font-serif font-medium text-foreground leading-tight">
                 {formatPrice(pricing.price)}
               </span>
               {pricing.isDiscounted && (
-                <span className="text-sm line-through text-muted-foreground font-normal opacity-70 ml-1">
+                <span className="text-xs sm:text-sm line-through text-muted-foreground font-normal opacity-75">
                   {formatPrice(pricing.originalPrice)}
                 </span>
               )}
@@ -673,7 +666,7 @@ export function PackageDetails({
           </div>
           <Button
             size="lg"
-            className="flex-1 max-w-[190px] h-12 rounded-full text-sm font-semibold shadow-[var(--shadow-sm)]"
+            className="flex-1 max-w-[200px] min-h-12 h-12 px-5 rounded-full text-sm font-semibold shadow-[var(--shadow-sm)] touch-manipulation"
             onClick={() => {
               // add_to_cart fires once from BookingModal on open
               setIsModalOpen(true);

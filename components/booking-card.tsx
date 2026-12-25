@@ -439,12 +439,12 @@ export function BookingCard({
               </PopoverTrigger>
               <PopoverContent
                 className={cn(
-                  "p-0",
-                  isMobile ? "w-[95vw] max-w-[360px]" : "w-auto",
+                  "p-0 max-h-[75dvh] overflow-y-auto",
+                  isMobile ? "w-[min(94vw,360px)]" : "w-auto",
                   popoverZIndex,
                 )}
                 positionerClassName={popoverZIndex}
-                collisionAvoidance={{ side: "none", align: "shift" }}
+                collisionAvoidance={{ side: "flip", align: "shift" }}
                 align={isMobile ? "center" : "end"}
                 side="bottom"
                 sideOffset={8}
@@ -522,34 +522,43 @@ export function BookingCard({
                   />
                 </PopoverTrigger>
                 <PopoverContent
-                  className={cn("w-[var(--anchor-width)] p-3", popoverZIndex)}
+                  className={cn(
+                    "w-[var(--anchor-width)] max-h-[70dvh] overflow-y-auto p-3",
+                    popoverZIndex,
+                  )}
                   positionerClassName={popoverZIndex}
-                  collisionAvoidance={{ side: "none", align: "shift" }}
+                  collisionAvoidance={{ side: "flip", align: "shift" }}
                   align={isMobile ? "center" : "start"}
                   side="bottom"
                 >
                   <Tabs defaultValue="morning" className="w-full">
-                    <TabsList className="grid grid-cols-3 w-full h-11 p-1 bg-muted/60 rounded-lg mb-5">
+                    <TabsList className="grid grid-cols-3 w-full h-11 p-1 bg-muted/60 rounded-lg mb-4">
                       <TabsTrigger
                         value="morning"
-                        className="rounded-md text-xs font-semibold transition-colors data-[state=active]:bg-primary data-[state=active]:text-primary-foreground border-none shadow-none gap-2"
+                        className="rounded-md px-1.5 sm:px-2.5 text-[11px] sm:text-xs font-semibold transition-colors data-[state=active]:bg-primary data-[state=active]:text-primary-foreground border-none shadow-none gap-1 sm:gap-1.5 min-w-0 touch-manipulation"
                       >
-                        <Sunrise className="h-4 w-4" />
-                        {tCheckout("form.morning")}
+                        <Sunrise className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
+                        <span className="truncate">
+                          {tCheckout("form.morning")}
+                        </span>
                       </TabsTrigger>
                       <TabsTrigger
                         value="noon"
-                        className="rounded-md text-xs font-semibold transition-colors data-[state=active]:bg-primary data-[state=active]:text-primary-foreground border-none shadow-none gap-2"
+                        className="rounded-md px-1.5 sm:px-2.5 text-[11px] sm:text-xs font-semibold transition-colors data-[state=active]:bg-primary data-[state=active]:text-primary-foreground border-none shadow-none gap-1 sm:gap-1.5 min-w-0 touch-manipulation"
                       >
-                        <Sun className="h-4 w-4" />
-                        {tCheckout("form.noon")}
+                        <Sun className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
+                        <span className="truncate">
+                          {tCheckout("form.noon")}
+                        </span>
                       </TabsTrigger>
                       <TabsTrigger
                         value="afternoon"
-                        className="rounded-md text-xs font-semibold transition-colors data-[state=active]:bg-primary data-[state=active]:text-primary-foreground border-none shadow-none gap-2"
+                        className="rounded-md px-1.5 sm:px-2.5 text-[11px] sm:text-xs font-semibold transition-colors data-[state=active]:bg-primary data-[state=active]:text-primary-foreground border-none shadow-none gap-1 sm:gap-1.5 min-w-0 touch-manipulation"
                       >
-                        <Sunset className="h-4 w-4" />
-                        {tCheckout("form.afternoon")}
+                        <Sunset className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
+                        <span className="truncate">
+                          {tCheckout("form.afternoon")}
+                        </span>
                       </TabsTrigger>
                     </TabsList>
 
@@ -590,7 +599,7 @@ export function BookingCard({
                                       : "outline"
                                   }
                                   className={cn(
-                                    "h-10 rounded-lg text-xs font-semibold tabular-nums transition-colors relative overflow-hidden",
+                                    "min-h-11 h-auto py-2 px-1.5 rounded-lg text-xs font-semibold tabular-nums transition-colors relative overflow-hidden touch-manipulation",
                                     selectedTime === time && "shadow-sm",
                                     isBlocked &&
                                       "bg-destructive/90 text-white border-destructive cursor-not-allowed hover:bg-destructive/90 hover:text-white disabled:opacity-85 shadow-sm",
@@ -606,10 +615,17 @@ export function BookingCard({
                                   {isBlocked ? (
                                     "Reserved"
                                   ) : (
-                                    <span className="flex items-center gap-1.5">
-                                      {time}
+                                    <span className="flex flex-col sm:flex-row items-center justify-center leading-tight gap-0.5 sm:gap-1">
+                                      <span>{time}</span>
                                       {activeSurcharge && (
-                                        <span className="text-xs text-primary font-semibold tabular-nums">
+                                        <span
+                                          className={cn(
+                                            "text-[10px] sm:text-xs font-semibold tabular-nums",
+                                            selectedTime === time
+                                              ? "text-primary-foreground/90"
+                                              : "text-primary",
+                                          )}
+                                        >
                                           (+%
                                           {activeSurcharge.surcharge_percentage}
                                           )
@@ -637,7 +653,12 @@ export function BookingCard({
             <p className="text-xs font-semibold text-muted-foreground">
               {tCheckout("form.addons") || "Add-ons"}
             </p>
-            <div className="space-y-1.5 max-h-[108px] overflow-y-auto pe-1">
+            <div
+              className={cn(
+                "space-y-2",
+                !isInsideModal && "max-h-[220px] overflow-y-auto pe-1",
+              )}
+            >
               {availableAddons.map((addon) => {
                 const addonPrice = Number(addon.price);
                 const isSelected = selectedAddons.includes(addon.id);
@@ -793,7 +814,7 @@ export function BookingCard({
           <Button
             variant="default"
             size="lg"
-            className="w-full h-12 font-semibold shadow-[var(--shadow-sm)]"
+            className="w-full h-12 font-semibold shadow-[var(--shadow-sm)] touch-manipulation"
             onClick={handleCheckAvailability}
           >
             {tCheckout("buttons.check_availability")}
@@ -804,7 +825,7 @@ export function BookingCard({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 animate-in fade-in slide-in-from-bottom-2 duration-200">
             <Button
               variant="secondary"
-              className="w-full h-12 font-semibold bg-whatsapp/12 text-whatsapp hover:bg-whatsapp/20 transition-colors"
+              className="w-full h-12 font-semibold bg-whatsapp/12 text-whatsapp hover:bg-whatsapp/20 transition-colors touch-manipulation"
               onClick={handleWhatsApp}
             >
               <WhatsAppIcon className="w-4 h-4 mr-2" aria-hidden="true" />
@@ -812,7 +833,7 @@ export function BookingCard({
             </Button>
             <Button
               variant="default"
-              className="w-full h-12 font-semibold shadow-[var(--shadow-sm)]"
+              className="w-full h-12 font-semibold shadow-[var(--shadow-sm)] touch-manipulation"
               onClick={() => {
                 // add_to_cart is fired once when the booking modal opens
                 onCheckAvailability();

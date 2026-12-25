@@ -165,7 +165,12 @@ export function InstagramFeed({ header, instagramUrl }: InstagramFeedProps) {
                       muted
                       loop
                       playsInline
-                      preload="metadata"
+                      preload="auto"
+                      onCanPlay={(e) => {
+                        const v = e.currentTarget;
+                        v.muted = true;
+                        v.play().catch(() => {});
+                      }}
                       className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 ease-out motion-safe:group-hover:scale-[1.04]"
                     />
                   ) : (

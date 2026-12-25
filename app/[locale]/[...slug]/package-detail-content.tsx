@@ -850,9 +850,8 @@ export async function PackageDetailPageContent({
       <BreadcrumbNav
         customLastLabel={title}
         customParentLabel={
+          dynamicNavData.packages?.navTitle ||
           packagesPage?.content?.nav_title?.[locale] ||
-          packagesPage?.title?.[locale] ||
-          packagesPage?.title?.en ||
           undefined
         }
         customParentHref={`/${locale}/${parentSegment}`}
@@ -922,11 +921,11 @@ export async function PackageDetailPageContent({
                     ].map((row) => (
                       <tr
                         key={row.label}
-                        className="transition-colors hover:bg-muted/25"
+                        className="flex flex-col sm:table-row transition-colors hover:bg-muted/25"
                       >
                         <th
                           scope="row"
-                          className="w-[42%] sm:w-[38%] px-5 sm:px-7 py-4 sm:py-4.5 text-xs font-medium uppercase tracking-wider text-muted-foreground align-middle"
+                          className="block sm:table-cell w-full sm:w-[36%] px-4 pt-3.5 pb-1 sm:px-7 sm:py-4.5 text-xs font-medium uppercase tracking-wider text-muted-foreground align-middle"
                         >
                           <span className="inline-flex items-center gap-2.5">
                             <row.icon
@@ -937,7 +936,7 @@ export async function PackageDetailPageContent({
                           </span>
                         </th>
                         <td
-                          className={`px-5 sm:px-7 py-4 sm:py-4.5 text-sm sm:text-base tabular-nums align-middle ${
+                          className={`block sm:table-cell w-full px-4 pt-0 pb-3.5 sm:px-7 sm:py-4.5 text-sm sm:text-base tabular-nums align-middle ${
                             row.emphasize
                               ? "font-serif font-medium text-foreground text-base sm:text-lg"
                               : "font-medium text-foreground/90"
@@ -969,9 +968,9 @@ export async function PackageDetailPageContent({
                 {pkgFactsAndFaq.faqs.map((faq, idx) => (
                   <div
                     key={faq.question}
-                    className="p-5 sm:p-7 transition-colors hover:bg-muted/20"
+                    className="p-4 sm:p-7 transition-colors hover:bg-muted/20"
                   >
-                    <div className="flex items-baseline gap-3.5 sm:gap-4">
+                    <div className="flex items-baseline gap-3 sm:gap-4">
                       <span
                         aria-hidden="true"
                         className="text-xs font-medium tracking-widest text-primary/75 tabular-nums shrink-0"

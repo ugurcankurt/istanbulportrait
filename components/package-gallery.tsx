@@ -5,16 +5,15 @@ import useEmblaCarousel from "embla-carousel-react";
 import {
   ChevronLeft,
   ChevronRight,
+  Expand,
   Grid,
   Heart,
-  Play,
   Share2,
   X,
 } from "lucide-react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import * as React from "react";
-import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogTitle } from "@/components/ui/dialog";
 import { cn, getTextDirection } from "@/lib/utils";
@@ -35,15 +34,19 @@ const VideoPlayer = ({
   title = "Photoshoot Showcase Video",
   fit = "cover",
   poster,
-  autoLoadIframe = false,
+  interactive = false,
+  isActive = true,
 }: {
   url: string;
   title?: string;
   fit?: "cover" | "contain";
   poster?: string;
-  autoLoadIframe?: boolean;
+  interactive?: boolean;
+  isActive?: boolean;
 }) => {
-  const [isPlaying, setIsPlaying] = React.useState(autoLoadIframe);
+  const containerRef = React.useRef<HTMLDivElement>(null);
+  const videoRef = React.useRef<HTMLVideoElement>(null);
+  const [isVisible, setIsVisible] = React.useState(false);
 
   const embed = React.useMemo(() => {
     if (!url) return null;
@@ -60,7 +63,7 @@ const VideoPlayer = ({
         url.startsWith("/storage/") ||
         url.includes("supabase.co")
       ) {
-        return { type: "mp4", src: url };
+        return { type: "mp4" as const, src: url };
       }
       if (
         parsed.hostname.includes("youtube.com") ||
@@ -69,16 +72,17 @@ const VideoPlayer = ({
         const videoId =
           parsed.searchParams.get("v") ||
           parsed.pathname.split("/").filter(Boolean).pop();
+        const controlsParam = interactive ? "1" : "0";
         return {
-          type: "youtube",
-          src: `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1&loop=1&playlist=${videoId}&rel=0&playsinline=1`,
+          type: "youtube" as const,
+          src: `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1&loop=1&playlist=${videoId}&rel=0&playsinline=1&controls=${controlsParam}&modestbranding=1`,
         };
       }
       if (parsed.hostname.includes("vimeo.com")) {
         const videoId = parsed.pathname.split("/").filter(Boolean).pop();
         return {
-          type: "vimeo",
-          src: `https://player.vimeo.com/video/${videoId}?autoplay=1&loop=1&muted=1`,
+          type: "vimeo" as const,
+          src: `https://player.vimeo.com/video/${videoId}?autoplay=1&loop=1&muted=1&playsinline=1${interactive ? "" : "&background=1"}`,
         };
       }
       if (parsed.hostname.includes("instagram.com")) {
@@ -88,7 +92,7 @@ const VideoPlayer = ({
         }
         if (!pathname.endsWith("/")) pathname += "/";
         return {
-          type: "instagram",
+          type: "instagram" as const,
           src: `https://www.instagram.com${pathname}embed/`,
         };
       }
@@ -96,68 +100,123 @@ const VideoPlayer = ({
       return null;
     }
     return null;
-  }, [url]);
+  }, [url, interactive]);
+
+  // Only autoplay the visible breakpoint container (display:none never intersects)
+  React.useEffect(() => {
+    const el = containerRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setIsVisible(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        setIsVisible(entries.some((entry) => entry.isIntersecting));
+      },
+      { threshold: 0.05 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const shouldPlay = isVisible && isActive;
+
+  // Enforce muted + playsInline DOM properties and programmatic play() for iOS Safari / mobile Chrome
+  React.useEffect(() => {
+    const video = videoRef.current;
+    if (!video || embed?.type !== "mp4") return;
+    video.muted = true;
+    video.defaultMuted = true;
+    video.playsInline = true;
+
+    if (shouldPlay) {
+      const playPromise = video.play();
+      if (playPromise !== undefined) {
+        playPromise.catch(() => {
+          // Autoplay blocked by browser power-saving mode; poster remains visible
+        });
+      }
+    } else {
+      video.pause();
+    }
+  }, [shouldPlay, embed?.type]);
 
   if (!embed) return null;
 
   if (embed.type === "mp4") {
     return (
-      <video
-        src={embed.src}
-        poster={poster}
-        autoPlay
-        loop
-        muted
-        playsInline
-        preload="metadata"
-        className={cn(
-          "w-full h-full",
-          fit === "cover" ? "object-cover" : "object-contain",
-        )}
-      />
-    );
-  }
-
-  if (!isPlaying && poster) {
-    return (
-      <button
-        type="button"
-        onClick={(e) => {
-          e.stopPropagation();
-          setIsPlaying(true);
-        }}
-        aria-label={`Play ${title}`}
-        className="group/play relative block w-full h-full border-0 p-0 bg-muted cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+      <div
+        ref={containerRef}
+        className="absolute inset-0 w-full h-full overflow-hidden bg-muted"
       >
-        <Image
-          src={poster}
-          alt={title}
-          fill
-          className="object-cover transition-transform duration-300 ease-out motion-safe:group-hover/play:scale-[1.03]"
-          sizes="(max-width: 768px) 100vw, 50vw"
-          preload
+        <video
+          ref={videoRef}
+          src={embed.src}
+          poster={poster}
+          autoPlay={shouldPlay}
+          loop
+          muted
+          playsInline
+          controls={interactive}
+          preload={shouldPlay ? "auto" : "metadata"}
+          onCanPlay={(e) => {
+            if (shouldPlay) {
+              const v = e.currentTarget;
+              v.muted = true;
+              v.play().catch(() => {});
+            }
+          }}
+          className={cn(
+            "absolute inset-0 w-full h-full",
+            fit === "cover"
+              ? "object-cover object-center"
+              : "object-contain object-center",
+          )}
         />
-        <div className="absolute inset-0 bg-black/25 group-hover/play:bg-black/35 transition-colors duration-200" />
-        <div className="absolute inset-0 flex items-center justify-center">
-          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-background/90 text-foreground shadow-[var(--shadow-lg)] ring-1 ring-black/10 transition-transform duration-200 motion-safe:group-hover/play:scale-105">
-            <Play className="h-5 w-5 fill-current ms-0.5" aria-hidden="true" />
-          </span>
-        </div>
-      </button>
+      </div>
     );
   }
 
   return (
-    <iframe
-      src={embed.src}
-      title={title}
-      loading="lazy"
-      className="w-full h-full bg-black"
-      frameBorder="0"
-      allow="autoplay; encrypted-media; picture-in-picture"
-      allowFullScreen
-      scrolling="no"
-    />
+    <div
+      ref={containerRef}
+      className="absolute inset-0 w-full h-full overflow-hidden bg-black"
+    >
+      {poster && (
+        <Image
+          src={poster}
+          alt={title}
+          fill
+          className={cn(
+            "pointer-events-none",
+            fit === "cover" ? "object-cover" : "object-contain",
+          )}
+          sizes="(max-width: 768px) 100vw, 50vw"
+          preload
+        />
+      )}
+      {shouldPlay && (
+        <div
+          className={cn(
+            "absolute inset-0 z-10 w-full h-full origin-center",
+            fit === "cover" &&
+              (embed.type === "youtube" || embed.type === "vimeo") &&
+              "scale-[1.65] md:scale-[1.8]",
+            !interactive && "pointer-events-none",
+          )}
+        >
+          <iframe
+            src={embed.src}
+            title={title}
+            className="w-full h-full border-0 bg-black"
+            frameBorder="0"
+            allow="autoplay; encrypted-media; picture-in-picture"
+            allowFullScreen
+            scrolling="no"
+          />
+        </div>
+      )}
+    </div>
   );
 };
 
@@ -218,9 +277,27 @@ export function PackageGallery({
     }
   }, [isOpen, lightboxApi, selectedIndex]);
 
+  React.useEffect(() => {
+    if (!isOpen || !lightboxApi) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "ArrowLeft") {
+        lightboxApi.scrollPrev();
+      } else if (e.key === "ArrowRight") {
+        lightboxApi.scrollNext();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, lightboxApi]);
+
   if ((!images || images.length === 0) && !videoUrl) return null;
 
   const totalItems = images.length + (videoUrl ? 1 : 0);
+  const secondaryStartIndex = videoUrl && images.length < 5 ? 0 : 1;
+  const secondaryImages = images.slice(
+    secondaryStartIndex,
+    secondaryStartIndex + 4,
+  );
 
   return (
     <div className="w-full">
@@ -229,15 +306,29 @@ export function PackageGallery({
         <div className="overflow-hidden" ref={emblaRef}>
           <div className="flex items-stretch">
             {videoUrl && (
-              <div className="flex-[0_0_100%] min-w-0 relative aspect-[4/5] bg-muted">
-                <VideoPlayer url={videoUrl} title={alt} poster={images[0]} />
+              <div className="flex-[0_0_100%] min-w-0 relative aspect-[4/4.5] max-h-[56dvh] overflow-hidden bg-muted">
+                <VideoPlayer
+                  url={videoUrl}
+                  title={alt}
+                  poster={images[0]}
+                  isActive={!isOpen && selectedIndex === 0}
+                />
+                <button
+                  type="button"
+                  aria-label={`${alt} - Video`}
+                  className="absolute inset-0 z-10 w-full h-full cursor-pointer border-0 p-0 bg-transparent touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+                  onClick={() => {
+                    setSelectedIndex(0);
+                    setIsOpen(true);
+                  }}
+                />
               </div>
             )}
             {images.map((src, index) => (
               <button
                 type="button"
                 aria-label={`${alt} - ${photoWord} ${index + 1}`}
-                className="flex-[0_0_100%] min-w-0 relative aspect-[4/5] cursor-pointer border-0 p-0 bg-transparent text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+                className="flex-[0_0_100%] min-w-0 relative aspect-[4/4.5] max-h-[56dvh] cursor-pointer border-0 p-0 bg-transparent text-left touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
                 key={index}
                 onClick={() => {
                   setSelectedIndex(videoUrl ? index + 1 : index);
@@ -264,16 +355,16 @@ export function PackageGallery({
         </div>
 
         <div className="absolute top-0 inset-x-0 h-24 bg-gradient-to-b from-black/50 to-transparent pointer-events-none z-10" />
-        <div className="absolute bottom-0 inset-x-0 h-32 bg-gradient-to-t from-black/60 to-transparent pointer-events-none z-10" />
+        <div className="absolute bottom-0 inset-x-0 h-28 bg-gradient-to-t from-black/60 to-transparent pointer-events-none z-10" />
 
         {(onShare || onFavorite || onBack) && (
-          <div className="absolute top-4 inset-x-4 flex justify-between items-start z-20">
+          <div className="absolute top-3.5 inset-x-3.5 flex justify-between items-start z-20">
             {onBack ? (
               <Button
                 size="icon"
                 variant="secondary"
                 aria-label="Go back"
-                className="rounded-full shadow-[var(--shadow-sm)] bg-background/90 hover:bg-background text-foreground border border-border/60 h-11 w-11"
+                className="rounded-full shadow-[var(--shadow-sm)] bg-background/90 hover:bg-background text-foreground border border-border/60 h-11 w-11 touch-manipulation"
                 onClick={(e) => {
                   e.stopPropagation();
                   onBack();
@@ -290,7 +381,7 @@ export function PackageGallery({
                   size="icon"
                   variant="secondary"
                   aria-label="Share package"
-                  className="rounded-full shadow-[var(--shadow-sm)] bg-background/90 hover:bg-background text-foreground border border-border/60 h-11 w-11"
+                  className="rounded-full shadow-[var(--shadow-sm)] bg-background/90 hover:bg-background text-foreground border border-border/60 h-11 w-11 touch-manipulation"
                   onClick={(e) => {
                     e.stopPropagation();
                     onShare();
@@ -306,7 +397,7 @@ export function PackageGallery({
                   aria-label={
                     isFavorite ? "Remove from favorites" : "Save to favorites"
                   }
-                  className="rounded-full shadow-[var(--shadow-sm)] bg-background/90 hover:bg-background text-foreground border border-border/60 h-11 w-11"
+                  className="rounded-full shadow-[var(--shadow-sm)] bg-background/90 hover:bg-background text-foreground border border-border/60 h-11 w-11 touch-manipulation"
                   onClick={(e) => {
                     e.stopPropagation();
                     onFavorite();
@@ -324,25 +415,32 @@ export function PackageGallery({
           </div>
         )}
 
-        <div className="absolute bottom-10 end-4 z-20">
-          <Badge
-            variant="secondary"
-            className="bg-black/45 text-white border border-white/15 py-1 px-2.5 text-xs font-medium tabular-nums backdrop-blur-md"
+        <div className="absolute bottom-3.5 inset-x-3.5 flex items-center justify-between gap-2 z-20 pointer-events-none">
+          <div className="w-16" aria-hidden="true" />
+          {totalItems <= 8 && (
+            <div className="flex items-center justify-center gap-1.5">
+              {Array.from({ length: totalItems }).map((_, i) => (
+                <div
+                  key={i}
+                  className={cn(
+                    "h-1.5 w-1.5 rounded-full transition-[width,background-color] duration-200",
+                    i === selectedIndex ? "bg-white w-4" : "bg-white/50",
+                  )}
+                />
+              ))}
+            </div>
+          )}
+          <button
+            type="button"
+            onClick={() => setIsOpen(true)}
+            aria-label={t("show_all_photos")}
+            className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-black/55 hover:bg-black/70 text-white border border-white/15 py-1.5 px-3 text-xs font-medium tabular-nums backdrop-blur-md touch-manipulation transition-colors"
           >
-            {selectedIndex + 1} / {totalItems}
-          </Badge>
-        </div>
-
-        <div className="absolute bottom-5 inset-x-0 flex justify-center gap-1.5 z-20 pointer-events-none">
-          {Array.from({ length: totalItems }).map((_, i) => (
-            <div
-              key={i}
-              className={cn(
-                "h-1.5 w-1.5 rounded-full transition-[width,background-color] duration-200",
-                i === selectedIndex ? "bg-white w-4" : "bg-white/50",
-              )}
-            />
-          ))}
+            <Expand className="h-3 w-3 opacity-80" aria-hidden="true" />
+            <span>
+              {selectedIndex + 1} / {totalItems}
+            </span>
+          </button>
         </div>
       </div>
 
@@ -351,8 +449,22 @@ export function PackageGallery({
         <div className="grid grid-cols-4 grid-rows-2 gap-2 h-[360px] lg:h-[470px] w-full overflow-hidden rounded-2xl relative group/grid img-frame">
           {/* Main Hero (Video or Image) */}
           {videoUrl ? (
-            <div className="col-span-2 row-span-2 relative overflow-hidden bg-muted flex items-center justify-center">
-              <VideoPlayer url={videoUrl} title={alt} poster={images[0]} />
+            <div className="col-span-2 row-span-2 relative overflow-hidden bg-muted">
+              <VideoPlayer
+                url={videoUrl}
+                title={alt}
+                poster={images[0]}
+                isActive={!isOpen}
+              />
+              <button
+                type="button"
+                aria-label={`${alt} - Video`}
+                className="absolute inset-0 z-10 w-full h-full cursor-pointer border-0 p-0 bg-transparent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+                onClick={() => {
+                  setSelectedIndex(0);
+                  setIsOpen(true);
+                }}
+              />
             </div>
           ) : (
             <button
@@ -381,22 +493,24 @@ export function PackageGallery({
           )}
 
           {/* Secondary Images (Grid) */}
-          {images
-            .slice(videoUrl ? 1 : 1, videoUrl ? 5 : 5)
-            .map((src, index) => (
+          {secondaryImages.map((src, index) => {
+            const actualImageIndex = secondaryStartIndex + index;
+            return (
               <button
                 type="button"
                 key={index}
-                aria-label={`${alt} - ${photoWord} ${index + 2}`}
+                aria-label={`${alt} - ${photoWord} ${actualImageIndex + 1}`}
                 className="relative cursor-pointer overflow-hidden bg-muted border-0 p-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
                 onClick={() => {
-                  setSelectedIndex(videoUrl ? index + 2 : index + 1);
+                  setSelectedIndex(
+                    videoUrl ? actualImageIndex + 1 : actualImageIndex,
+                  );
                   setIsOpen(true);
                 }}
               >
                 <Image
                   src={src}
-                  alt={`${alt} - ${photoWord} ${index + 2}`}
+                  alt={`${alt} - ${photoWord} ${actualImageIndex + 1}`}
                   fill
                   className="object-cover transition-transform duration-300 ease-out motion-safe:hover:scale-[1.04]"
                   quality={75}
@@ -404,7 +518,8 @@ export function PackageGallery({
                   loading="lazy"
                 />
               </button>
-            ))}
+            );
+          })}
 
           <div className="absolute bottom-4 end-4 z-20">
             <Button
@@ -428,7 +543,7 @@ export function PackageGallery({
           <DialogPrimitive.Popup className="fixed inset-0 z-[120] w-screen h-[100dvh] flex flex-col items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-ring bg-background data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 duration-200">
             <DialogTitle className="sr-only">Photo Gallery</DialogTitle>
 
-            <div className="absolute top-0 inset-x-0 h-20 flex items-center justify-end px-4 sm:px-10 z-[130]">
+            <div className="absolute top-0 inset-x-0 min-h-16 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 flex items-center justify-end px-4 sm:px-10 z-[130]">
               <div className="absolute left-1/2 -translate-x-1/2">
                 <span className="text-foreground font-medium text-sm sm:text-base tracking-tight tabular-nums">
                   {selectedIndex + 1} / {totalItems}
@@ -438,7 +553,7 @@ export function PackageGallery({
                 aria-label="Close gallery"
                 className={cn(
                   buttonVariants({ variant: "outline", size: "icon" }),
-                  "h-10 w-10 sm:h-11 sm:w-11 rounded-full bg-card shadow-[var(--shadow-sm)] border-border text-foreground hover:bg-muted transition-colors",
+                  "h-11 w-11 rounded-full bg-card shadow-[var(--shadow-sm)] border-border text-foreground hover:bg-muted transition-colors touch-manipulation",
                 )}
               >
                 <X className="h-5 w-5" />
@@ -456,7 +571,8 @@ export function PackageGallery({
                           title={alt}
                           fit="contain"
                           poster={images[0]}
-                          autoLoadIframe
+                          interactive
+                          isActive={isOpen && selectedIndex === 0}
                         />
                       </div>
                     </div>
@@ -486,23 +602,23 @@ export function PackageGallery({
                 </div>
               </div>
 
-              <div className="absolute start-4 sm:start-10 top-1/2 -translate-y-1/2 z-[130]">
+              <div className="absolute start-3 sm:start-10 top-1/2 -translate-y-1/2 z-[130]">
                 <Button
                   variant="outline"
                   size="icon"
                   aria-label="Previous photo"
-                  className="h-10 w-10 sm:h-11 sm:w-11 rounded-full bg-card shadow-[var(--shadow-sm)] border-border text-foreground hover:bg-muted transition-colors"
+                  className="h-11 w-11 rounded-full bg-card/90 backdrop-blur-sm shadow-[var(--shadow-sm)] border-border text-foreground hover:bg-muted transition-colors touch-manipulation"
                   onClick={() => lightboxApi?.scrollPrev()}
                 >
                   <ChevronLeft className="h-5 w-5 sm:h-6 sm:w-6 rtl:rotate-180" />
                 </Button>
               </div>
-              <div className="absolute end-4 sm:end-10 top-1/2 -translate-y-1/2 z-[130]">
+              <div className="absolute end-3 sm:end-10 top-1/2 -translate-y-1/2 z-[130]">
                 <Button
                   variant="outline"
                   size="icon"
                   aria-label="Next photo"
-                  className="h-10 w-10 sm:h-11 sm:w-11 rounded-full bg-card shadow-[var(--shadow-sm)] border-border text-foreground hover:bg-muted transition-colors"
+                  className="h-11 w-11 rounded-full bg-card/90 backdrop-blur-sm shadow-[var(--shadow-sm)] border-border text-foreground hover:bg-muted transition-colors touch-manipulation"
                   onClick={() => lightboxApi?.scrollNext()}
                 >
                   <ChevronRight className="h-5 w-5 sm:h-6 sm:w-6 rtl:rotate-180" />

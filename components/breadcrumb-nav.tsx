@@ -312,7 +312,15 @@ export function BreadcrumbNav(props: BreadcrumbNavProps) {
                         {item.isHome && (
                           <Home className="h-3.5 w-3.5 shrink-0" />
                         )}
-                        <span>{item.label}</span>
+                        <span
+                          className={
+                            item.isHome
+                              ? undefined
+                              : "max-w-[130px] sm:max-w-none truncate"
+                          }
+                        >
+                          {item.label}
+                        </span>
                       </BreadcrumbLink>
                     )}
                   </BreadcrumbItem>

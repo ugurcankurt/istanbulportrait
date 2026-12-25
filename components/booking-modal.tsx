@@ -2,6 +2,13 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { format } from "date-fns";
+import {
+  Calendar as CalendarIcon,
+  ChevronLeft,
+  Clock,
+  User2,
+  X,
+} from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
@@ -30,6 +37,7 @@ import {
 import { Input } from "@/components/ui/input";
 import {
   Sheet,
+  SheetClose,
   SheetContent,
   SheetDescription,
   SheetHeader,
@@ -76,6 +84,14 @@ interface BookingModalProps {
   initialSelectedAddons?: string[];
   initialAddonQuantities?: Record<string, number>;
 }
+
+// Parse YYYY-MM-DD in local timezone to avoid UTC off-by-one day shifts
+const parseLocalDate = (dateStr?: string): Date | undefined => {
+  if (!dateStr) return undefined;
+  const [y, m, d] = dateStr.split("-").map(Number);
+  if (!y || !m || !d) return undefined;
+  return new Date(y, m - 1, d);
+};
 
 // Generate time slots from 6 AM to 6 PM
 const generateTimeSlots = () => {
@@ -124,7 +140,7 @@ function BookingModalFormContent({
                     </FormLabel>
                     <FormControl>
                       <Input
-                        className="h-12 rounded-xl bg-muted/40 border-none focus:bg-background focus:ring-1 focus:ring-primary/30 transition-[background-color,box-shadow]"
+                        className="h-12 text-base sm:text-sm rounded-xl bg-muted/40 border-none focus:bg-background focus:ring-1 focus:ring-primary/30 transition-[background-color,box-shadow]"
                         placeholder={tplaceholders("enter_full_name")}
                         toolparamdescription="Customer's full name for the photoshoot reservation"
                         {...field}
@@ -144,7 +160,7 @@ function BookingModalFormContent({
                     </FormLabel>
                     <FormControl>
                       <Input
-                        className="h-12 rounded-xl bg-muted/40 border-none focus:bg-background focus:ring-1 focus:ring-primary/30 transition-[background-color,box-shadow]"
+                        className="h-12 text-base sm:text-sm rounded-xl bg-muted/40 border-none focus:bg-background focus:ring-1 focus:ring-primary/30 transition-[background-color,box-shadow]"
                         type="email"
                         placeholder={tplaceholders("enter_email")}
                         toolparamdescription="Customer's email address for booking confirmation and photo delivery"
@@ -200,7 +216,7 @@ function BookingModalFormContent({
                     <Textarea
                       placeholder={tplaceholders("special_requests")}
                       toolparamdescription="Optional special requests, preferred locations, or outfit notes for the photographer"
-                      className="min-h-[100px] rounded-xl bg-muted/40 border-none focus:bg-background focus:ring-1 focus:ring-primary/30 transition-[background-color,box-shadow] resize-none"
+                      className="min-h-[100px] text-base sm:text-sm rounded-xl bg-muted/40 border-none focus:bg-background focus:ring-1 focus:ring-primary/30 transition-[background-color,box-shadow] resize-none"
                       {...field}
                     />
                   </FormControl>
@@ -516,7 +532,11 @@ export function BookingModal({
               packageName: packageInfo.name,
               price: packageInfo.price,
               bookingDate: data.bookingDate
-                ? format(new Date(data.bookingDate), "yyyy-MM-dd")
+                ? format(
+                    parseLocalDate(data.bookingDate) ||
+                      new Date(data.bookingDate),
+                    "yyyy-MM-dd",
+                  )
                 : "",
               bookingTime: data.bookingTime,
               locale: locale,
@@ -660,28 +680,71 @@ export function BookingModal({
 
   // Using isTabletOrMobile to render the Selection Sheet for both mobile and tablet (< 1024px)
   if (isTabletOrMobile) {
+    const selectedLocalDate = parseLocalDate(watchedBookingDate);
+
     return (
       <Sheet open={isOpen} onOpenChange={handleClose}>
         <SheetContent
           side="bottom"
+          showCloseButton={false}
           className="h-[100dvh] w-screen p-0 flex flex-col rounded-none border-none inset-0"
         >
-          <SheetHeader className="px-4 py-3 border-b shrink-0 text-center flex flex-col items-center justify-center relative">
-            <SheetTitle className="text-xs font-medium text-muted-foreground tracking-wide">
-              {step === "details" ? t("booking_details") : t("form.date_time")}
-            </SheetTitle>
-            <SheetDescription className="hidden">
-              {step === "details"
-                ? t("modal_description")
-                : t("form.select_booking_details")}{" "}
-              <span className="font-semibold">{packageInfo.name}</span>
-            </SheetDescription>
+          <SheetHeader className="px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 border-b shrink-0 flex flex-row items-center justify-between gap-2 bg-background">
+            <div className="w-11 shrink-0 flex items-center justify-start">
+              {step === "details" && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Back to date & time"
+                  onClick={() => setStep("selection")}
+                  className="h-11 w-11 rounded-full bg-secondary/70 hover:bg-secondary text-foreground touch-manipulation"
+                >
+                  <ChevronLeft className="h-5 w-5 rtl:rotate-180" />
+                </Button>
+              )}
+            </div>
+
+            <div className="flex-1 min-w-0 text-center">
+              <SheetTitle className="text-sm font-semibold text-foreground truncate">
+                {packageInfo.name}
+              </SheetTitle>
+              <p className="text-[11px] font-medium text-muted-foreground tracking-wide">
+                {step === "details"
+                  ? `${t("booking_details")} · 2/2`
+                  : `${t("form.date_time")} · 1/2`}
+              </p>
+              <SheetDescription className="sr-only">
+                {step === "details"
+                  ? t("modal_description")
+                  : t("form.select_booking_details")}{" "}
+                {packageInfo.name}
+              </SheetDescription>
+            </div>
+
+            <div className="w-11 shrink-0 flex items-center justify-end">
+              <SheetClose
+                render={
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    aria-label="Close"
+                    className="h-11 w-11 rounded-full bg-secondary/70 hover:bg-secondary text-foreground touch-manipulation"
+                  />
+                }
+              >
+                <X className="h-5 w-5" />
+              </SheetClose>
+            </div>
           </SheetHeader>
 
           <div
             className={cn(
-              "flex-1 overflow-y-auto",
-              step === "selection" ? "p-0" : "p-6 pb-32",
+              "flex-1 overflow-y-auto overscroll-contain",
+              step === "selection"
+                ? "pb-[calc(1rem+env(safe-area-inset-bottom))]"
+                : "p-4 sm:p-6 space-y-5",
             )}
           >
             {step === "selection" ? (
@@ -708,18 +771,14 @@ export function BookingModal({
                       ? packageInfo.price / (peopleCount || 1)
                       : packageInfo.price
                   }
-                  selectedDate={
-                    form.watch("bookingDate")
-                      ? new Date(form.watch("bookingDate"))
-                      : undefined
-                  }
+                  selectedDate={selectedLocalDate}
                   setSelectedDate={(date) =>
                     form.setValue(
                       "bookingDate",
                       date ? format(date, "yyyy-MM-dd") : "",
                     )
                   }
-                  selectedTime={form.watch("bookingTime")}
+                  selectedTime={watchedBookingTime}
                   setSelectedTime={(time) =>
                     form.setValue("bookingTime", time || "")
                   }
@@ -749,7 +808,51 @@ export function BookingModal({
                 />
               </div>
             ) : (
-              <div className="animate-in fade-in slide-in-from-right-2 duration-200">
+              <div className="animate-in fade-in slide-in-from-right-2 duration-200 space-y-5">
+                {/* Compact Selected Summary Strip (tap to edit date/time) */}
+                <button
+                  type="button"
+                  onClick={() => setStep("selection")}
+                  className="w-full flex items-center justify-between gap-3 rounded-xl border border-border/70 bg-muted/35 px-3.5 py-2.5 text-start transition-colors hover:bg-muted/60 touch-manipulation"
+                >
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium text-foreground min-w-0">
+                    {selectedLocalDate && (
+                      <span className="inline-flex items-center gap-1.5">
+                        <CalendarIcon
+                          className="h-3.5 w-3.5 text-primary shrink-0"
+                          aria-hidden="true"
+                        />
+                        <span>
+                          {format(selectedLocalDate, "PP", {
+                            locale: dateFnsLocale,
+                          })}
+                        </span>
+                      </span>
+                    )}
+                    {watchedBookingTime && (
+                      <span className="inline-flex items-center gap-1.5 tabular-nums">
+                        <Clock
+                          className="h-3.5 w-3.5 text-primary shrink-0"
+                          aria-hidden="true"
+                        />
+                        <span>{watchedBookingTime}</span>
+                      </span>
+                    )}
+                    {isPerPerson && (
+                      <span className="inline-flex items-center gap-1 tabular-nums">
+                        <User2
+                          className="h-3.5 w-3.5 text-primary shrink-0"
+                          aria-hidden="true"
+                        />
+                        <span>{peopleCount}</span>
+                      </span>
+                    )}
+                  </div>
+                  <span className="text-sm font-serif font-semibold text-foreground shrink-0 tabular-nums">
+                    {formatPrice(packageInfo.price)}
+                  </span>
+                </button>
+
                 <BookingModalFormContent
                   form={form}
                   handleSubmit={handleSubmit}
@@ -761,12 +864,12 @@ export function BookingModal({
           </div>
 
           {step !== "selection" && (
-            <div className="fixed bottom-0 left-0 right-0 p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] bg-background border-t shadow-[0_-4px_10px_rgba(0,0,0,0.05)] z-50">
-              <div className="max-w-md mx-auto flex items-center justify-center gap-4">
+            <div className="shrink-0 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] bg-background border-t shadow-[0_-4px_10px_rgba(0,0,0,0.05)]">
+              <div className="max-w-md mx-auto flex items-center justify-center gap-3">
                 <Button
                   type="submit"
                   size="lg"
-                  className="h-14 px-6 sm:px-8 text-lg font-bold w-full"
+                  className="h-12 px-6 text-base font-semibold w-full rounded-full touch-manipulation"
                   onClick={handleSubmit}
                   disabled={isNavigating || form.formState.isSubmitting}
                 >
