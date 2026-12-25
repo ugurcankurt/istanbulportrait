@@ -440,103 +440,6 @@ export default async function HomePage({
   const latestModifiedIso =
     homePage?.updated_at || homePage?.created_at || "2026-01-01T00:00:00.000Z";
 
-  const comparisonTableByLocale: Record<
-    string,
-    {
-      heading: string;
-      introLead: string;
-      keyphrase: string;
-      introTail: string;
-      colPackage: string;
-      colDuration: string;
-      colPhotos: string;
-      colLocations: string;
-      colPrice: string;
-      depositNote: string;
-    }
-  > = {
-    en: {
-      heading: "Istanbul Photoshoot Packages & Transparent EUR Pricing",
-      introLead: "Compare every session with our local ",
-      keyphrase: "Istanbul photographer",
-      introTail:
-        " — €0 upfront deposit, cash on the day, and high-resolution edited photos delivered within 48 hours.",
-      colPackage: "Package",
-      colDuration: "Duration",
-      colPhotos: "Photos",
-      colLocations: "Locations",
-      colPrice: "Price (EUR)",
-      depositNote: "€0 deposit · 48h delivery",
-    },
-    ru: {
-      heading: "Сравнение пакетов фотосессий в Стамбуле и цены в EUR",
-      introLead: "Сравните все форматы, которые проводит наш ",
-      keyphrase: "фотограф в Стамбуле",
-      introTail:
-        " — €0 предоплаты, оплата в день съёмки и готовые обработанные фото за 48 часов.",
-      colPackage: "Пакет",
-      colDuration: "Длительность",
-      colPhotos: "Фото",
-      colLocations: "Локации",
-      colPrice: "Цена (EUR)",
-      depositNote: "€0 предоплаты · готово за 48ч",
-    },
-    de: {
-      heading: "Istanbul Fotoshooting-Pakete & EUR-Preise im Vergleich",
-      introLead: "Vergleichen Sie alle Shootings mit unserem lokalen ",
-      keyphrase: "Fotograf in Istanbul",
-      introTail:
-        " — €0 Anzahlung, Zahlung am Tag des Shootings und bearbeitete Fotos in 48 Stunden.",
-      colPackage: "Paket",
-      colDuration: "Dauer",
-      colPhotos: "Fotos",
-      colLocations: "Locations",
-      colPrice: "Preis (EUR)",
-      depositNote: "€0 Anzahlung · Lieferung in 48h",
-    },
-    fr: {
-      heading: "Comparatif des forfaits séance photo à Istanbul (EUR)",
-      introLead: "Comparez nos formules avec votre ",
-      keyphrase: "photographe à Istanbul",
-      introTail:
-        " — €0 d'acompte, paiement le jour de la séance et photos retouchées sous 48h.",
-      colPackage: "Forfait",
-      colDuration: "Durée",
-      colPhotos: "Photos",
-      colLocations: "Lieux",
-      colPrice: "Tarif (EUR)",
-      depositNote: "€0 d'acompte · livraison 48h",
-    },
-    es: {
-      heading: "Comparativa de paquetes de fotos en Estambul (EUR)",
-      introLead: "Compara cada sesión con nuestro ",
-      keyphrase: "fotógrafo en Estambul",
-      introTail:
-        " — €0 de depósito, pago el día de la sesión y fotos editadas en 48 horas.",
-      colPackage: "Paquete",
-      colDuration: "Duración",
-      colPhotos: "Fotos",
-      colLocations: "Lugares",
-      colPrice: "Precio (EUR)",
-      depositNote: "€0 depósito · entrega 48h",
-    },
-    ro: {
-      heading: "Comparație pachete ședințe foto în Istanbul și prețuri EUR",
-      introLead: "Compară toate ședințele cu un ",
-      keyphrase: "fotograf în Istanbul",
-      introTail:
-        " — €0 avans, plată în ziua ședinței și fotografii editate livrate în 48 de ore.",
-      colPackage: "Pachet",
-      colDuration: "Durată",
-      colPhotos: "Fotografii",
-      colLocations: "Locații",
-      colPrice: "Preț (EUR)",
-      depositNote: "€0 avans · livrare 48h",
-    },
-  };
-  const comparisonCopy =
-    comparisonTableByLocale[locale] || comparisonTableByLocale.en;
-
   return (
     <>
       <SchemaInjector
@@ -609,141 +512,41 @@ export default async function HomePage({
           locale={locale}
         />
 
-        <div>
-          <PackagesSection
-            aggregateRating={aggregateRating}
-            dbPackages={slimPackages}
-            activeDiscounts={activeDiscounts}
-            parentSlug={packagesParentSlug}
-            header={
-              <div
-                key="packages-header"
-                className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-6 mb-8 sm:mb-10 border-b border-border/60"
+        <PackagesSection
+          aggregateRating={aggregateRating}
+          dbPackages={slimPackages}
+          activeDiscounts={activeDiscounts}
+          parentSlug={packagesParentSlug}
+          header={
+            <div
+              key="packages-header"
+              className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-6 mb-8 sm:mb-10 border-b border-border/60"
+            >
+              <div className="space-y-2 max-w-3xl">
+                <p className="text-[11px] font-medium uppercase tracking-widest text-primary">
+                  {homeEyebrows.packages}
+                </p>
+                <h2 className="text-fluid-h2 font-serif font-normal text-foreground text-balance">
+                  {getDynamicTitle("home-packages", tPackages("title"))}
+                </h2>
+                <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-[60ch]">
+                  {getDynamicSubtitle("home-packages", tPackages("subtitle"))}
+                </p>
+              </div>
+
+              <NextLink
+                href={`/${locale}/${packagesParentSlug}`}
+                className="group inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline underline-offset-4 shrink-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
               >
-                <div className="space-y-2 max-w-3xl">
-                  <p className="text-[11px] font-medium uppercase tracking-widest text-primary">
-                    {homeEyebrows.packages}
-                  </p>
-                  <h2 className="text-fluid-h2 font-serif font-normal text-foreground text-balance">
-                    {getDynamicTitle("home-packages", tPackages("title"))}
-                  </h2>
-                  <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-[60ch]">
-                    {getDynamicSubtitle("home-packages", tPackages("subtitle"))}
-                  </p>
-                </div>
-
-                <NextLink
-                  href={`/${locale}/${packagesParentSlug}`}
-                  className="group inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline underline-offset-4 shrink-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                >
-                  <span>{tHomeSeo("packages_cta")}</span>
-                  <ArrowRight
-                    aria-hidden="true"
-                    className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none rtl:rotate-180"
-                  />
-                </NextLink>
-              </div>
-            }
-          />
-          <div className="container mx-auto px-4 sm:px-6 lg:px-8 -mt-4 sm:-mt-8 pb-12 sm:pb-16">
-            <div className="border-t border-border/60 pt-6 space-y-5">
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-                <div className="space-y-1.5 max-w-3xl">
-                  <h3 className="text-lg sm:text-xl font-serif font-normal text-foreground tracking-tight">
-                    {comparisonCopy.heading}
-                  </h3>
-                  <p className="text-sm text-muted-foreground leading-relaxed max-w-[65ch]">
-                    {comparisonCopy.introLead}
-                    <strong className="font-semibold text-foreground">
-                      {comparisonCopy.keyphrase}
-                    </strong>
-                    {comparisonCopy.introTail}
-                  </p>
-                </div>
-                <span className="text-xs font-medium text-muted-foreground shrink-0 tabular-nums">
-                  {comparisonCopy.depositNote}
-                </span>
-              </div>
-
-              {istanbulPackages.length > 0 && (
-                <div className="overflow-x-auto rounded-2xl border border-border/75 bg-card shadow-[var(--shadow-sm)]">
-                  <table className="w-full text-left border-collapse text-sm">
-                    <thead>
-                      <tr className="border-b border-border/60 bg-muted/30 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-                        <th scope="col" className="px-4 sm:px-5 py-3">
-                          {comparisonCopy.colPackage}
-                        </th>
-                        <th scope="col" className="px-3 sm:px-5 py-3">
-                          {comparisonCopy.colDuration}
-                        </th>
-                        <th
-                          scope="col"
-                          className="hidden sm:table-cell px-5 py-3"
-                        >
-                          {comparisonCopy.colPhotos}
-                        </th>
-                        <th
-                          scope="col"
-                          className="hidden md:table-cell px-5 py-3"
-                        >
-                          {comparisonCopy.colLocations}
-                        </th>
-                        <th scope="col" className="px-4 sm:px-5 py-3 text-end">
-                          {comparisonCopy.colPrice}
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-border/60 tabular-nums">
-                      {istanbulPackages.map((pkg) => {
-                        const pkgTitle =
-                          pkg.title?.[locale] || pkg.title?.en || pkg.slug;
-                        const pkgDur =
-                          pkg.duration?.[locale] || pkg.duration?.en || "—";
-                        const pkgFeatures =
-                          pkg.features?.[locale] || pkg.features?.en || [];
-                        const photosMatch = pkgFeatures
-                          .join(" ")
-                          .match(
-                            /(\d+)\s*(?:edited|high|retouched|photo|фото|foto)/i,
-                          );
-                        const pkgPrice =
-                          calculateDiscountedPrice(pkg.price, activeDiscounts)
-                            ?.price || pkg.price;
-
-                        return (
-                          <tr
-                            key={pkg.id}
-                            className="transition-colors hover:bg-muted/20"
-                          >
-                            <td className="px-4 sm:px-5 py-3.5 font-medium text-foreground">
-                              {pkgTitle}
-                            </td>
-                            <td className="px-3 sm:px-5 py-3.5 text-muted-foreground whitespace-nowrap">
-                              {pkgDur}
-                            </td>
-                            <td className="hidden sm:table-cell px-5 py-3.5 text-muted-foreground">
-                              {photosMatch ? `${photosMatch[1]}+` : "20+"}
-                            </td>
-                            <td className="hidden md:table-cell px-5 py-3.5 text-muted-foreground">
-                              {pkg.locations || 1}
-                            </td>
-                            <td className="px-4 sm:px-5 py-3.5 text-end font-serif font-medium text-foreground whitespace-nowrap">
-                              €{Math.round(Number(pkgPrice))}
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-
-              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-[65ch]">
-                {tHomeSeo("packages_note")}
-              </p>
+                <span>{tHomeSeo("packages_cta")}</span>
+                <ArrowRight
+                  aria-hidden="true"
+                  className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none rtl:rotate-180"
+                />
+              </NextLink>
             </div>
-          </div>
-        </div>
+          }
+        />
 
         {/* High-E-E-A-T Editorial Process & Query Fan-Out Section (SSR Visible) */}
         <section
