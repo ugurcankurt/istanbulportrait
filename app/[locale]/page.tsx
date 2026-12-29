@@ -1,7 +1,10 @@
 import { ArrowRight, Star } from "lucide-react";
 import NextLink from "next/link";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-export const revalidate = 60;
+export const revalidate = 3600;
+
+const IS_INDEXABLE_ENV =
+  !process.env.VERCEL_ENV || process.env.VERCEL_ENV === "production";
 
 import dynamic from "next/dynamic";
 import { BlogCard } from "@/components/blog-card";
@@ -107,13 +110,18 @@ export async function generateMetadata({
   return {
     title: { absolute: title },
     description: desc,
-    robots: {
-      index: true,
-      follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-    },
+    robots: IS_INDEXABLE_ENV
+      ? {
+          index: true,
+          follow: true,
+          "max-video-preview": -1,
+          "max-image-preview": "large",
+          "max-snippet": -1,
+        }
+      : {
+          index: false,
+          follow: false,
+        },
     alternates: {
       canonical: `${baseUrl}/${locale}`,
       languages,
@@ -628,9 +636,6 @@ export default async function HomePage({
             <div className="container mx-auto px-4 sm:px-6 lg:px-8">
               <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-6 mb-8 sm:mb-10 border-b border-border/60">
                 <div className="space-y-2 max-w-3xl">
-                  <p className="text-[11px] font-medium uppercase tracking-widest text-primary">
-                    {homeEyebrows.locations}
-                  </p>
                   <h2 className="text-fluid-h2 font-serif font-normal text-foreground text-balance">
                     {tHomeSeo("locations_title")}
                   </h2>
@@ -687,9 +692,6 @@ export default async function HomePage({
                 className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-6 mb-8 sm:mb-10 border-b border-border/60"
               >
                 <div className="space-y-2 max-w-3xl">
-                  <p className="text-[11px] font-medium uppercase tracking-widest text-primary">
-                    {homeEyebrows.portfolio}
-                  </p>
                   <h2 className="text-fluid-h2 font-serif font-normal text-foreground text-balance">
                     {getDynamicTitle("home-portfolio", tGallery("title"))}
                   </h2>
@@ -711,9 +713,6 @@ export default async function HomePage({
                 className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-6 mb-8 sm:mb-10 border-b border-border/60"
               >
                 <div className="space-y-2 max-w-3xl">
-                  <p className="text-[11px] font-medium uppercase tracking-widest text-primary">
-                    {homeEyebrows.instagram}
-                  </p>
                   <h2 className="text-fluid-h2 font-serif font-normal text-foreground text-balance">
                     {getDynamicTitle(
                       "home-instagram",
@@ -768,9 +767,6 @@ export default async function HomePage({
                 className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-6 mb-8 sm:mb-10 border-b border-border/60"
               >
                 <div className="space-y-2 max-w-3xl">
-                  <p className="text-[11px] font-medium uppercase tracking-widest text-primary">
-                    {homeEyebrows.faq}
-                  </p>
                   <h2 className="text-fluid-h2 font-serif font-normal text-foreground text-balance">
                     {getDynamicTitle("home-faq", tFaq("title"))}
                   </h2>
@@ -840,9 +836,6 @@ export default async function HomePage({
             <div className="container mx-auto px-4 sm:px-6 lg:px-8">
               <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-6 mb-8 sm:mb-10 border-b border-border/60">
                 <div className="space-y-2 max-w-3xl">
-                  <p className="text-[11px] font-medium uppercase tracking-widest text-primary">
-                    {homeEyebrows.blog}
-                  </p>
                   <h2 className="text-fluid-h2 font-serif font-normal text-foreground text-balance">
                     {tHomeSeo("blog_title")}
                   </h2>

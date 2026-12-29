@@ -11,6 +11,7 @@ const PackagesSection = dynamic(() =>
 );
 
 import { SchemaInjector } from "@/components/schema-injector";
+import { extractPhotosCount } from "@/lib/features-parser";
 import { pagesContentService } from "@/lib/pages-content-service";
 import { calculateDiscountedPrice } from "@/lib/pricing";
 import {
@@ -28,7 +29,7 @@ import {
   normalizeSchemaUrl,
 } from "@/lib/seo-utils";
 import { settingsService } from "@/lib/settings-service";
-import { generateNativeSlug } from "@/lib/slug-generator";
+import { resolveEntityLocalizedSlug } from "@/lib/slug-generator";
 export async function PackagesPageContent({
   params,
 }: {
@@ -67,10 +68,7 @@ export async function PackagesPageContent({
     url: normalizeSchemaUrl(`${baseUrl}/${locale}/${parentSegment}`),
     inLanguage: locale,
     items: dbPackages.map((pkg) => {
-      const pkgTitleLoc = pkg.title?.[locale];
-      const pkgSeg = pkgTitleLoc
-        ? generateNativeSlug(pkgTitleLoc) || pkg.slug
-        : pkg.slug;
+      const pkgSeg = resolveEntityLocalizedSlug(pkg, locale);
       return {
         name: pkg.title?.[locale] || pkg.title?.en || pkg.slug,
         description:
@@ -90,6 +88,9 @@ export async function PackagesPageContent({
   // Compute live EUR price range from active Istanbul packages
   const istanbulPkgs = dbPackages.filter(
     (pkg) => !pkg.slug.toLowerCase().includes("cappadocia"),
+  );
+  const cappadociaPkgs = dbPackages.filter((pkg) =>
+    pkg.slug.toLowerCase().includes("cappadocia"),
   );
   const livePrices = (istanbulPkgs.length > 0 ? istanbulPkgs : dbPackages)
     .map((pkg) => calculateDiscountedPrice(pkg.price, activeDiscounts).price)
@@ -398,25 +399,33 @@ export async function PackagesPageContent({
     },
   };
   const tableCopy = tableCopyByLocale[locale] || tableCopyByLocale.en;
+  const colPhotosByLocale: Record<string, string> = {
+    en: "Edited Photos",
+    de: "Bearbeitete Fotos",
+    fr: "Photos Retouchées",
+    es: "Fotos Editadas",
+    ru: "Фото в обработке",
+    ro: "Foto Editate",
+  };
+  const colPhotosLabel = colPhotosByLocale[locale] || colPhotosByLocale.en;
   const comparisonRows = (
     istanbulPkgs.length > 0 ? istanbulPkgs : dbPackages
   ).map((pkg) => {
     const title = pkg.title?.[locale] || pkg.title?.en || pkg.slug;
-    const pkgSlug = pkg.title?.[locale]
-      ? generateNativeSlug(pkg.title[locale]) || pkg.slug
-      : pkg.title?.en
-        ? generateNativeSlug(pkg.title.en) || pkg.slug
-        : pkg.slug;
+    const pkgSlug = resolveEntityLocalizedSlug(pkg, locale);
     const discounted = calculateDiscountedPrice(pkg.price, activeDiscounts);
     const effectivePrice = discounted.isDiscounted
       ? Number(discounted.price.toFixed(0))
       : pkg.price;
+    const featuresList = pkg.features?.[locale] || pkg.features?.en || [];
+    const photosCount = extractPhotosCount(featuresList);
     return {
       id: pkg.id,
       title,
       href: `/${locale}/${parentSegment}/${pkgSlug}`,
       duration: pkg.duration?.[locale] || pkg.duration?.en || "1 Hour",
       locations: pkg.locations || 1,
+      photos: photosCount,
       price: effectivePrice,
       isPerPerson: Boolean(pkg.is_per_person),
     };
@@ -437,8 +446,8 @@ export async function PackagesPageContent({
     },
   ];
 
-  // Slim packages to current locale + en fallback to cut ~140 KB of unused 9-locale JSON from RSC HTML
-  const slimPackages = dbPackages.map((pkg) => ({
+  // Slim packages to current locale + en fallback and keep Istanbul grid semantically pure
+  const slimMapper = (pkg: (typeof dbPackages)[number]) => ({
     ...pkg,
     title: {
       en: pkg.title?.en || pkg.slug,
@@ -457,7 +466,50 @@ export async function PackagesPageContent({
     meta_keywords: { en: [] as string[] },
     gallery_images: [] as string[],
     video_url: null,
-  }));
+  });
+
+  const slimIstanbulPackages = (
+    istanbulPkgs.length > 0 ? istanbulPkgs : dbPackages
+  ).map(slimMapper);
+  const slimCappadociaPackages = cappadociaPkgs.map(slimMapper);
+
+  const destinationCopyByLocale: Record<
+    string,
+    { heading: string; subtitle: string }
+  > = {
+    en: {
+      heading: "Beyond Istanbul: Cappadocia Sunrise Sessions",
+      subtitle:
+        "Extending your Turkey trip to Göreme? Reserve our dedicated Cappadocia sunrise balloon photoshoot.",
+    },
+    de: {
+      heading: "Über Istanbul hinaus: Kappadokien-Sonnenaufgang",
+      subtitle:
+        "Planen Sie auch Kappadokien? Entdecken Sie unser Sonnenaufgangs-Fotoshooting mit Heißluftballons.",
+    },
+    fr: {
+      heading: "Au-delà d'Istanbul : Séance Lever du Soleil en Cappadoce",
+      subtitle:
+        "Vous poursuivez votre voyage en Cappadoce ? Découvrez notre forfait lever du soleil avec montgolfières.",
+    },
+    es: {
+      heading: "Más allá de Estambul: Amanecer en Capadocia",
+      subtitle:
+        "¿Viajas también a Capadocia? Reserva nuestra sesión de fotos al amanecer con globos aerostáticos.",
+    },
+    ru: {
+      heading: "За пределами Стамбула: Рассвет в Каппадокии",
+      subtitle:
+        "Планируете поездку в Каппадокию? Забронируйте рассветную фотосессию с воздушными шарами.",
+    },
+    ro: {
+      heading: "Dincolo de Istanbul: Ședință la Răsărit în Cappadocia",
+      subtitle:
+        "Continui călătoria spre Cappadocia? Descoperă pachetul nostru foto la răsărit cu baloane cu aer cald.",
+    },
+  };
+  const destinationCopy =
+    destinationCopyByLocale[locale] || destinationCopyByLocale.en;
 
   return (
     <div>
@@ -466,15 +518,36 @@ export async function PackagesPageContent({
       <BreadcrumbNav customLastLabel={dynamicTitle || undefined} />
       <PageHeroSection title={dynamicTitle} subtitle={dynamicSubtitle} />
       <div className="section-contain-auto">
-        {/* Pass slimmed localized packages to Section along with parentSlug */}
+        {/* Primary Istanbul Photoshoot Packages grid — 100% semantically focused on Istanbul */}
         <PackagesSection
           aggregateRating={aggregateRating}
-          dbPackages={slimPackages}
+          dbPackages={slimIstanbulPackages}
           parentSlug={parentSegment}
           activeDiscounts={activeDiscounts}
           cardHeadingLevel="h2"
         />
       </div>
+      {slimCappadociaPackages.length > 0 && (
+        <div className="section-contain-auto border-t border-border/60 bg-muted/10">
+          <PackagesSection
+            aggregateRating={aggregateRating}
+            dbPackages={slimCappadociaPackages}
+            parentSlug={parentSegment}
+            activeDiscounts={activeDiscounts}
+            cardHeadingLevel="h3"
+            header={
+              <div className="space-y-2 max-w-3xl pb-6 mb-8 border-b border-border/60">
+                <h2 className="text-fluid-h2 font-serif font-normal text-foreground text-balance">
+                  {destinationCopy.heading}
+                </h2>
+                <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-[60ch]">
+                  {destinationCopy.subtitle}
+                </p>
+              </div>
+            }
+          />
+        </div>
+      )}
       <SeoEditorialSection
         id="istanbul-photoshoot-guide"
         eyebrow={
@@ -570,6 +643,9 @@ export async function PackagesPageContent({
                     <th scope="col" className="px-5 sm:px-6 py-3.5 font-medium">
                       {tableCopy.colLocations}
                     </th>
+                    <th scope="col" className="px-5 sm:px-6 py-3.5 font-medium">
+                      {colPhotosLabel}
+                    </th>
                     <th
                       scope="col"
                       className="px-5 sm:px-6 py-3.5 font-medium text-right"
@@ -601,6 +677,9 @@ export async function PackagesPageContent({
                       </td>
                       <td className="px-5 sm:px-6 py-4 text-muted-foreground whitespace-nowrap">
                         {row.locations}
+                      </td>
+                      <td className="px-5 sm:px-6 py-4 text-muted-foreground whitespace-nowrap">
+                        {row.photos > 0 ? `${row.photos}+` : "All edited"}
                       </td>
                       <td className="px-5 sm:px-6 py-4 text-right whitespace-nowrap">
                         <span className="font-serif text-base sm:text-lg font-medium text-foreground">

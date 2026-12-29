@@ -25,6 +25,25 @@ export function generateNativeSlug(title?: string | null): string {
 }
 
 /**
+ * Resolves a package or location's canonical URL segment for a locale.
+ * Prefers the immutable DB `localized_slugs[locale]` column so editing titles
+ * never breaks indexed URLs; falls back to generating a native slug from title.
+ */
+export function resolveEntityLocalizedSlug(
+  entity: {
+    slug: string;
+    localized_slugs?: Record<string, string | undefined> | null;
+    title?: Record<string, string | undefined> | null;
+  },
+  locale: string,
+): string {
+  const fixed = entity.localized_slugs?.[locale]?.trim();
+  if (fixed) return fixed;
+  const localTitle = entity.title?.[locale];
+  return (localTitle && generateNativeSlug(localTitle)) || entity.slug;
+}
+
+/**
  * Temporary alias to support older refs.
  * @deprecated Use generateNativeSlug going forward.
  */

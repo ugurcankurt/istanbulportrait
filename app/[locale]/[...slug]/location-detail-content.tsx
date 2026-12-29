@@ -70,7 +70,7 @@ export async function LocationDetailPageContent({
   const galleryImages = location.gallery_images || [];
 
   const { pagesContentService } = await import("@/lib/pages-content-service");
-  const { generateNativeSlug } = await import("@/lib/slug-generator");
+  const { resolveEntityLocalizedSlug } = await import("@/lib/slug-generator");
   const [
     locationsPage,
     packagesPage,
@@ -94,10 +94,7 @@ export async function LocationDetailPageContent({
       packagesPage || "packages",
       locale,
     ) || "packages";
-  const localTitle = location.title?.[locale];
-  const canonicalLocationSegment = localTitle
-    ? generateNativeSlug(localTitle) || location.slug
-    : location.slug;
+  const canonicalLocationSegment = resolveEntityLocalizedSlug(location, locale);
 
   // Smart GetYourGuide-style Location -> Package relevance matching (Istanbul packages only)
   const locSignals = [
@@ -244,9 +241,133 @@ export async function LocationDetailPageContent({
 
   const isRooftopLocation =
     locSignals.includes("rooftop") || locSignals.includes("suleymaniye");
-  const locationPhraseEn = isRooftopLocation
-    ? "Istanbul rooftop terrace"
-    : "Istanbul photoshoot location";
+  const isMosqueOrOldTown =
+    locSignals.includes("hagia") ||
+    locSignals.includes("blue-mosque") ||
+    locSignals.includes("sultanahmet");
+  const isCistern = locSignals.includes("cistern");
+  const isPalace = locSignals.includes("dolmabahce");
+  const isBosphorusWaterfront =
+    locSignals.includes("ortakoy") ||
+    locSignals.includes("bosphorus") ||
+    locSignals.includes("arnavutkoy");
+  const isAsianSide = locSignals.includes("kuzguncuk");
+  const isBazaar = locSignals.includes("bazaar");
+  const isGalataOrStreet =
+    locSignals.includes("galata") ||
+    locSignals.includes("karakoy") ||
+    locSignals.includes("istiklal");
+
+  const locationSpecificFaqsEn: Array<{ question: string; answer: string }> =
+    isRooftopLocation
+      ? [
+          {
+            question: `Do we need to pay an extra terrace entrance fee at ${dynamicTitle}?`,
+            answer:
+              "No. When you book our Süleymaniye rooftop or flying dress packages, private terrace entry and changing room access are already built into your transparent EUR rate—no cash door fees or cafe queues.",
+          },
+          {
+            question: `Are flying dresses and skyline props available at ${dynamicTitle}?`,
+            answer:
+              "Yes. Our private Süleymaniye rooftop setup includes optional convertible flying dresses, Turkish carpets, lanterns, and seagull feeding moments overlooking the Golden Horn and Bosphorus.",
+          },
+        ]
+      : isMosqueOrOldTown
+        ? [
+            {
+              question: `Do we need entrance tickets or headscarves for a ${dynamicTitle} photoshoot?`,
+              answer: `Our ${dynamicTitle} sessions capture the monumental exterior gardens, fountains, and arched stone walkways, which are open public spaces with no ticket required. Bring a light scarf only if you wish to enter a mosque interior afterward.`,
+            },
+            {
+              question: `How do you avoid tour bus crowds at ${dynamicTitle}?`,
+              answer: `Tour groups arrive in Sultanahmet around 09:30. Starting at ${dynamicBestTime || "sunrise (06:30–08:30)"} gives clean symmetrical perspectives and warm golden light with virtually empty pathways.`,
+            },
+          ]
+        : isCistern
+          ? [
+              {
+                question: `Is flash photography allowed inside ${dynamicTitle}?`,
+                answer:
+                  "No—flash and tripods are prohibited inside the Basilica Cistern to preserve its 6th-century stonework. We shoot exclusively with fast full-frame prime lenses (f/1.4–f/1.8) right at the 09:00 opening for crisp, moody reflections.",
+              },
+              {
+                question: `Are museum entry tickets included for ${dynamicTitle}?`,
+                answer:
+                  "Basilica Cistern admission tickets are purchased separately at the museum gate or online. It is one of Istanbul's strongest rainy-day and midday indoor backdrops.",
+              },
+            ]
+          : isPalace
+            ? [
+                {
+                  question: `Can we shoot at ${dynamicTitle} on Mondays?`,
+                  answer:
+                    "Dolmabahçe Palace grounds are closed on Mondays, so Tuesday through Sunday before 09:00 is ideal for clean, unobstructed white marble baroque framing at the Imperial Gate and Clock Tower.",
+                },
+                {
+                  question: `What attire suits the baroque gates at ${dynamicTitle}?`,
+                  answer:
+                    "Tailored formalwear, black, emerald, or champagne evening gowns contrast strikingly with Dolmabahçe's carved white marble—making it a favorite for engagement and pre-wedding portraits.",
+                },
+              ]
+            : isAsianSide
+              ? [
+                  {
+                    question: `How do we reach ${dynamicTitle} from the European side?`,
+                    answer:
+                      "Take a scenic 15-minute public ferry from Karaköy or Beşiktaş to Üsküdar, followed by a 5-minute coastal taxi or walk. The flat, leafy streets around İcadiye Caddesi are ideal for families with strollers.",
+                  },
+                  {
+                    question: `Why choose ${dynamicTitle} over Balat for colorful wooden houses?`,
+                    answer:
+                      "Kuzguncuk is flat, significantly quieter, and lined with shade trees and neighborhood bakeries, whereas Balat features steeper cobblestone hills and heavier midday foot traffic.",
+                  },
+                ]
+              : isBazaar
+                ? [
+                    {
+                      question: `Is ${dynamicTitle} open on Sundays and suitable for rainy days?`,
+                      answer:
+                        "The covered Grand Bazaar alleys are closed on Sundays and religious holidays, so Monday–Saturday morning (09:00–10:30) is best. Its vaulted stone ceilings make it a top sheltered option when it rains in Istanbul.",
+                    },
+                    {
+                      question: `How do you shoot candidly inside ${dynamicTitle} without disturbing shops?`,
+                      answer:
+                        "We follow historic hans, lantern courtyards, and quiet stone arches before peak midday crowds, respecting shopkeepers while capturing authentic Ottoman textures.",
+                    },
+                  ]
+                : isBosphorusWaterfront
+                  ? [
+                      {
+                        question: `Which direction does the light hit at ${dynamicTitle}?`,
+                        answer: `Morning sunrise illuminates the Bosphorus shoreline and mosque stonework directly with soft golden tones, while late afternoon creates dramatic backlit silhouettes across the water. We typically recommend ${dynamicBestTime || "early morning or golden hour"}.`,
+                      },
+                      {
+                        question: `Can we combine ${dynamicTitle} with Old Town in one session?`,
+                        answer: `Yes—our 1.5-hour 2-location Istanbul couple package pairs Sultanahmet sunrise architecture with ${dynamicTitle}'s iconic Bosphorus waterfront in one seamless route.`,
+                      },
+                    ]
+                  : isGalataOrStreet
+                    ? [
+                        {
+                          question: `How do we frame ${dynamicTitle} without heavy street crowds?`,
+                          answer: `Arriving around ${dynamicBestTime || "07:30–09:30"} lets us use side cobblestone angles, European arcades, and vintage tram tracks before midday shoppers fill Beyoğlu and Karaköy.`,
+                        },
+                        {
+                          question: `Can we walk between Galata Tower, Karaköy, and İstiklal in one shoot?`,
+                          answer:
+                            "Yes—all three neighborhoods sit within a 10-to-15-minute downhill walk, making them ideal for our 1.5-hour street-style fashion and couple photography routes.",
+                        },
+                      ]
+                    : [
+                        {
+                          question: `When is the best light and lowest crowd window at ${dynamicTitle}?`,
+                          answer: `We recommend ${dynamicBestTime || "early morning"} at ${dynamicTitle} for warm, even light across the colorful streets and uncluttered café corners before afternoon tour groups arrive.`,
+                        },
+                        {
+                          question: `What should we wear for portraits at ${dynamicTitle}?`,
+                          answer: `Solid neutral, denim, or earth-tone outfits balance ${dynamicTitle}'s vivid facades cleanly, and comfortable walking shoes help on the historic cobblestone hills.`,
+                        },
+                      ];
 
   const locDetailCopyByLocale: Record<
     string,
@@ -274,21 +395,14 @@ export async function LocationDetailPageContent({
       accessVal: "Private route & posing by local Istanbul photographer",
       faqTitle: `Frequently Asked Questions About ${dynamicTitle}`,
       faqs: [
+        ...locationSpecificFaqsEn,
         {
-          question: `When is the best time for a photoshoot at ${dynamicTitle}?`,
-          answer: `In most cases, ${dynamicBestTime || "sunrise or golden hour"} gives the softest light and fewest crowds at this ${locationPhraseEn}. Starting early keeps backgrounds clean and colors warm. Since 2011, our team has timed shoots at ${dynamicTitle} around foot traffic. That way, you enjoy calm pacing and natural portraits.`,
+          question: `How much time should we spend shooting at ${dynamicTitle}?`,
+          answer: `Plan 30 to 45 minutes at ${dynamicTitle} for varied perspectives, or combine it with a neighboring district in a 1.5-hour route. ${photographyTips.length > 0 ? `Key highlights we cover include ${photographyTips.slice(0, 3).join(", ").toLowerCase()}.` : ""}`,
         },
         {
-          question: `How long should I plan for ${dynamicTitle}?`,
-          answer: `Plan 30 to 45 minutes at ${dynamicTitle} for varied angles and relaxed posing. However, pairing it with a nearby neighborhood in a 1.5-hour route adds richer variety. In our experience since 2011, short walking transitions keep everyone comfortable. As a result, couples and families stay natural on camera.`,
-        },
-        {
-          question: `What should I wear for photos at ${dynamicTitle}?`,
-          answer: `Choose solid, contrasting tones that stand out against the architecture at ${dynamicTitle}. For example, ivory, beige, navy, crimson, or emerald look sharp in changing light. Avoid busy logos or tiny stripes. In most cases, breathable layers and comfortable shoes make moving between angles easy during your shoot.`,
-        },
-        {
-          question: `How fast do we receive edited photos from ${dynamicTitle}?`,
-          answer: `Every booking at ${dynamicTitle} includes a private online gallery delivered within 48 hours. Each selected image receives careful color grading, balanced light, and natural retouching by our team. Therefore, you receive high-resolution files from this ${locationPhraseEn} quickly. You can easily download and share them before flying home.`,
+          question: `How quickly do we get our edited photos from ${dynamicTitle}?`,
+          answer: `Every booking at ${dynamicTitle} includes hand color-graded, full-resolution files delivered via a private online gallery within 48 hours—with €0 upfront deposit required to reserve.`,
         },
       ],
     },

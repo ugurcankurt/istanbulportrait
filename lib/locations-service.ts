@@ -46,6 +46,7 @@ const getSupabaseClient = () => {
 export interface LocationDB {
   id: string;
   slug: string;
+  localized_slugs?: Record<string, string>;
   is_active: boolean;
   sort_order: number;
   title: Record<string, string>;
@@ -140,6 +141,19 @@ export class LocationsService {
         if (normalizeAsciiLocationSlug(loc.slug) === asciiIncomingSlug)
           return loc;
 
+        if (loc.localized_slugs) {
+          for (const fixedSlug of Object.values(loc.localized_slugs)) {
+            if (!fixedSlug) continue;
+            const lowerFixed = fixedSlug.trim().toLowerCase();
+            if (
+              lowerFixed === decodedIncomingSlug ||
+              normalizeAsciiLocationSlug(lowerFixed) === asciiIncomingSlug
+            ) {
+              return loc;
+            }
+          }
+        }
+
         if (loc.title) {
           for (const val of Object.values(loc.title)) {
             if (!val) continue;
@@ -223,7 +237,7 @@ export const getLocationsData = unstable_cache(
     return await locationsService.getLocations();
   },
   ["active-locations"],
-  { revalidate: 60, tags: ["locations"] },
+  { revalidate: 3600, tags: ["locations"] },
 );
 
 export const getLocationBySlug = async (slug: string) => {

@@ -2,12 +2,15 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import { pagesContentService } from "@/lib/pages-content-service";
 
-export const revalidate = 60;
+export const revalidate = 3600;
 export const dynamicParams = true;
+
+const IS_INDEXABLE_ENV =
+  !process.env.VERCEL_ENV || process.env.VERCEL_ENV === "production";
 
 export async function generateStaticParams() {
   const { CORE_PAGE_LOCALIZED_SLUGS } = await import("@/lib/core-page-slugs");
-  const { generateNativeSlug } = await import("@/lib/slug-generator");
+  const { resolveEntityLocalizedSlug } = await import("@/lib/slug-generator");
   const prebuildLocales = ["en"] as const;
   const coreKeys = [
     "packages",
@@ -48,20 +51,14 @@ export async function generateStaticParams() {
       const pkgParent =
         CORE_PAGE_LOCALIZED_SLUGS.packages?.[locale] || "packages";
       for (const pkg of activePackages) {
-        const localTitle = pkg.title?.[locale];
-        const seg = localTitle
-          ? generateNativeSlug(localTitle) || pkg.slug
-          : pkg.slug;
+        const seg = resolveEntityLocalizedSlug(pkg, locale);
         paramsList.push({ locale, slug: [pkgParent, seg] });
       }
 
       const locParent =
         CORE_PAGE_LOCALIZED_SLUGS.locations?.[locale] || "locations";
       for (const loc of activeLocations) {
-        const localTitle = loc.title?.[locale];
-        const seg = localTitle
-          ? generateNativeSlug(localTitle) || loc.slug
-          : loc.slug;
+        const seg = resolveEntityLocalizedSlug(loc, locale);
         paramsList.push({ locale, slug: [locParent, seg] });
       }
     }
@@ -117,6 +114,7 @@ import {
   enrichSeoDescription,
   formatPageTitle,
   generateSeoDescription,
+  isIndexableBlogTranslation,
   optimizeSeoImage,
   toHreflangCode,
 } from "@/lib/seo-utils";
@@ -167,7 +165,9 @@ export async function generateMetadata(props: {
   const pageQuerySuffix = "";
 
   const { getBaseUrl } = await import("@/lib/seo-utils");
-  const { generateNativeSlug } = await import("@/lib/slug-generator");
+  const { generateNativeSlug, resolveEntityLocalizedSlug } = await import(
+    "@/lib/slug-generator"
+  );
   const baseUrl = getBaseUrl(settings.app_base_url);
   const getAlternates = (resolver: (loc: string) => string | null) => {
     const langs: Record<string, string> = {};
@@ -242,18 +242,19 @@ export async function generateMetadata(props: {
     return {
       title: { absolute: paginatedTitle },
       description: desc,
-      robots: isBlogNoIndex
-        ? {
-            index: false,
-            follow: true,
-          }
-        : {
-            index: true,
-            follow: true,
-            "max-video-preview": -1,
-            "max-image-preview": "large",
-            "max-snippet": -1,
-          },
+      robots:
+        isBlogNoIndex || !IS_INDEXABLE_ENV
+          ? {
+              index: false,
+              follow: IS_INDEXABLE_ENV,
+            }
+          : {
+              index: true,
+              follow: true,
+              "max-video-preview": -1,
+              "max-image-preview": "large",
+              "max-snippet": -1,
+            },
       alternates: isBlogNoIndex
         ? {
             canonical: canonicalUrl,
@@ -400,18 +401,19 @@ export async function generateMetadata(props: {
     return {
       title: { absolute: title },
       description: desc,
-      robots: isNoIndex
-        ? {
-            index: false,
-            follow: true,
-          }
-        : {
-            index: true,
-            follow: true,
-            "max-video-preview": -1,
-            "max-image-preview": "large",
-            "max-snippet": -1,
-          },
+      robots:
+        isNoIndex || !IS_INDEXABLE_ENV
+          ? {
+              index: false,
+              follow: IS_INDEXABLE_ENV,
+            }
+          : {
+              index: true,
+              follow: true,
+              "max-video-preview": -1,
+              "max-image-preview": "large",
+              "max-snippet": -1,
+            },
       alternates: isNoIndex
         ? {
             canonical: categoryCanonical,
@@ -468,6 +470,7 @@ export async function generateMetadata(props: {
     let modifiedTime: string | undefined;
     let authors: string[] | undefined;
     let keywords: string[] = [];
+    let isDetailNoIndex = false;
 
     let getAlternatesFn = (loc: string): string | null => {
       const pSeg =
@@ -502,10 +505,7 @@ export async function generateMetadata(props: {
       getAlternatesFn = (loc: string) => {
         const pSeg =
           pagesContentService.getCorePageSegment(dbPage, loc) || "packages";
-        const pkgTitle = pkg.title?.[loc];
-        const pkgSeg = pkgTitle
-          ? generateNativeSlug(pkgTitle) || pkg.slug
-          : pkg.slug;
+        const pkgSeg = resolveEntityLocalizedSlug(pkg, loc);
         return `/${pSeg}/${pkgSeg}`;
       };
     } else if (dbPage.slug === "locations") {
@@ -546,10 +546,7 @@ export async function generateMetadata(props: {
       getAlternatesFn = (loc: string) => {
         const pSeg =
           pagesContentService.getCorePageSegment(dbPage, loc) || "locations";
-        const locTitle = locItem.title?.[loc];
-        const locSeg = locTitle
-          ? generateNativeSlug(locTitle) || locItem.slug
-          : locItem.slug;
+        const locSeg = resolveEntityLocalizedSlug(locItem, loc);
         return `/${pSeg}/${locSeg}`;
       };
     } else if (dbPage.slug === "blog") {
@@ -576,6 +573,11 @@ export async function generateMetadata(props: {
         if (post.author?.name) {
           authors = [post.author.name];
         }
+        if (
+          !isIndexableBlogTranslation(params.locale, post.translation.content)
+        ) {
+          isDetailNoIndex = true;
+        }
         const fullPost = await getBlogPostByIdWithAllTranslations(post.id);
         if (fullPost?.translations) {
           getAlternatesFn = (loc: string) => {
@@ -583,7 +585,12 @@ export async function generateMetadata(props: {
               pagesContentService.getCorePageSegment(dbPage, loc) || "blog";
             // biome-ignore lint/suspicious/noExplicitAny: Dynamic data
             const locTranslation = (fullPost.translations as any)[loc];
-            if (!locTranslation) return null;
+            if (
+              !locTranslation ||
+              !isIndexableBlogTranslation(loc, locTranslation.content)
+            ) {
+              return null;
+            }
 
             const tSlug = locTranslation.slug;
             return `/${pSeg}/${tSlug}`;
@@ -603,7 +610,9 @@ export async function generateMetadata(props: {
 
     const currentPath = getAlternatesFn(params.locale);
     const fallbackEnPath =
-      !currentPath && dbPage.slug === "blog" ? getAlternatesFn("en") : null;
+      !currentPath && !isDetailNoIndex && dbPage.slug === "blog"
+        ? getAlternatesFn("en")
+        : null;
     const detailCanonical = currentPath
       ? encodeURI(`${baseUrl}/${params.locale}${currentPath}`)
       : fallbackEnPath
@@ -614,17 +623,27 @@ export async function generateMetadata(props: {
       title: { absolute: formattedTitle },
       description: desc,
       keywords: keywords.length > 0 ? keywords : undefined,
-      robots: {
-        index: true,
-        follow: true,
-        "max-video-preview": -1,
-        "max-image-preview": "large",
-        "max-snippet": -1,
-      },
-      alternates: {
-        canonical: detailCanonical,
-        ...getAlternates(getAlternatesFn),
-      },
+      robots:
+        isDetailNoIndex || !IS_INDEXABLE_ENV
+          ? {
+              index: false,
+              follow: IS_INDEXABLE_ENV,
+            }
+          : {
+              index: true,
+              follow: true,
+              "max-video-preview": -1,
+              "max-image-preview": "large",
+              "max-snippet": -1,
+            },
+      alternates: isDetailNoIndex
+        ? {
+            canonical: detailCanonical,
+          }
+        : {
+            canonical: detailCanonical,
+            ...getAlternates(getAlternatesFn),
+          },
       openGraph: constructOpenGraph(
         formattedTitle,
         desc,
@@ -673,7 +692,7 @@ export default async function GenericCorePage(props: {
   // Canonical redirect: any slug that belongs to another locale (or differs
   // in casing/encoding) is permanently redirected to this locale's canonical URL.
   if (dbPage?.is_active && slugArray.length >= 1 && slugArray.length <= 3) {
-    const { generateNativeSlug } = await import("@/lib/slug-generator");
+    const { resolveEntityLocalizedSlug } = await import("@/lib/slug-generator");
     const normalize = (s: string) => {
       try {
         return decodeURIComponent(s).trim().toLowerCase();
@@ -694,16 +713,14 @@ export default async function GenericCorePage(props: {
       if (dbPage.slug === "packages") {
         const pkg = await packagesService.getPackageBySlug(slugArray[1]);
         if (pkg) {
-          const t = pkg.title?.[params.locale];
-          expectedChild = t ? generateNativeSlug(t) || pkg.slug : pkg.slug;
+          expectedChild = resolveEntityLocalizedSlug(pkg, params.locale);
         } else {
           resolvable = false;
         }
       } else if (dbPage.slug === "locations") {
         const loc = await locationsService.getLocationBySlug(slugArray[1]);
         if (loc) {
-          const t = loc.title?.[params.locale];
-          expectedChild = t ? generateNativeSlug(t) || loc.slug : loc.slug;
+          expectedChild = resolveEntityLocalizedSlug(loc, params.locale);
         } else {
           resolvable = false;
         }

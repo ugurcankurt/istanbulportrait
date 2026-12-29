@@ -17,7 +17,7 @@ import {
   normalizeSchemaUrl,
 } from "@/lib/seo-utils";
 import { settingsService } from "@/lib/settings-service";
-import { generateNativeSlug } from "@/lib/slug-generator";
+import { resolveEntityLocalizedSlug } from "@/lib/slug-generator";
 
 export async function LocationsPageContent({
   params,
@@ -49,10 +49,7 @@ export async function LocationsPageContent({
     url: normalizeSchemaUrl(`${baseUrl}/${locale}/${parentSegment}`),
     inLanguage: locale,
     items: dbLocations.map((location) => {
-      const locTitleLoc = location.title?.[locale];
-      const locSeg = locTitleLoc
-        ? generateNativeSlug(locTitleLoc) || location.slug
-        : location.slug;
+      const locSeg = resolveEntityLocalizedSlug(location, locale);
       return {
         name: location.title?.[locale] || location.title?.en || location.slug,
         description:
@@ -458,13 +455,11 @@ export async function LocationsPageContent({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border/60 tabular-nums">
-                  {slimLocations.slice(0, 12).map((loc) => {
+                  {slimLocations.map((loc) => {
                     const locName =
                       (loc.title as Record<string, string>)[locale] ||
                       loc.title.en;
-                    const locSlug = locName
-                      ? generateNativeSlug(locName) || loc.slug
-                      : loc.slug;
+                    const locSlug = resolveEntityLocalizedSlug(loc, locale);
                     const cleanStyles = (loc.tags || [])
                       .flatMap((tagStr) =>
                         tagStr

@@ -8,11 +8,15 @@ import { getCachedActivePackages } from "@/lib/public-cache";
 import {
   generateSeoDescription,
   getBaseUrl,
+  isIndexableBlogTranslation,
   resolveSchemaImage,
   toHreflangCode,
 } from "@/lib/seo-utils";
 import { settingsService } from "@/lib/settings-service";
-import { generateNativeSlug } from "@/lib/slug-generator";
+import {
+  generateNativeSlug,
+  resolveEntityLocalizedSlug,
+} from "@/lib/slug-generator";
 
 export const revalidate = 3600;
 const FALLBACK_LASTMOD = new Date("2026-01-01T00:00:00.000Z");
@@ -165,10 +169,7 @@ export default async function sitemap({
             packagesParent || "packages",
             locale,
           ) || "packages";
-        const pkgTitleLoc = pkg.title?.[locale];
-        const pkgSeg = pkgTitleLoc
-          ? generateNativeSlug(pkgTitleLoc) || pkg.slug
-          : pkg.slug;
+        const pkgSeg = resolveEntityLocalizedSlug(pkg, locale);
 
         // Video logic for Google Video Sitemaps (requires thumbnail_loc AND either content_loc or player_loc)
         const videos: any[] = [];
@@ -233,10 +234,7 @@ export default async function sitemap({
                 packagesParent || "packages",
                 loc,
               ) || "packages";
-            const tPkgTitle = pkg.title?.[loc];
-            const tPkgSeg = tPkgTitle
-              ? generateNativeSlug(tPkgTitle) || pkg.slug
-              : pkg.slug;
+            const tPkgSeg = resolveEntityLocalizedSlug(pkg, loc);
             return `/${tSeg}/${tPkgSeg}`;
           }),
           ...(uniqueImages.length > 0 ? { images: uniqueImages } : {}),
@@ -258,10 +256,7 @@ export default async function sitemap({
             locationsParent || "locations",
             locale,
           ) || "locations";
-        const locTitleLoc = locItem.title?.[locale];
-        const locSeg = locTitleLoc
-          ? generateNativeSlug(locTitleLoc) || locItem.slug
-          : locItem.slug;
+        const locSeg = resolveEntityLocalizedSlug(locItem, locale);
 
         sitemapData.push({
           url: encodeURI(`${baseUrl}/${locale}/${pSeg}/${locSeg}`),
@@ -274,10 +269,7 @@ export default async function sitemap({
                 locationsParent || "locations",
                 loc,
               ) || "locations";
-            const tLocTitle = locItem.title?.[loc];
-            const tLocSeg = tLocTitle
-              ? generateNativeSlug(tLocTitle) || locItem.slug
-              : locItem.slug;
+            const tLocSeg = resolveEntityLocalizedSlug(locItem, loc);
             return `/${tSeg}/${tLocSeg}`;
           }),
           ...(locItem.cover_image
@@ -305,7 +297,7 @@ export default async function sitemap({
         const postIds = blogPosts.map((bp: any) => bp.id);
         const { data: translations } = await supabaseAdmin
           .from("blog_post_translations")
-          .select("post_id, locale, slug")
+          .select("post_id, locale, slug, content")
           .in("post_id", postIds)
           .in("locale", [...locales])
           .limit(5000);
@@ -313,7 +305,11 @@ export default async function sitemap({
         for (const bp of blogPosts) {
           const postTranslations = (
             translations?.filter((t: any) => t.post_id === bp.id) || []
-          ).filter((t: any) => activeLocaleSet.has(t.locale));
+          ).filter(
+            (t: any) =>
+              activeLocaleSet.has(t.locale) &&
+              isIndexableBlogTranslation(t.locale, t.content),
+          );
           if (postTranslations.length === 0) continue;
 
           const translatedLocales = postTranslations.map((t: any) => t.locale);

@@ -793,7 +793,7 @@ export function BlogForm({
                             />
                             <label
                               htmlFor={`category-${category.id}`}
-                              className="text-sm cursor-pointer hover:font-medium transition-all"
+                              className="text-sm cursor-pointer hover:font-medium transition-colors"
                             >
                               {category.translation?.name || category.slug}
                             </label>

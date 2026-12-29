@@ -38,6 +38,7 @@ export interface PackageFeatures {
 export interface PackageDB {
   id: string;
   slug: string;
+  localized_slugs?: Record<string, string>;
   price: number;
   original_price: number | null;
   is_active: boolean;
@@ -116,7 +117,7 @@ const fetchActivePackagesDirect = async (): Promise<PackageDB[]> => {
 const fetchActivePackagesCached = unstable_cache(
   fetchActivePackagesDirect,
   ["packages-service-active-v1"],
-  { revalidate: 60, tags: ["packages"] },
+  { revalidate: 3600, tags: ["packages"] },
 );
 
 export const packagesService = {
@@ -183,6 +184,20 @@ export const packagesService = {
       if (aliasedSlug && pkg.slug === aliasedSlug) return pkg;
       if (pkg.slug === decodedIncomingSlug) return pkg;
       if (normalizeAsciiPackageSlug(pkg.slug) === asciiIncomingSlug) return pkg;
+
+      // Immutable localized_slugs hit
+      if (pkg.localized_slugs) {
+        for (const fixedSlug of Object.values(pkg.localized_slugs)) {
+          if (!fixedSlug) continue;
+          const lowerFixed = fixedSlug.trim().toLowerCase();
+          if (
+            lowerFixed === decodedIncomingSlug ||
+            normalizeAsciiPackageSlug(lowerFixed) === asciiIncomingSlug
+          ) {
+            return pkg;
+          }
+        }
+      }
 
       // Dynamic cross-locale hit
       if (pkg.title) {

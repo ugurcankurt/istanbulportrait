@@ -56,7 +56,7 @@ export async function PackageDetailPageContent({
     reviewsResult,
     { settingsService },
     { pagesContentService },
-    { generateNativeSlug },
+    { resolveEntityLocalizedSlug },
     allPackages,
     allLocations,
     t,
@@ -90,10 +90,7 @@ export async function PackageDetailPageContent({
       packagesPage || "packages",
       locale,
     ) || parentSlug;
-  const localPkgTitle = pkg.title?.[locale];
-  const canonicalPackageSegment = localPkgTitle
-    ? generateNativeSlug(localPkgTitle) || pkg.slug
-    : pkg.slug;
+  const canonicalPackageSegment = resolveEntityLocalizedSlug(pkg, locale);
 
   const now = new Date();
   now.setHours(12, 0, 0, 0);
@@ -127,8 +124,185 @@ export async function PackageDetailPageContent({
   ).slice(0, 5);
 
   const baseUrl = getBaseUrl(settings.app_base_url);
-  const isRooftopPackage = pkg.slug.toLowerCase().includes("rooftop");
-  const isCappadociaPackage = pkg.slug.toLowerCase().includes("cappadocia");
+  const slugLower = pkg.slug.toLowerCase();
+  const isRooftopPackage = slugLower.includes("rooftop");
+  const isFlyingDressPackage = slugLower.includes("flying-dress");
+  const isSwingPackage = slugLower.includes("swing");
+  const isProposalPackage = slugLower.includes("proposal");
+  const isFamilyPackage = slugLower.includes("family");
+  const isSoloPackage = slugLower.includes("solo");
+  const isFashionPackage =
+    slugLower.includes("fashion") || slugLower.includes("street");
+  const isEventPackage = slugLower.includes("event");
+  const isOldTownPackage =
+    slugLower.includes("old-town") || slugLower.includes("sultanahmet");
+  const isCappadociaPackage = slugLower.includes("cappadocia");
+
+  const packageSpecificFaqsEn: Array<{ question: string; answer: string }> =
+    isSwingPackage
+      ? [
+          {
+            question: "How does the rooftop swing and flying dress setup work?",
+            answer:
+              "Our private Süleymaniye terrace features a secured panoramic skyline swing facing the Bosphorus and historic domes. We provide your choice of satin flying dress color on-site, fit the adjustable wrap waist in our private changing room, and have an assistant toss the train while you pose safely on the swing.",
+          },
+          {
+            question:
+              "Are vertical Instagram Reels included with the swing session?",
+            answer:
+              "Yes, this package includes 2 edited vertical Reels captured alongside your 25 hand-retouched photos and all raw shots. We shoot slow-motion dress flips and skyline reveals sized directly for Instagram Reels and TikTok.",
+          },
+        ]
+      : isFlyingDressPackage
+        ? [
+            {
+              question:
+                "Do I need to bring my own flying dress, and what sizes fit?",
+              answer:
+                "No—your satin flying dress is included at our private Süleymaniye studio with multiple jewel-tone colors (crimson, royal blue, emerald, gold, black, and white). Our convertible wrap-waist designs comfortably fit XS through XXL, and an assistant handles every dress toss for wind-blown movement.",
+            },
+            {
+              question:
+                "Is the private Süleymaniye rooftop entrance fee included?",
+              answer:
+                "Yes, reserved terrace access and changing room use are included in your €" +
+                `${currentDiscount ? Math.round(Number(pkg.price) * (1 - Number(currentDiscount.discount_percentage))) : Math.round(Number(pkg.price))} rate with zero door surcharges—unlike public rooftop cafes that charge extra cash per person at the entrance.`,
+            },
+          ]
+        : isProposalPackage
+          ? [
+              {
+                question:
+                  "How do you keep a rooftop marriage proposal completely secret?",
+                answer:
+                  "Before your trip, we share a discreet WhatsApp arrival plan, exact pin, and subtle verbal cue so your partner believes you are visiting a scenic Bosphorus terrace. Our photographer stays in position with a bouquet of red roses ready, capturing the knee-drop, reaction, and celebratory portraits seamlessly.",
+              },
+              {
+                question:
+                  "Can we customize flowers, champagne, or sunset timing for the proposal?",
+                answer:
+                  "Yes. Standard rose styling and private rooftop access are built into the package, and you can add extra floral arrangements, champagne, or an extended Golden Horn walk during checkout or via WhatsApp before shoot day.",
+              },
+            ]
+          : isFamilyPackage
+            ? [
+                {
+                  question:
+                    "Is the Ortaköy family route stroller-friendly for young children?",
+                  answer:
+                    "Yes. Ortaköy Square and the adjacent Bosphorus waterfront promenade are completely flat, paved, and easy to navigate with strollers. We pace the 30-minute session around short playful prompts so toddlers stay engaged without tiring.",
+                },
+                {
+                  question:
+                    "What if our kids feel shy or need a quick break during the shoot?",
+                  answer:
+                    "We never force stiff poses. Instead, we use candid walking games, seagull watching along the water, and natural parent-child interaction so genuine smiles come effortlessly even with shy toddlers.",
+                },
+              ]
+            : isSoloPackage
+              ? [
+                  {
+                    question:
+                      "I'm traveling solo and feel shy on camera—will posing feel awkward?",
+                    answer:
+                      "Not at all. Most solo travelers we photograph have never done a professional shoot before. Your local photographer guides simple walking movements, hand placements, and framing step by step, and watches your bag while you pose freely around Sultanahmet.",
+                  },
+                  {
+                    question:
+                      "Can I bring a second outfit for my solo Sultanahmet session?",
+                    answer:
+                      "Yes, bringing one quick layer—such as a jacket, scarf, or hat—lets us create two distinct editorial looks between Hagia Sophia, the Blue Mosque gardens, and quiet stone alleys within a single 1-hour walk.",
+                  },
+                ]
+              : isFashionPackage
+                ? [
+                    {
+                      question:
+                        "How many outfits and stops fit into the 1.5-hour fashion shoot?",
+                      answer:
+                        "Our Karaköy, Galata, and Umbrella Street route links 3 distinct urban textures within easy walking distance and allows 2–3 outfit changes at partner cafes along the way. We shoot both high-res editorial frames and vertical Reels clips.",
+                    },
+                    {
+                      question:
+                        "Do you offer direct-flash or twilight street-style photography?",
+                      answer:
+                        "Yes. Alongside crisp morning street light, we carry portable Godox lighting for twilight and evening editorial portraits in Galata and Karaköy when you want a magazine-style night aesthetic.",
+                    },
+                  ]
+                : isOldTownPackage
+                  ? [
+                      {
+                        question:
+                          "Do we need headscarves or entrance tickets for Sultanahmet photos?",
+                        answer:
+                          "Our Old Town route shoots the iconic exterior plazas, stone archways, fountains, and gardens framing Hagia Sophia and the Blue Mosque—so no museum tickets are needed. If you plan to step inside a mosque after the shoot, bring a light scarf.",
+                      },
+                      {
+                        question:
+                          "How do we avoid heavy tourist crowds around Hagia Sophia?",
+                        answer:
+                          "Booking between 06:30 and 08:30 (or 08:00–09:30 in winter) beats the 09:30 tour buses, giving you unobstructed symmetrical backgrounds and soft golden light across the historic masonry.",
+                      },
+                    ]
+                  : isEventPackage
+                    ? [
+                        {
+                          question:
+                            "What types of Istanbul events do you cover with hourly photography?",
+                          answer:
+                            "We photograph Bosphorus private yacht cruises, corporate conferences, milestone dinners, engagements, and intimate celebrations across Istanbul (2-hour minimum), delivering 50+ hand-edited high-resolution images per hour.",
+                        },
+                        {
+                          question:
+                            "Can you deliver same-day highlight photos for press or social media?",
+                          answer:
+                            "Yes. For corporate events and celebrations, we can send 10–15 curated highlight frames within hours of the event, followed by the full edited gallery within 48 hours.",
+                        },
+                      ]
+                    : isCappadociaPackage
+                      ? [
+                          {
+                            question:
+                              "What happens if hot air balloons are cancelled due to wind in Cappadocia?",
+                            answer:
+                              "Civil aviation confirms Cappadocia balloon flights at dawn. If wind cancels flights on your morning, we either move your shoot to the next sunrise for free or capture dramatic golden-hour portraits across Love Valley and Göreme fairy chimneys.",
+                          },
+                          {
+                            question:
+                              "Is hotel transfer in Göreme included for the sunrise shoot?",
+                            answer:
+                              "Yes, pre-dawn pickup from your Göreme or Uçhisar hotel is coordinated so we reach the panoramic balloon ridge 20 minutes before first light.",
+                          },
+                        ]
+                      : isRooftopPackage
+                        ? [
+                            {
+                              question:
+                                "How is your private Süleymaniye terrace different from public rooftop cafes?",
+                              answer:
+                                "Public cafes charge unpredictable door fees and crowd dozens of guests into the same frame. Our reserved Süleymaniye terrace is booked exclusively for your slot—with entry included in the package price, clean Bosphorus angles, and Turkish carpets/lanterns ready.",
+                            },
+                            {
+                              question:
+                                "Can we upgrade to a flying dress on the day of our rooftop shoot?",
+                              answer:
+                                "Yes, subject to dress availability on your time slot, or you can add a satin flying dress or Reels video add-on directly during online checkout so your preferred color is reserved in advance.",
+                            },
+                          ]
+                        : [
+                            {
+                              question:
+                                "How do we travel between Hagia Sophia and Ortaköy during a 2-location shoot?",
+                              answer:
+                                "We time the transition smoothly right after our sunrise Sultanahmet frames, using a quick taxi or tram transfer along the Bosphorus coast so you maximize shooting time at both landmarks without rushing.",
+                            },
+                            {
+                              question:
+                                "What outfits work best for romantic couple portraits in Istanbul?",
+                              answer:
+                                "Coordinated neutral or jewel tones—such as cream, beige, navy, emerald, or burgundy—complement both Sultanahmet's warm sandstone and Ortaköy's white neo-baroque waterfront cleanly.",
+                            },
+                          ];
 
   const effectivePrice = currentDiscount
     ? Math.round(
@@ -176,29 +350,18 @@ export async function PackageDetailPageContent({
       depositVal: "€0 upfront deposit: reserve online, pay cash on shoot day",
       faqTitle: `Frequently Asked Questions About ${title}`,
       faqs: [
+        ...packageSpecificFaqsEn,
         {
-          question: `How much does the ${title} cost?`,
-          answer: `The ${title} costs €${effectivePrice} ${isPerPerson ? "per person" : "total per shoot"} with clear EUR pricing and zero hidden fees. Your rate covers guided posing, route planning, and hand color editing. ${isRooftopPackage ? "Also, private Süleymaniye rooftop terrace entry is part of the package." : "Also, we never add surprise fees on shoot day."}`,
-        },
-        {
-          question: `What is included in this ${title} package?`,
-          answer: `Your ${title} lasts ${_dur} and covers ${locationsCount} ${locationsCount === 1 ? "curated spot" : "curated spots"} with a local photographer shooting since 2011. We guide every pose step by step so you feel at ease. Next, we hand-edit your top frames and send full-size digital files ready to print or share.`,
+          question: `How much does the ${title} cost and is a deposit required?`,
+          answer: `The ${title} costs €${effectivePrice} ${isPerPerson ? "per person" : "total per shoot"} with transparent EUR pricing and €0 upfront deposit for standard bookings. Reserve your date online and pay in cash on shoot day with zero hidden fees.`,
         },
         {
           question: `How fast will we receive our edited photos from ${title}?`,
-          answer: `We send your edited photos within 48 hours of your shoot. You get a private, password-free online gallery in full resolution with zero watermarks. So you can save and share your photos on your phone before your trip ends.`,
+          answer: `Your hand-edited, full-resolution gallery is delivered within 48 hours via a private watermark-free link so you can download and share your portraits while still in Turkey.`,
         },
         {
-          question: "Do I need to pay an upfront deposit to book?",
-          answer: `No deposit is needed for standard bookings of the ${title}. Pick your date and time slot online to lock in your booking right away. Then pay €${effectivePrice} in cash on shoot day. You can also add optional extras during checkout.`,
-        },
-        {
-          question: `What should we wear for the ${title}?`,
-          answer: `Solid jewel tones, cream, white, or flowing fabrics stand out best against ${isCappadociaPackage ? "Cappadocia's valleys and sunrise balloons" : "Istanbul's historic domes and Bosphorus views"}. Skip loud logos or busy neon prints so the focus stays on you. Also, wear flat walking shoes between spots and switch into heels for poses.`,
-        },
-        {
-          question: "Can we reschedule if the weather changes?",
-          answer: `Yes, we check the hourly forecast before every ${title}. If heavy rain or strong winds hit your slot, we move your shoot to the next clear time for free. For example, shifting to sunrise or the next morning keeps the light crisp and bright.`,
+          question: "Can we reschedule if Istanbul weather changes?",
+          answer: `Yes—we monitor hourly forecasts before every ${title}. If heavy rain or strong winds affect your slot, we reschedule to the next clear time window at no extra charge.`,
         },
       ],
     },
@@ -585,19 +748,19 @@ export async function PackageDetailPageContent({
   const blogSegment = dynamicNavData.blog?.path || "blog";
   const aboutSegment = dynamicNavData.about?.path || "about";
 
-  // Resolve exact localized slugs for internal cross-links (0 internal 308 redirect hops across all 9 locales)
+  // Resolve exact localized slugs for internal cross-links (0 internal 308 redirect hops across all locales)
   const suleymaniyeLoc = allLocations.find(
     (l) => l.slug === "suleymaniye-rooftop",
   );
-  const suleymaniyeSeg = suleymaniyeLoc?.title?.[locale]
-    ? generateNativeSlug(suleymaniyeLoc.title[locale]) || suleymaniyeLoc.slug
+  const suleymaniyeSeg = suleymaniyeLoc
+    ? resolveEntityLocalizedSlug(suleymaniyeLoc, locale)
     : "suleymaniye-rooftop-terraces";
 
   const rooftopPkg = allPackages.find(
     (p) => p.slug === "private-rooftop-photoshoot-with-bosphorus-views",
   );
-  const rooftopPkgSeg = rooftopPkg?.title?.[locale]
-    ? generateNativeSlug(rooftopPkg.title[locale]) || rooftopPkg.slug
+  const rooftopPkgSeg = rooftopPkg
+    ? resolveEntityLocalizedSlug(rooftopPkg, locale)
     : "istanbul-rooftop-photoshoot";
 
   const guideCopyByLocale: Record<

@@ -23,9 +23,12 @@ import {
   GOOGLE_BUSINESS_PROFILE_URL,
   normalizeSocialUrl,
 } from "@/lib/seo-utils";
-import { generateNativeSlug } from "@/lib/slug-generator";
+import { resolveEntityLocalizedSlug } from "@/lib/slug-generator";
 
-type FooterPackageItem = Pick<PackageDB, "id" | "slug" | "title">;
+type FooterPackageItem = Pick<
+  PackageDB,
+  "id" | "slug" | "localized_slugs" | "title"
+>;
 
 interface FooterProps {
   dynamicNavData?: Record<
@@ -225,9 +228,7 @@ export function Footer({
               {activePackages.length > 0 ? (
                 activePackages.map((pkg) => {
                   const pkgTitle = pkg.title?.[locale];
-                  const pkgSeg = pkgTitle
-                    ? generateNativeSlug(pkgTitle) || pkg.slug
-                    : pkg.slug;
+                  const pkgSeg = resolveEntityLocalizedSlug(pkg, locale);
                   return (
                     <li key={pkg.id}>
                       <Link

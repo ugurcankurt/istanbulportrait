@@ -108,7 +108,10 @@ const geistMono = Geist_Mono({
   preload: false,
 });
 
-export const revalidate = 60;
+export const revalidate = 3600;
+
+const IS_INDEXABLE_ENV =
+  !process.env.VERCEL_ENV || process.env.VERCEL_ENV === "production";
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -155,13 +158,18 @@ export async function generateMetadata({
       default: title,
     },
     description: desc,
-    robots: {
-      index: true,
-      follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-    },
+    robots: IS_INDEXABLE_ENV
+      ? {
+          index: true,
+          follow: true,
+          "max-video-preview": -1,
+          "max-image-preview": "large",
+          "max-snippet": -1,
+        }
+      : {
+          index: false,
+          follow: false,
+        },
     openGraph: constructOpenGraph(title, desc, ogImage, title, locale, {
       url: `${baseUrl}/${locale}`,
     }),
@@ -183,10 +191,11 @@ export async function generateMetadata({
           },
         }
       : {}),
+    manifest: "/manifest.webmanifest",
     icons: {
       icon: settings.favicon_url || "/favicon.ico",
       shortcut: settings.favicon_url || "/favicon.ico",
-      apple: settings.favicon_url || "/favicon.ico",
+      apple: "/apple-touch-icon.png",
     },
   };
 }
@@ -243,6 +252,9 @@ export default async function LocaleLayout({
     .map((pkg) => ({
       id: pkg.id,
       slug: pkg.slug,
+      localized_slugs: pkg.localized_slugs?.[locale]
+        ? { [locale]: pkg.localized_slugs[locale] }
+        : undefined,
       title: {
         en: pkg.title?.en || pkg.slug,
         ...(pkg.title?.[locale] ? { [locale]: pkg.title[locale] } : {}),

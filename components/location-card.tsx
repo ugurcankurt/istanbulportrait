@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { Card, CardContent } from "@/components/ui/card";
 import type { LocationDB } from "@/lib/locations-service";
-import { generateNativeSlug } from "@/lib/slug-generator";
+import { resolveEntityLocalizedSlug } from "@/lib/slug-generator";
 
 interface LocationCardProps {
   location: LocationDB;
@@ -31,9 +31,7 @@ export function LocationCard({
     location.description?.[locale] || location.description?.en || "";
   const dynamicBestTime =
     location.best_time?.[locale] || location.best_time?.en || "";
-  const dynamicSlug = dynamicTitle
-    ? generateNativeSlug(dynamicTitle) || location.slug
-    : location.slug;
+  const dynamicSlug = resolveEntityLocalizedSlug(location, locale);
 
   const baseHref = `/${locale}/${parentSlug || "locations"}/${dynamicSlug}`;
 

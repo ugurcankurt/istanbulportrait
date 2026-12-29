@@ -163,7 +163,7 @@ export function AdminLayoutClient({
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="min-h-dvh flex items-center justify-center">
         <div className="text-center">
           <Spinner className="w-8 h-8 animate-spin mx-auto mb-4 text-blue-600" />
           <p className="text-sm text-muted-foreground">Verifying access...</p>
@@ -175,7 +175,7 @@ export function AdminLayoutClient({
   // Show error state if there's an auth error
   if (error && !loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="min-h-dvh flex items-center justify-center">
         <div className="text-center">
           <p className="text-red-600 mb-4">{error}</p>
           <Button
@@ -198,7 +198,7 @@ export function AdminLayoutClient({
   return (
     <TooltipProvider>
       <SidebarProvider>
-        <div className="flex h-screen w-full">
+        <div className="flex h-dvh w-full">
           <Sidebar variant="inset" collapsible="offcanvas">
             <SidebarHeader className="border-b">
               <Link

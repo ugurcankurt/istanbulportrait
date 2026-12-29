@@ -12,7 +12,7 @@ import type { DiscountDB } from "@/lib/discount-service";
 import { extractPhotosCount } from "@/lib/features-parser";
 import type { PackageDB } from "@/lib/packages-service";
 import { calculateDiscountedPrice } from "@/lib/pricing";
-import { generateNativeSlug } from "@/lib/slug-generator";
+import { resolveEntityLocalizedSlug } from "@/lib/slug-generator";
 import { cn } from "@/lib/utils";
 import type { AggregateRating } from "@/types/reviews";
 
@@ -76,10 +76,8 @@ export function PackagesSection({
         const locDuration = pkg.duration[locale] || pkg.duration.en || "";
         const locFeatures = pkg.features[locale] || pkg.features.en || [];
 
-        // Generate native slug if translation exists, otherwise strict fallback
-        const nativeSlug = pkg.title[locale]
-          ? generateNativeSlug(pkg.title[locale])
-          : pkg.slug;
+        // Prefer immutable localized_slugs column, falling back to title-derived slug
+        const nativeSlug = resolveEntityLocalizedSlug(pkg, locale);
 
         return {
           id: nativeSlug,

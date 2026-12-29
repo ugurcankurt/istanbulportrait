@@ -316,7 +316,7 @@ export function SeoAnalysisPanel({
           <div className="h-2.5 w-full rounded-full bg-muted overflow-hidden">
             <div
               className={cn(
-                "h-full rounded-full transition-all duration-300",
+                "h-full rounded-full transition-[width,background-color] duration-300",
                 bandStyle.bar,
               )}
               style={{

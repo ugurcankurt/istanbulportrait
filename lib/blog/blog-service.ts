@@ -230,7 +230,7 @@ export const getPublishedBlogPosts = cache(
     return unstable_cache(
       () => fetchPublishedBlogPostsDirect(params),
       cacheKey,
-      { revalidate: 120, tags: ["blog"] },
+      { revalidate: 3600, tags: ["blog"] },
     )();
   },
 );
@@ -573,7 +573,7 @@ export const getBlogPostBySlug = cache(
     return unstable_cache(
       () => fetchBlogPostBySlugDirect(slug, locale),
       ["blog-post-slug-v1", locale, slug],
-      { revalidate: 120, tags: ["blog"] },
+      { revalidate: 3600, tags: ["blog"] },
     )();
   },
 );
@@ -662,7 +662,7 @@ export const getPublishedBlogPostCountsByLocale = cache(
         return counts;
       },
       ["blog-counts-by-locale-v1", categoryId || "all"],
-      { revalidate: 120, tags: ["blog"] },
+      { revalidate: 3600, tags: ["blog"] },
     )();
   },
 );
@@ -868,7 +868,7 @@ export const getBlogPostByIdWithAllTranslations = cache(
     return unstable_cache(
       () => fetchBlogPostByIdWithAllTranslationsDirect(id),
       ["blog-post-all-trans-v1", id],
-      { revalidate: 120, tags: ["blog"] },
+      { revalidate: 3600, tags: ["blog"] },
     )();
   },
 );
@@ -1188,7 +1188,7 @@ export const getBlogCategories = cache(
     return unstable_cache(
       () => fetchBlogCategoriesDirect(locale),
       ["blog-categories-v1", locale],
-      { revalidate: 120, tags: ["blog"] },
+      { revalidate: 3600, tags: ["blog"] },
     )();
   },
 );
@@ -1365,7 +1365,7 @@ export const getBlogCategoryBySlug = cache(
     return unstable_cache(
       () => fetchBlogCategoryBySlugDirect(slug, locale),
       ["blog-category-slug-v1", locale, slug],
-      { revalidate: 120, tags: ["blog"] },
+      { revalidate: 3600, tags: ["blog"] },
     )();
   },
 );
@@ -1422,7 +1422,7 @@ export const getCategoryByIdWithAllTranslations = cache(
     return unstable_cache(
       () => fetchCategoryByIdWithAllTranslationsDirect(id),
       ["blog-category-all-trans-v1", id],
-      { revalidate: 120, tags: ["blog"] },
+      { revalidate: 3600, tags: ["blog"] },
     )();
   },
 );
@@ -1726,7 +1726,7 @@ export const getBlogTagBySlug = cache(
     return unstable_cache(
       () => fetchBlogTagBySlugDirect(slug, locale),
       ["blog-tag-slug-v1", locale, slug],
-      { revalidate: 120, tags: ["blog"] },
+      { revalidate: 3600, tags: ["blog"] },
     )();
   },
 );

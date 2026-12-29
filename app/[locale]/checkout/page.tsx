@@ -42,29 +42,21 @@ export async function generateMetadata({
 
 function CheckoutSkeleton() {
   return (
-    <div className="flex flex-col h-dvh bg-background">
-      {/* Mini header skeleton */}
-      <div className="flex items-center justify-between px-4 py-3 border-b">
-        <Skeleton className="h-6 w-32" />
-        <Skeleton className="h-6 w-16" />
+    <div className="fixed inset-0 z-[9999] flex flex-col bg-background overflow-hidden">
+      {/* Mini header skeleton matching CheckoutForm header */}
+      <div className="shrink-0 flex items-center justify-between px-4 py-3 pt-[calc(0.75rem+env(safe-area-inset-top))] border-b bg-background/95">
+        <Skeleton className="h-5 w-16" />
+        <Skeleton className="h-5 w-36" />
+        <Skeleton className="h-5 w-16" />
       </div>
-      {/* Step indicator skeleton */}
-      <div className="flex items-center justify-center gap-4 py-4 px-6 border-b">
-        <Skeleton className="h-10 w-10 rounded-full" />
-        <Skeleton className="h-0.5 flex-1" />
-        <Skeleton className="h-10 w-10 rounded-full" />
-        <Skeleton className="h-0.5 flex-1" />
-        <Skeleton className="h-10 w-10 rounded-full" />
-      </div>
-      {/* Content skeleton */}
-      <div className="flex-1 px-4 py-4 space-y-3">
-        <Skeleton className="h-28 w-full rounded-2xl" />
-        <Skeleton className="h-24 w-full rounded-2xl" />
-        <Skeleton className="h-20 w-full rounded-2xl" />
-      </div>
-      {/* Button skeleton */}
-      <div className="px-4 py-4 border-t">
-        <Skeleton className="h-12 w-full rounded-xl" />
+      {/* Content skeleton matching max-w-lg layout */}
+      <div className="flex-1 overflow-y-auto px-4 py-4">
+        <div className="max-w-lg mx-auto space-y-3">
+          <Skeleton className="h-28 w-full rounded-2xl" />
+          <Skeleton className="h-24 w-full rounded-2xl" />
+          <Skeleton className="h-20 w-full rounded-2xl" />
+          <Skeleton className="h-12 w-full rounded-xl mt-4" />
+        </div>
       </div>
     </div>
   );

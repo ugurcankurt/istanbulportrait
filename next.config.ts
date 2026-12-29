@@ -110,6 +110,10 @@ const nextConfig: NextConfig = {
         destination: "/sitemap-index.xml",
       },
       {
+        source: "/apple-touch-icon-precomposed.png",
+        destination: "/apple-touch-icon.png",
+      },
+      {
         source: "/:key([a-fA-F0-9-]{16,64}).txt",
         destination: "/api/indexnow-key?key=:key",
       },

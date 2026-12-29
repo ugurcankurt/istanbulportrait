@@ -161,7 +161,7 @@ export function ThemeCustomizer({
       <CardContent className="space-y-6">
         {/* One-Click Seasonal Holiday Switch */}
         <div
-          className={`relative overflow-hidden rounded-2xl border p-4 sm:p-5 transition-all ${
+          className={`relative overflow-hidden rounded-2xl border p-4 sm:p-5 transition-[border-color,box-shadow,background-color] ${
             isChristmasActive
               ? "border-[#d4af37]/50 bg-gradient-to-r from-[#8b152a]/10 via-[#d4af37]/10 to-[#133a2a]/10 shadow-sm"
               : "border-border bg-muted/20"
@@ -238,7 +238,7 @@ export function ThemeCustomizer({
                 key={t.value}
                 type="button"
                 variant="outline"
-                className={`w-full justify-start gap-2 transition-all ${
+                className={`w-full justify-start gap-2 transition-colors ${
                   activeColor === t.value
                     ? "border-primary ring-2 ring-primary/20 font-semibold"
                     : "hover:border-primary/50"

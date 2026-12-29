@@ -288,6 +288,85 @@ export default async function proxy(request: NextRequest) {
     return applyAttributionCookies(NextResponse.redirect(redirectUrl, 308));
   }
 
+  // Eliminate Googlebot 307->404 chains by permanently redirecting legacy/unprefixed URLs in a single 308 hop
+  const lowerNormPath = normalizedPath.toLowerCase();
+  const singleHopLegacyRedirect = ((): string | null => {
+    // Strip optional valid locale prefix to evaluate legacy patterns consistently
+    const localePrefixMatch = lowerNormPath.match(
+      /^\/(en|ru|es|fr|de|ro)(\/.*)?$/,
+    );
+    const activeLoc = localePrefixMatch ? localePrefixMatch[1] : "en";
+    const subPath = localePrefixMatch
+      ? localePrefixMatch[2] || ""
+      : lowerNormPath;
+
+    if (subPath === "/home") return `/${activeLoc}`;
+    if (subPath === "/pricing" || subPath === "/booking") {
+      return `/${activeLoc}/packages`;
+    }
+    if (subPath === "/legal" || subPath.startsWith("/legal/")) {
+      return `/${activeLoc}/privacy`;
+    }
+    if (subPath === "/my-account" || subPath.startsWith("/my-account/")) {
+      return `/${activeLoc}/account/login`;
+    }
+    if (
+      subPath === "/capturing-the-charm-top-istanbul-photo-spots" ||
+      subPath === "/photo-spots"
+    ) {
+      return `/${activeLoc}/locations`;
+    }
+    if (subPath.startsWith("/photo-spots/")) {
+      const rest = normalizedPath.slice(
+        (localePrefixMatch ? activeLoc.length + 1 : 0) + "/photo-spots/".length,
+      );
+      return `/${activeLoc}/locations/${rest}`;
+    }
+    if (
+      subPath === "/package-category" ||
+      subPath.startsWith("/package-category/")
+    ) {
+      return `/${activeLoc}/packages`;
+    }
+    if (subPath.startsWith("/package/")) {
+      const rest = normalizedPath.slice(
+        (localePrefixMatch ? activeLoc.length + 1 : 0) + "/package/".length,
+      );
+      return `/${activeLoc}/packages/${rest}`;
+    }
+    // Truncated Spanish legacy URLs observed in crawler logs
+    if (lowerNormPath === "/es/paquetes/sesi") return "/es/paquetes";
+    if (lowerNormPath === "/es/blog/c") return "/es/blog";
+
+    // Unprefixed core paths -> permanent 308 to /en/... (instead of next-intl 307 temporary redirect)
+    if (!localePrefixMatch) {
+      if (
+        subPath === "/packages" ||
+        subPath.startsWith("/packages/") ||
+        subPath === "/locations" ||
+        subPath.startsWith("/locations/") ||
+        subPath === "/blog" ||
+        subPath.startsWith("/blog/") ||
+        subPath === "/about" ||
+        subPath === "/contact" ||
+        subPath === "/privacy" ||
+        subPath === "/checkout"
+      ) {
+        return `/en${normalizedPath}`;
+      }
+    }
+
+    return null;
+  })();
+
+  if (singleHopLegacyRedirect && singleHopLegacyRedirect !== normalizedPath) {
+    const redirectUrl = new URL(
+      `${encodeURI(singleHopLegacyRedirect)}${request.nextUrl.search}`,
+      request.url,
+    );
+    return applyAttributionCookies(NextResponse.redirect(redirectUrl, 308));
+  }
+
   const response = intlMiddleware(request);
   const localeSegment = pathname.split("/")[1]?.toLowerCase();
   if (

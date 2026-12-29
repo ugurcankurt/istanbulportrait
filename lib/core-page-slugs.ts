@@ -179,12 +179,26 @@ export const LEGACY_PACKAGE_SLUG_ALIASES: Record<string, string> = {
   "rooftop-photoshoot": "private-rooftop-photoshoot-with-bosphorus-views",
   "istanbul-rooftop-photoshoot-bosphorus":
     "private-rooftop-photoshoot-with-bosphorus-views",
+  "privates-rooftop-fotoshooting-mit-bosporus-blick":
+    "private-rooftop-photoshoot-with-bosphorus-views",
+  "sesión-de-fotos-privada-en-azotea-con-vistas-al-bósforo":
+    "private-rooftop-photoshoot-with-bosphorus-views",
+  "séance-photo-robe-volante-sur-toit": "flying-dress-rooftop-photoshoot",
+  "ortakoy-couple-photoshoot-pkg_1739531032381":
+    "romantic-couple-photoshoot-in-ortakoy-istanbul",
+  "sesión-de-fotos-romántica-para-parejas-en-ortaköy-estambul":
+    "romantic-couple-photoshoot-in-ortakoy-istanbul",
   "romantic-couple-photoshoot-in-ortakoy-istanbul":
     "romantic-couple-photoshoot-in-ortakoy-istanbul",
   "family-photoshoot-in-ortakoy-istanbul":
     "family-photoshoot-in-ortakoy-istanbul-fun-timeless-portraits",
   "istanbul-fashion-photoshoot":
     "istanbul-fashion-influencer-photoshoot-street-style-content-creation",
+  "2_hour_photoshoot":
+    "2-location-istanbul-couple-photoshoot-hagia-sophia-ortakoy",
+  vacation_of_istanbul: "private-photoshoot-in-old-town-iconic-landmarks",
+  surprise_proposal_photoshoot_in_istanbul:
+    "surprise-rooftop-marriage-proposal-in-istanbul",
 };
 
 /**
@@ -197,6 +211,8 @@ export const LEGACY_BLOG_SLUG_REDIRECTS: Record<
 > = {
   en: {
     "istanbul-rooftop-photoshoot": "istanbul-rooftop-photoshoot-guide",
+    "capture-the-magic-what-flying-dress-rooftop-photo-shoots-in-istanbul-truly-offer":
+      "istanbul-flying-dress-photoshoot",
   },
 };
 

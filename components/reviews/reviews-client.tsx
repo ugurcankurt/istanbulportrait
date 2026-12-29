@@ -38,10 +38,15 @@ export function ReviewsClient({
     };
 
     return (
-      <div className="flex items-center space-x-0.5">
+      <div
+        className="flex items-center space-x-0.5"
+        role="img"
+        aria-label={`${rating} out of 5 stars`}
+      >
         {[1, 2, 3, 4, 5].map((star) => (
           <Star
             key={star}
+            aria-hidden="true"
             className={`${sizeClasses[size]} ${
               star <= rating
                 ? "fill-primary text-primary"
@@ -114,6 +119,7 @@ export function ReviewsClient({
                                   alt={review.author.name}
                                   width={44}
                                   height={44}
+                                  unoptimized
                                   className="rounded-full object-cover"
                                 />
                               ) : (
@@ -148,7 +154,10 @@ export function ReviewsClient({
                           </div>
 
                           {/* Quote Icon */}
-                          <Quote className="w-5 h-5 text-primary/25 shrink-0 mt-1" />
+                          <Quote
+                            aria-hidden="true"
+                            className="w-5 h-5 text-primary/25 shrink-0 mt-1"
+                          />
                         </div>
                       </CardHeader>
 

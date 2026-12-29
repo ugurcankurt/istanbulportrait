@@ -1,5 +1,8 @@
 import type { SiteSettings } from "./settings-service";
-import { generateNativeSlug } from "./slug-generator";
+import {
+  generateNativeSlug,
+  resolveEntityLocalizedSlug,
+} from "./slug-generator";
 
 const SUPABASE_PUBLIC_STORAGE_PREFIX =
   "https://xfntnamwfnqjgqmyxwfz.supabase.co/storage/v1/object/public";
@@ -169,6 +172,29 @@ export function getBaseUrl(overrideUrl?: string | null) {
 /**
  * Maps internal locale codes to BCP 47 / Google Search Central hreflang codes.
  */
+export const MIN_INDEXABLE_BLOG_WORDS = 450;
+
+/**
+ * Prevents thin non-English stub translations (<450 words) from entering XML sitemaps,
+ * hreflang clusters, or Google's index where they can trigger site-wide Helpful Content suppression.
+ * English pillar posts and any translation >= 450 words are always indexable.
+ */
+export function isIndexableBlogTranslation(
+  locale: string,
+  content?: string | null,
+): boolean {
+  if (locale === "en") return true;
+  if (!content) return false;
+  const plain = content
+    .replace(/<[^>]*>/g, " ")
+    .replace(/!\[[^\]]*\]\([^)]+\)/g, " ")
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/[#*_`>~|-]/g, " ")
+    .trim();
+  if (!plain) return false;
+  return plain.split(/\s+/).length >= MIN_INDEXABLE_BLOG_WORDS;
+}
+
 export function toHreflangCode(locale: string): string {
   return locale;
 }
@@ -692,10 +718,7 @@ export function buildLocalBusinessSchema(
           : "";
         const pkgCover = pkg.cover_image || pkg.gallery_images?.[0];
         const pkgImageUrl = resolveSchemaImage(pkgCover);
-        const localPkgTitle = pkg.title?.[locale || "en"];
-        const pkgSeg = localPkgTitle
-          ? generateNativeSlug(localPkgTitle) || pkg.slug
-          : pkg.slug;
+        const pkgSeg = resolveEntityLocalizedSlug(pkg, locale || "en");
         const pkgUrl = encodeURI(
           `${baseUrl}/${locale || "en"}/${parentSeg}/${pkgSeg}`,
         );

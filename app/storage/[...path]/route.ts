@@ -80,7 +80,21 @@ async function proxyStorageRequest(
     }
 
     if (!upstreamRes.ok && upstreamRes.status !== 206) {
-      return new NextResponse(null, { status: upstreamRes.status });
+      // Supabase Storage returns HTTP 400 for missing objects ("not_found").
+      // Map 400/404 to a proper 404 Not Found with short CDN caching so crawlers
+      // and /_next/image stop receiving 400 Bad Request errors.
+      const mappedStatus =
+        upstreamRes.status === 400 || upstreamRes.status === 404
+          ? 404
+          : upstreamRes.status;
+      return new NextResponse(null, {
+        status: mappedStatus,
+        headers: {
+          "Cache-Control":
+            mappedStatus === 404 ? "public, max-age=300" : "no-store",
+          "X-Content-Type-Options": "nosniff",
+        },
+      });
     }
 
     const headers = new Headers();

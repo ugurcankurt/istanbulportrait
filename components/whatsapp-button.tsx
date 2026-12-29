@@ -227,24 +227,16 @@ export function WhatsAppButton({
       >
         <div
           className={cn(
-            "relative flex items-center justify-center shadow-[var(--shadow-md)] transition-[width,height,background-color,border-radius] duration-300 motion-reduce:transition-none overflow-hidden",
+            "relative flex items-center justify-center shadow-[var(--shadow-md)] transition-[transform,background-color,border-radius] duration-300 motion-reduce:transition-none overflow-hidden w-14 h-14",
             "bg-whatsapp hover:bg-whatsapp/90 text-white ring-1 ring-black/10",
-            mounted && isMobile
-              ? isMinimized
-                ? "w-12 h-[60px] rounded-l-2xl rounded-r-none"
-                : "w-14 h-14 rounded-full"
-              : "w-14 h-14 rounded-full",
+            mounted && isMobile && isMinimized
+              ? "rounded-l-2xl rounded-r-none translate-x-1.5"
+              : "rounded-full",
           )}
         >
           <WhatsAppIcon
-            className={cn(
-              "text-white z-10",
-              mounted && isMobile
-                ? isMinimized
-                  ? "w-6 h-6"
-                  : "w-7 h-7"
-                : "w-7 h-7",
-            )}
+            aria-hidden="true"
+            className="text-white z-10 w-7 h-7"
           />
         </div>
       </a>

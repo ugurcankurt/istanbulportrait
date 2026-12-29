@@ -229,7 +229,7 @@ export const pagesContentService = {
       }));
     },
     ["pages", "all-pages"],
-    { tags: ["pages"], revalidate: 60 },
+    { tags: ["pages"], revalidate: 3600 },
   ),
 
   /**
@@ -252,7 +252,7 @@ export const pagesContentService = {
       return data as PageDB;
     },
     ["pages", "page-by-id"],
-    { tags: ["pages"], revalidate: 60 },
+    { tags: ["pages"], revalidate: 3600 },
   ),
 
   /**

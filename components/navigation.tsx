@@ -476,7 +476,7 @@ export function Navigation({ dynamicNavData = {}, settings }: NavigationProps) {
                 </div>
 
                 {/* Mobile Social Links */}
-                <div className="mt-auto pt-5 flex justify-center space-x-5 rtl:space-x-reverse border-t border-border/60">
+                <div className="mt-auto pt-5 flex justify-center gap-2 border-t border-border/60">
                   <a
                     href={
                       normalizeSocialUrl(settings?.instagram_url) ||
@@ -484,10 +484,10 @@ export function Navigation({ dynamicNavData = {}, settings }: NavigationProps) {
                     }
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-muted-foreground hover:text-foreground transition-colors"
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                     aria-label="Instagram (@istanbulportrait)"
                   >
-                    <Instagram className="h-5 w-5" />
+                    <Instagram className="h-5 w-5" aria-hidden="true" />
                   </a>
                   <a
                     href={
@@ -496,29 +496,29 @@ export function Navigation({ dynamicNavData = {}, settings }: NavigationProps) {
                     }
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-muted-foreground hover:text-foreground transition-colors"
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                     aria-label="Facebook (istanbulportrait)"
                   >
-                    <Facebook className="h-5 w-5" />
+                    <Facebook className="h-5 w-5" aria-hidden="true" />
                   </a>
                   <a
                     href={GOOGLE_BUSINESS_PROFILE_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-muted-foreground hover:text-foreground transition-colors"
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                     aria-label="Google Business Profile (Istanbul Portrait)"
                   >
-                    <Google className="h-5 w-5" />
+                    <Google className="h-5 w-5" aria-hidden="true" />
                   </a>
                   {settings?.whatsapp_number && (
                     <a
                       href={`https://wa.me/${settings.whatsapp_number.replace(/[^\d]/g, "")}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-muted-foreground hover:text-whatsapp transition-colors"
+                      className="inline-flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground hover:text-whatsapp hover:bg-muted/60 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                       aria-label="WhatsApp"
                     >
-                      <WhatsApp className="h-5 w-5" />
+                      <WhatsApp className="h-5 w-5" aria-hidden="true" />
                     </a>
                   )}
                 </div>

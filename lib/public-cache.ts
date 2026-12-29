@@ -8,19 +8,19 @@ import { supabaseAdmin } from "@/lib/supabase";
 const fetchActivePackagesCached = unstable_cache(
   async () => packagesService.getActivePackages(),
   ["active-packages"],
-  { tags: ["packages"], revalidate: 60 },
+  { tags: ["packages"], revalidate: 3600 },
 );
 
 const fetchActiveDiscountsCached = unstable_cache(
   async () => discountService.getActiveDiscounts(),
   ["active-discounts"],
-  { tags: ["discounts"], revalidate: 60 },
+  { tags: ["discounts"], revalidate: 3600 },
 );
 
 const fetchTimeSurchargesCached = unstable_cache(
   async () => availabilityService.getTimeSurcharges(),
   ["time-surcharges"],
-  { tags: ["availability"], revalidate: 60 },
+  { tags: ["availability"], revalidate: 3600 },
 );
 
 const fetchCompletedBookingsCountCached = unstable_cache(
@@ -43,7 +43,7 @@ const fetchCompletedBookingsCountCached = unstable_cache(
     }
   },
   ["completed-bookings-count"],
-  { tags: ["bookings-stats"], revalidate: 60 },
+  { tags: ["bookings-stats"], revalidate: 3600 },
 );
 
 /**

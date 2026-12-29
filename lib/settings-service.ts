@@ -381,7 +381,7 @@ export const settingsService = {
       }
     },
     ["site-settings"],
-    { tags: ["site-settings"], revalidate: 60 },
+    { tags: ["site-settings"], revalidate: 3600 },
   ),
 
   /**

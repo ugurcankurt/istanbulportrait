@@ -178,9 +178,9 @@ export function InstagramFeed({ header, instagramUrl }: InstagramFeedProps) {
                       src={posterSrc}
                       alt={postAlt}
                       fill
+                      unoptimized
                       className="object-cover transition-transform duration-300 ease-out motion-safe:group-hover:scale-[1.04]"
                       sizes="(max-width: 639px) 48vw, (max-width: 1023px) 31vw, 16vw"
-                      quality={70}
                       loading="lazy"
                     />
                   )}

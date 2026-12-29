@@ -249,6 +249,7 @@ export function PackageReviews({
                               alt={review.author.name}
                               width={44}
                               height={44}
+                              unoptimized
                               className="object-cover w-full h-full"
                             />
                           ) : (
