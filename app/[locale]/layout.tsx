@@ -4,6 +4,7 @@ import {
   Fraunces,
   Geist_Mono,
   Lora,
+  Manrope,
   Plus_Jakarta_Sans,
 } from "next/font/google";
 import Script from "next/script";
@@ -99,6 +100,13 @@ const fontSans = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
   subsets: ["latin", "latin-ext"],
   display: "swap",
+});
+
+const fontSansCyrillic = Manrope({
+  variable: "--font-manrope-cyrillic",
+  subsets: ["cyrillic"],
+  display: "swap",
+  preload: false,
 });
 
 const geistMono = Geist_Mono({
@@ -273,7 +281,7 @@ export default async function LocaleLayout({
       lang={locale}
       dir="ltr"
       data-scroll-behavior="smooth"
-      className={`${fontSans.variable} ${fontHeading.variable} ${fontHeadingCyrillic.variable} ${geistMono.variable} theme-${settings.theme_color || "bronze"}`}
+      className={`${fontSans.variable} ${fontSansCyrillic.variable} ${fontHeading.variable} ${fontHeadingCyrillic.variable} ${geistMono.variable} theme-${settings.theme_color || "bronze"}`}
       suppressHydrationWarning
     >
       <head>
@@ -415,13 +423,13 @@ export default async function LocaleLayout({
                         <YandexMetrica
                           id={settings.yandex_metrica_id || undefined}
                         />
+                        {/* GetYourGuide Partner Analytics — consent-gated */}
+                        <Script
+                          src="https://widget.getyourguide.com/dist/pa.umd.production.min.js"
+                          strategy="afterInteractive"
+                          data-gyg-partner-id="S6XXHTA"
+                        />
                       </ConsentGate>
-                      {/* GetYourGuide Analytics */}
-                      <Script
-                        src="https://widget.getyourguide.com/dist/pa.umd.production.min.js"
-                        strategy="afterInteractive"
-                        data-gyg-partner-id="S6XXHTA"
-                      />
                     </InteractionLoader>
 
                     <CoreWebVitals />

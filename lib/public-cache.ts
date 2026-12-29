@@ -1,9 +1,19 @@
 import { revalidateTag, unstable_cache } from "next/cache";
 import { cache } from "react";
+import { addonsService } from "@/lib/addons-service";
 import { availabilityService } from "@/lib/availability-service";
 import { discountService } from "@/lib/discount-service";
 import { packagesService } from "@/lib/packages-service";
 import { supabaseAdmin } from "@/lib/supabase";
+
+const fetchActiveAddonsCached = unstable_cache(
+  async () => {
+    const allAddons = await addonsService.getAllAddonsAdmin();
+    return (allAddons || []).filter((addon) => addon.is_active);
+  },
+  ["active-addons"],
+  { tags: ["addons"], revalidate: 3600 },
+);
 
 const fetchActivePackagesCached = unstable_cache(
   async () => packagesService.getActivePackages(),
@@ -50,6 +60,7 @@ const fetchCompletedBookingsCountCached = unstable_cache(
  * Server-only request-deduped + cross-request cached fetchers aligned with 60s ISR.
  * Kept isolated from client-imported service files so `next/cache` never enters client bundles.
  */
+export const getCachedActiveAddons = cache(() => fetchActiveAddonsCached());
 export const getCachedActivePackages = cache(() => fetchActivePackagesCached());
 export const getCachedActiveDiscounts = cache(() =>
   fetchActiveDiscountsCached(),

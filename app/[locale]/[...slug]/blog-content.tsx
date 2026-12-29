@@ -43,7 +43,7 @@ export async function BlogPageContent({
 
   const { posts, pagination } = await getPublishedBlogPosts({
     page,
-    limit: 24,
+    limit: 100,
     locale,
     sort_by: "published_at",
     sort_order: "desc",

@@ -230,7 +230,7 @@ export async function BlogDetailPageContent({
             {post.featured_image && (
               <div className="relative aspect-[16/9] lg:aspect-[16/7] w-full rounded-2xl overflow-hidden shadow-[var(--shadow-md)] border border-border/75 bg-muted img-frame">
                 <Image
-                  src={post.featured_image}
+                  src={toStorageProxyPath(post.featured_image)}
                   alt={post.translation.title}
                   fill
                   preload
@@ -276,6 +276,9 @@ export async function BlogDetailPageContent({
                             : src
                         }
                         alt={alt || ""}
+                        width={1200}
+                        height={800}
+                        className="w-full h-auto"
                         loading="lazy"
                         decoding="async"
                       />

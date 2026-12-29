@@ -82,6 +82,12 @@ export const LEGACY_CORE_PAGE_SLUGS: Record<string, string[]> = {
   locations: [
     "locations",
     "destinations",
+    "destinos",
+    "destinații",
+    "destinatii",
+    "standorte",
+    "reiseziele",
+    "направления",
     "spots",
     "photography-locations",
     "photoshoot-locations",

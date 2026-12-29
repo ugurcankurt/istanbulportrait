@@ -40,8 +40,7 @@ export function WebMCPProvider() {
             },
             locale: {
               type: "string",
-              description:
-                "Two-letter language code (en, tr, ar, ru, es, zh, fr, de, ro)",
+              description: "Two-letter language code (en, ru, es, fr, de, ro)",
             },
           },
           additionalProperties: false,
@@ -85,7 +84,7 @@ export function WebMCPProvider() {
             packageId: {
               type: "string",
               description:
-                "Package slug identifier (for example: essential, premium, luxury, rooftop)",
+                "Package slug identifier (for example: flying-dress-rooftop-photoshoot, private-rooftop-photoshoot-with-bosphorus-views, romantic-couple-photoshoot-in-ortakoy-istanbul)",
             },
           },
           required: ["date", "packageId"],
@@ -114,7 +113,7 @@ export function WebMCPProvider() {
             packageId: {
               type: "string",
               description:
-                "Package slug identifier (for example: essential, premium, luxury, rooftop)",
+                "Package slug identifier (for example: flying-dress-rooftop-photoshoot, private-rooftop-photoshoot-with-bosphorus-views, romantic-couple-photoshoot-in-ortakoy-istanbul)",
             },
             bookingDate: {
               type: "string",
@@ -158,8 +157,7 @@ export function WebMCPProvider() {
             },
             locale: {
               type: "string",
-              description:
-                "Two-letter language code (en, tr, ar, ru, es, zh, fr, de, ro)",
+              description: "Two-letter language code (en, ru, es, fr, de, ro)",
             },
           },
           required: [

@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { FestiveHeroBokeh } from "@/components/festive-hero-bokeh";
 import { HeroClientWrapper } from "@/components/hero-client-wrapper";
 import type { DiscountDB } from "@/lib/discount-service";
+import { toStorageProxyPath } from "@/lib/seo-utils";
 
 const HERO_TRUST_COPY: Record<
   string,
@@ -77,7 +78,7 @@ export async function HeroSection({
       <div className="relative h-[36dvh] min-h-[240px] w-full shrink-0 sm:absolute sm:inset-0 sm:h-full z-0">
         {backgroundImage && (
           <Image
-            src={backgroundImage}
+            src={toStorageProxyPath(backgroundImage)}
             alt={title || "Professional Istanbul photographer"}
             fill
             className="object-cover object-[center_58%] sm:object-[center_62%]"

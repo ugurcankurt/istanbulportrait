@@ -613,11 +613,15 @@ export async function generateMetadata(props: {
       !currentPath && !isDetailNoIndex && dbPage.slug === "blog"
         ? getAlternatesFn("en")
         : null;
+    const canonicalParentSeg =
+      pagesContentService.getCorePageSegment(dbPage, params.locale) || rootSlug;
     const detailCanonical = currentPath
       ? encodeURI(`${baseUrl}/${params.locale}${currentPath}`)
       : fallbackEnPath
         ? encodeURI(`${baseUrl}/en${fallbackEnPath}`)
-        : encodeURI(`${baseUrl}/${params.locale}/${rootSlug}/${childSlug}`);
+        : encodeURI(
+            `${baseUrl}/${params.locale}/${canonicalParentSeg}/${childSlug}`,
+          );
 
     return {
       title: { absolute: formattedTitle },
@@ -709,16 +713,20 @@ export default async function GenericCorePage(props: {
     let resolvable = true;
 
     if (slugArray.length === 2) {
+      let decodedChild = slugArray[1];
+      try {
+        decodedChild = decodeURIComponent(slugArray[1]).trim();
+      } catch {}
       let expectedChild = normalize(slugArray[1]);
       if (dbPage.slug === "packages") {
-        const pkg = await packagesService.getPackageBySlug(slugArray[1]);
+        const pkg = await packagesService.getPackageBySlug(decodedChild);
         if (pkg) {
           expectedChild = resolveEntityLocalizedSlug(pkg, params.locale);
         } else {
           resolvable = false;
         }
       } else if (dbPage.slug === "locations") {
-        const loc = await locationsService.getLocationBySlug(slugArray[1]);
+        const loc = await locationsService.getLocationBySlug(decodedChild);
         if (loc) {
           expectedChild = resolveEntityLocalizedSlug(loc, params.locale);
         } else {
@@ -732,7 +740,7 @@ export default async function GenericCorePage(props: {
         } else {
           const { getBlogPostBySlug } = await import("@/lib/blog/blog-service");
           const post = await getBlogPostBySlug(
-            slugArray[1],
+            decodedChild,
             // biome-ignore lint/suspicious/noExplicitAny: Dynamic data
             params.locale as any,
           );

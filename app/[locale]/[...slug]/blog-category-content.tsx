@@ -79,7 +79,7 @@ export async function BlogCategoryContent({
 
   const { posts, pagination } = await getPublishedBlogPosts({
     page,
-    limit: 24,
+    limit: 100,
     locale,
     category_id: categoryId,
     tag_id: tagId,

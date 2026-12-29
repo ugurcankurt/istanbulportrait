@@ -18,7 +18,7 @@ import { useCurrency } from "@/contexts/currency-context";
 import type { DiscountDB } from "@/lib/discount-service";
 import { extractPhotosCount } from "@/lib/features-parser";
 import { calculateDiscountedPrice } from "@/lib/pricing";
-import { generateNativeSlug } from "@/lib/slug-generator";
+import { resolveEntityLocalizedSlug } from "@/lib/slug-generator";
 import { cn } from "@/lib/utils";
 import type { PackageId } from "@/lib/validations";
 import { usePackagesStore } from "@/stores/packages-store";
@@ -164,9 +164,7 @@ export function ResumeViewingCard({
               const locPhotos = extractPhotosCount(locFeatures);
               const packageImage = packageDb.cover_image || "";
 
-              const nativeSlug = packageDb.title[locale]
-                ? generateNativeSlug(packageDb.title[locale]) || packageDb.slug
-                : packageDb.slug;
+              const nativeSlug = resolveEntityLocalizedSlug(packageDb, locale);
 
               return (
                 <CarouselItem

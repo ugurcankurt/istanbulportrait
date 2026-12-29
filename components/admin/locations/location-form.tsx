@@ -362,8 +362,21 @@ export function LocationForm({ initialData }: LocationFormProps) {
     try {
       toast.loading("Saving location...", { id: "save-loc" });
 
+      // Preserve existing immutable localized_slugs; only backfill missing locales
+      const existingLocalizedSlugs: Record<string, string> = {
+        ...(initialData?.localized_slugs || {}),
+      };
+      for (const loc of ["en", "de", "es", "fr", "ro", "ru"]) {
+        if (!existingLocalizedSlugs[loc]) {
+          const locTitle = data.title?.[loc];
+          existingLocalizedSlugs[loc] =
+            (locTitle && generateNativeSlug(locTitle)) || data.slug;
+        }
+      }
+
       const payload: Partial<LocationDB> = {
         slug: data.slug,
+        localized_slugs: existingLocalizedSlugs,
         is_active: data.is_active,
         sort_order: parseInt(data.sort_order, 10),
         cover_image: data.cover_image,

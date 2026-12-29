@@ -12,12 +12,12 @@ interface MultilingualCookieConsentProps {
 }
 
 const PRIVACY_FALLBACKS: Record<string, string> = {
-  en: "privacy-policy",
-  ro: "politica-de-confidențialitate",
-  de: "datenschutzerklärung",
-  fr: "politique-de-confidentialité",
-  es: "política-de-privacidad",
-  ru: "политика-конфиденциальности",
+  en: "privacy",
+  ro: "confidentialitate",
+  de: "datenschutz",
+  fr: "confidentialite",
+  es: "privacidad",
+  ru: "конфиденциальность",
 };
 
 export function MultilingualCookieConsent({
@@ -64,15 +64,12 @@ export function MultilingualCookieConsent({
   }, [consent, isLoading]);
 
   const handleAcceptAll = async () => {
-    console.log("Accept All clicked. Starting processes...");
-
-    // Update Facebook Pixel consent
+    // Update Facebook Pixel & Google Analytics consent
     FacebookPixelConsentUpdate(true);
     GoogleAnalyticsConsentUpdate(true);
 
     // Finally set consent (which might unmount component)
     await setConsent("accepted_all");
-    console.log("Consent set to accepted_all");
   };
 
   const handleAcceptEssential = async () => {

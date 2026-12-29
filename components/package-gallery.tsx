@@ -36,6 +36,7 @@ const VideoPlayer = ({
   poster,
   interactive = false,
   isActive = true,
+  preloadPoster = false,
 }: {
   url: string;
   title?: string;
@@ -43,10 +44,13 @@ const VideoPlayer = ({
   poster?: string;
   interactive?: boolean;
   isActive?: boolean;
+  preloadPoster?: boolean;
 }) => {
   const containerRef = React.useRef<HTMLDivElement>(null);
   const videoRef = React.useRef<HTMLVideoElement>(null);
   const [isVisible, setIsVisible] = React.useState(false);
+  const [isVideoReady, setIsVideoReady] = React.useState(false);
+  const [canMountEmbed, setCanMountEmbed] = React.useState(interactive);
 
   const embed = React.useMemo(() => {
     if (!url) return null;
@@ -121,6 +125,16 @@ const VideoPlayer = ({
 
   const shouldPlay = isVisible && isActive;
 
+  // Defer third-party iframe mounts (YouTube/Vimeo/Instagram) until browser is idle so LCP & INP stay fast
+  React.useEffect(() => {
+    if (interactive || !shouldPlay || embed?.type === "mp4") {
+      if (interactive) setCanMountEmbed(true);
+      return;
+    }
+    const timer = window.setTimeout(() => setCanMountEmbed(true), 1800);
+    return () => window.clearTimeout(timer);
+  }, [interactive, shouldPlay, embed?.type]);
+
   // Enforce muted + playsInline DOM properties and programmatic play() for iOS Safari / mobile Chrome
   React.useEffect(() => {
     const video = videoRef.current;
@@ -149,30 +163,46 @@ const VideoPlayer = ({
         ref={containerRef}
         className="absolute inset-0 w-full h-full overflow-hidden bg-muted"
       >
-        <video
-          ref={videoRef}
-          src={embed.src}
-          poster={poster}
-          autoPlay={shouldPlay}
-          loop
-          muted
-          playsInline
-          controls={interactive}
-          preload={shouldPlay ? "auto" : "metadata"}
-          onCanPlay={(e) => {
-            if (shouldPlay) {
+        {poster && (
+          <Image
+            src={poster}
+            alt={title}
+            fill
+            className={cn(
+              "pointer-events-none transition-opacity duration-300",
+              fit === "cover"
+                ? "object-cover object-center"
+                : "object-contain object-center",
+              isVideoReady ? "opacity-0" : "opacity-100",
+            )}
+            sizes="(max-width: 768px) 100vw, 50vw"
+            preload={preloadPoster}
+          />
+        )}
+        {shouldPlay && (
+          <video
+            ref={videoRef}
+            src={embed.src}
+            autoPlay
+            loop
+            muted
+            playsInline
+            controls={interactive}
+            preload="metadata"
+            onPlaying={() => setIsVideoReady(true)}
+            onCanPlay={(e) => {
               const v = e.currentTarget;
               v.muted = true;
               v.play().catch(() => {});
-            }
-          }}
-          className={cn(
-            "absolute inset-0 w-full h-full",
-            fit === "cover"
-              ? "object-cover object-center"
-              : "object-contain object-center",
-          )}
-        />
+            }}
+            className={cn(
+              "absolute inset-0 w-full h-full",
+              fit === "cover"
+                ? "object-cover object-center"
+                : "object-contain object-center",
+            )}
+          />
+        )}
       </div>
     );
   }
@@ -192,10 +222,10 @@ const VideoPlayer = ({
             fit === "cover" ? "object-cover" : "object-contain",
           )}
           sizes="(max-width: 768px) 100vw, 50vw"
-          preload
+          preload={preloadPoster}
         />
       )}
-      {shouldPlay && (
+      {shouldPlay && canMountEmbed && (
         <div
           className={cn(
             "absolute inset-0 z-10 w-full h-full origin-center",
@@ -347,7 +377,7 @@ export function PackageGallery({
                         : undefined,
                   }}
                   sizes="100vw"
-                  preload={!videoUrl && index === 0}
+                  loading={index === 0 ? "eager" : "lazy"}
                 />
               </button>
             ))}
@@ -455,6 +485,7 @@ export function PackageGallery({
                 title={alt}
                 poster={images[0]}
                 isActive={!isOpen}
+                preloadPoster
               />
               <button
                 type="button"

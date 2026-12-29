@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { type NextRequest, NextResponse } from "next/server";
 import createMiddleware from "next-intl/middleware";
 import { routing } from "./i18n/routing";
+import { CORE_PAGE_LOCALIZED_SLUGS } from "./lib/core-page-slugs";
 
 const intlMiddleware = createMiddleware(routing);
 
@@ -123,7 +124,20 @@ export default async function proxy(request: NextRequest) {
   }
 
   // Capture Google Ads & Facebook attribution parameters as 1st-party HTTP cookies (90 days, Safari ITP safe)
+  // Respect Consent Mode v2 / GDPR: only persist marketing cookies when user has explicitly accepted all cookies
+  const hasMarketingConsent = (() => {
+    const raw = request.cookies.get("user_consent")?.value;
+    if (!raw) return false;
+    try {
+      const parsed = JSON.parse(raw);
+      return parsed?.consent === "accepted_all";
+    } catch {
+      return false;
+    }
+  })();
+
   const applyAttributionCookies = (res: NextResponse) => {
+    if (!hasMarketingConsent) return res;
     const searchParams = request.nextUrl.searchParams;
     const fbclid = searchParams.get("fbclid");
     const gclid = searchParams.get("gclid");
@@ -288,8 +302,31 @@ export default async function proxy(request: NextRequest) {
     return applyAttributionCookies(NextResponse.redirect(redirectUrl, 308));
   }
 
+  // Return 410 Gone for sunset Print Shop URLs so Google removes them cleanly without crawl waste
+  const decodedNormPath = (() => {
+    try {
+      return decodeURIComponent(normalizedPath).toLowerCase();
+    } catch {
+      return normalizedPath.toLowerCase();
+    }
+  })();
+
+  const sunsetPrintMatch = decodedNormPath.match(
+    /^(?:\/(?:en|ru|es|fr|de|ro))?\/(prints|printuri|pechat|печать|drucke|impresiones|impressions)(?:\/.*)?$/,
+  );
+  if (sunsetPrintMatch) {
+    return new NextResponse("Gone", {
+      status: 410,
+      headers: {
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Robots-Tag": "noindex, nofollow",
+        "Cache-Control": "public, max-age=86400, s-maxage=86400",
+      },
+    });
+  }
+
   // Eliminate Googlebot 307->404 chains by permanently redirecting legacy/unprefixed URLs in a single 308 hop
-  const lowerNormPath = normalizedPath.toLowerCase();
+  const lowerNormPath = decodedNormPath;
   const singleHopLegacyRedirect = ((): string | null => {
     // Strip optional valid locale prefix to evaluate legacy patterns consistently
     const localePrefixMatch = lowerNormPath.match(
@@ -299,40 +336,49 @@ export default async function proxy(request: NextRequest) {
     const subPath = localePrefixMatch
       ? localePrefixMatch[2] || ""
       : lowerNormPath;
+    const pkgSeg = CORE_PAGE_LOCALIZED_SLUGS.packages[activeLoc] || "packages";
+    const locSeg =
+      CORE_PAGE_LOCALIZED_SLUGS.locations[activeLoc] || "locations";
+    const privacySeg =
+      CORE_PAGE_LOCALIZED_SLUGS.privacy[activeLoc] || "privacy";
 
     if (subPath === "/home") return `/${activeLoc}`;
     if (subPath === "/pricing" || subPath === "/booking") {
-      return `/${activeLoc}/packages`;
+      return `/${activeLoc}/${pkgSeg}`;
     }
     if (subPath === "/legal" || subPath.startsWith("/legal/")) {
-      return `/${activeLoc}/privacy`;
+      return `/${activeLoc}/${privacySeg}`;
     }
     if (subPath === "/my-account" || subPath.startsWith("/my-account/")) {
       return `/${activeLoc}/account/login`;
     }
     if (
       subPath === "/capturing-the-charm-top-istanbul-photo-spots" ||
-      subPath === "/photo-spots"
+      subPath === "/photo-spots" ||
+      subPath === "/standorte" ||
+      subPath === "/reiseziele" ||
+      subPath === "/destinații" ||
+      subPath === "/destinatii" ||
+      subPath === "/направления" ||
+      subPath === "/destinos"
     ) {
-      return `/${activeLoc}/locations`;
+      return `/${activeLoc}/${locSeg}`;
     }
-    if (subPath.startsWith("/photo-spots/")) {
-      const rest = normalizedPath.slice(
-        (localePrefixMatch ? activeLoc.length + 1 : 0) + "/photo-spots/".length,
-      );
-      return `/${activeLoc}/locations/${rest}`;
+    const legacyLocPrefixMatch = subPath.match(
+      /^\/(photo-spots|standorte|reiseziele|destinații|destinatii|направления|destinos)\/(.+)$/,
+    );
+    if (legacyLocPrefixMatch) {
+      return `/${activeLoc}/${locSeg}/${legacyLocPrefixMatch[2]}`;
     }
     if (
       subPath === "/package-category" ||
       subPath.startsWith("/package-category/")
     ) {
-      return `/${activeLoc}/packages`;
+      return `/${activeLoc}/${pkgSeg}`;
     }
     if (subPath.startsWith("/package/")) {
-      const rest = normalizedPath.slice(
-        (localePrefixMatch ? activeLoc.length + 1 : 0) + "/package/".length,
-      );
-      return `/${activeLoc}/packages/${rest}`;
+      const rest = subPath.slice("/package/".length);
+      return `/${activeLoc}/${pkgSeg}/${rest}`;
     }
     // Truncated Spanish legacy URLs observed in crawler logs
     if (lowerNormPath === "/es/paquetes/sesi") return "/es/paquetes";
@@ -359,7 +405,10 @@ export default async function proxy(request: NextRequest) {
     return null;
   })();
 
-  if (singleHopLegacyRedirect && singleHopLegacyRedirect !== normalizedPath) {
+  if (
+    singleHopLegacyRedirect &&
+    singleHopLegacyRedirect.toLowerCase() !== decodedNormPath
+  ) {
     const redirectUrl = new URL(
       `${encodeURI(singleHopLegacyRedirect)}${request.nextUrl.search}`,
       request.url,

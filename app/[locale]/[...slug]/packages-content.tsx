@@ -679,7 +679,18 @@ export async function PackagesPageContent({
                         {row.locations}
                       </td>
                       <td className="px-5 sm:px-6 py-4 text-muted-foreground whitespace-nowrap">
-                        {row.photos > 0 ? `${row.photos}+` : "All edited"}
+                        {row.photos > 0
+                          ? `${row.photos}+`
+                          : (
+                              {
+                                en: "All edited",
+                                de: "Alle bearbeitet",
+                                fr: "Toutes retouchées",
+                                es: "Todas editadas",
+                                ru: "Все в обработке",
+                                ro: "Toate editate",
+                              } as Record<string, string>
+                            )[locale] || "All edited"}
                       </td>
                       <td className="px-5 sm:px-6 py-4 text-right whitespace-nowrap">
                         <span className="font-serif text-base sm:text-lg font-medium text-foreground">

@@ -5,7 +5,7 @@ import { calculateDiscountedPrice } from "@/lib/pricing";
 import { getCachedActiveDiscounts } from "@/lib/public-cache";
 import { getBaseUrl } from "@/lib/seo-utils";
 import { settingsService } from "@/lib/settings-service";
-import { generateNativeSlug } from "@/lib/slug-generator";
+import { resolveEntityLocalizedSlug } from "@/lib/slug-generator";
 
 export const revalidate = 3600;
 
@@ -58,9 +58,7 @@ export async function GET() {
 
   for (const pkg of activePackages) {
     const title = pkg.title?.en || pkg.slug;
-    const pkgSlug = pkg.title?.en
-      ? generateNativeSlug(pkg.title.en) || pkg.slug
-      : pkg.slug;
+    const pkgSlug = resolveEntityLocalizedSlug(pkg, "en");
     const duration = pkg.duration?.en || "1 Hour";
     const discounted = calculateDiscountedPrice(pkg.price, activeDiscounts);
     const effectivePrice = discounted.isDiscounted

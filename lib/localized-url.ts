@@ -1,7 +1,10 @@
 import { routing } from "@/i18n/routing";
 import { CORE_PAGE_LOCALIZED_SLUGS } from "@/lib/core-page-slugs";
 import { toHreflangCode } from "@/lib/seo-utils";
-import { generateNativeSlug } from "@/lib/slug-generator";
+import {
+  generateNativeSlug,
+  resolveEntityLocalizedSlug,
+} from "@/lib/slug-generator";
 
 type LocalePath = keyof typeof routing.pathnames;
 
@@ -116,12 +119,9 @@ export async function getPackageLocalizedPaths(
   const languages: Record<string, string> = {};
 
   routing.locales.forEach((l: string) => {
-    let localeSlug = slug;
-    if (activePackage?.title?.[l]) {
-      localeSlug = generateNativeSlug(activePackage.title[l]);
-    } else if (activePackage?.slug) {
-      localeSlug = activePackage.slug;
-    }
+    const localeSlug = activePackage
+      ? resolveEntityLocalizedSlug(activePackage, l)
+      : slug;
 
     const parentSlug =
       pagesContentService.getCorePageSegment(packagesPage || "packages", l) ||
@@ -140,12 +140,9 @@ export async function getPackageLocalizedPaths(
 
   return {
     canonical: (locale: string) => {
-      let localeSlug = slug;
-      if (activePackage?.title?.[locale]) {
-        localeSlug = generateNativeSlug(activePackage.title[locale]);
-      } else if (activePackage?.slug) {
-        localeSlug = activePackage.slug;
-      }
+      const localeSlug = activePackage
+        ? resolveEntityLocalizedSlug(activePackage, locale)
+        : slug;
 
       const parentSlug =
         pagesContentService.getCorePageSegment(
@@ -178,12 +175,9 @@ export async function getLocationLocalizedPaths(
   // Build language alternates for location with x-default
   const languages: Record<string, string> = {};
   routing.locales.forEach((l: string) => {
-    let localeSlug = slug;
-    if (activeLocation?.title?.[l]) {
-      localeSlug = generateNativeSlug(activeLocation.title[l]);
-    } else if (activeLocation?.slug) {
-      localeSlug = activeLocation.slug;
-    }
+    const localeSlug = activeLocation
+      ? resolveEntityLocalizedSlug(activeLocation, l)
+      : slug;
 
     const parentSlug =
       pagesContentService.getCorePageSegment(locationsPage || "locations", l) ||
@@ -205,12 +199,9 @@ export async function getLocationLocalizedPaths(
 
   return {
     canonical: (locale: string) => {
-      let localeSlug = slug;
-      if (activeLocation?.title?.[locale]) {
-        localeSlug = generateNativeSlug(activeLocation.title[locale]);
-      } else if (activeLocation?.slug) {
-        localeSlug = activeLocation.slug;
-      }
+      const localeSlug = activeLocation
+        ? resolveEntityLocalizedSlug(activeLocation, locale)
+        : slug;
 
       const parentSlug =
         pagesContentService.getCorePageSegment(

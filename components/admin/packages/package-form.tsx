@@ -435,9 +435,22 @@ export function PackageForm({
       const masterSlug =
         data.slug || generateNativeSlug(data.title.en || "unknown-package");
 
+      // Preserve existing immutable localized_slugs; only backfill missing locales
+      const existingLocalizedSlugs: Record<string, string> = {
+        ...(initialData?.localized_slugs || {}),
+      };
+      for (const loc of ["en", "de", "es", "fr", "ro", "ru"]) {
+        if (!existingLocalizedSlugs[loc]) {
+          const locTitle = data.title?.[loc];
+          existingLocalizedSlugs[loc] =
+            (locTitle && generateNativeSlug(locTitle)) || masterSlug;
+        }
+      }
+
       // Formatting payload
       const payload: any = {
         slug: masterSlug,
+        localized_slugs: existingLocalizedSlugs,
         price: Number(data.price),
         original_price: data.original_price
           ? Number(data.original_price)

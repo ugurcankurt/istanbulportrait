@@ -11,7 +11,7 @@ import {
   toStorageProxyPath,
 } from "@/lib/seo-utils";
 import { settingsService } from "@/lib/settings-service";
-import { generateNativeSlug } from "@/lib/slug-generator";
+import { resolveEntityLocalizedSlug } from "@/lib/slug-generator";
 
 export const dynamic = "force-dynamic";
 
@@ -118,9 +118,7 @@ export async function GET(request: Request) {
 
       const desc = pkg.description?.[locale] || pkg.description?.en || "";
       const cleanDesc = desc.replace(/<[^>]*>?/gm, "").trim();
-      const pkgTitleLoc = pkg.title?.[locale];
-      const pkgSeg =
-        (pkgTitleLoc && generateNativeSlug(pkgTitleLoc)) || pkg.slug;
+      const pkgSeg = resolveEntityLocalizedSlug(pkg, locale);
       const link = encodeURI(`${baseUrl}/${locale}/${parentSeg}/${pkgSeg}`);
 
       const rawImageUrl = cleanImage(
@@ -241,8 +239,7 @@ export async function GET(request: Request) {
     const videoUrl = cleanImage(pkg.video_url);
 
     // Create canonical language-specific URL
-    const pkgTitleLoc = pkg.title?.[locale];
-    const pkgSeg = (pkgTitleLoc && generateNativeSlug(pkgTitleLoc)) || pkg.slug;
+    const pkgSeg = resolveEntityLocalizedSlug(pkg, locale);
     const itemUrl = encodeURI(`${baseUrl}/${locale}/${parentSeg}/${pkgSeg}`);
 
     let finalBasePrice = pkg.price;

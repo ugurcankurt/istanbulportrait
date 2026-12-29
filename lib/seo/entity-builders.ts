@@ -7,7 +7,7 @@ import type { LocationDB } from "@/lib/locations-service";
 import type { PackageDB } from "@/lib/packages-service";
 import { getCorePageSegment, type PageDB } from "@/lib/pages-content-service";
 import { BRAND_PRESS_FEATURES, getBrandSocialProfiles } from "@/lib/seo-utils";
-import { generateNativeSlug } from "@/lib/slug-generator";
+import { resolveEntityLocalizedSlug } from "@/lib/slug-generator";
 import type { BlogPostWithAllTranslations } from "@/types/blog";
 
 const CORE_PAGE_DEFAULT_KEYPHRASES: Record<string, Record<string, string>> = {
@@ -138,7 +138,7 @@ export function buildDefaultSiteAuthor(
     worksFor: {
       name: "Istanbul Portrait",
       url: baseUrl,
-      logo: `${baseUrl}/logo.png`,
+      logo: `${baseUrl}/storage/pages/site-assets/istanbul-portrait-logo-dark.webp`,
     },
     publications: BRAND_PRESS_FEATURES.map((f) => ({
       title: f.headline,
@@ -302,7 +302,7 @@ export function buildPackageAnalysisInput(
   const secondaryKeyphrases = keywords.filter(
     (k) => k.toLowerCase() !== focusKeyphrase.toLowerCase(),
   );
-  const localSlug = generateNativeSlug(title) || pkg.slug;
+  const localSlug = resolveEntityLocalizedSlug(pkg, locale);
   const path = `/${locale}/${packagesParentSegment}/${localSlug}`;
   const canonicalUrl = `${baseUrl}${path}`;
 
@@ -371,7 +371,7 @@ export function buildLocationAnalysisInput(
   const tips = pickLocalizedArray(loc.photography_tips, locale);
   const focusKeyphrase =
     overrides?.focusKeyphrase?.trim() || `${title} photoshoot`.trim();
-  const localSlug = generateNativeSlug(title) || loc.slug;
+  const localSlug = resolveEntityLocalizedSlug(loc, locale);
   const path = `/${locale}/${locationsParentSegment}/${localSlug}`;
   const canonicalUrl = `${baseUrl}${path}`;
 

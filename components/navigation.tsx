@@ -242,7 +242,7 @@ export function Navigation({ dynamicNavData = {}, settings }: NavigationProps) {
           {/* Customer Portal Login */}
           <Link
             href={`/${locale}/account/login`}
-            prefetch={true}
+            prefetch={false}
             aria-label={t("myAccount") || "My Account"}
             className={cn(
               buttonVariants({ variant: "ghost", size: "sm" }),
@@ -465,6 +465,7 @@ export function Navigation({ dynamicNavData = {}, settings }: NavigationProps) {
                 <div className="mt-5 border-t border-border/60 pt-4">
                   <Link
                     href={`/${locale}/account/login`}
+                    prefetch={false}
                     className="flex items-center justify-center px-4 py-3.5 min-h-11 rounded-lg transition-colors duration-150 bg-secondary/70 hover:bg-secondary text-foreground active:scale-[0.98] motion-reduce:transform-none"
                     onClick={() => setIsOpen(false)}
                   >

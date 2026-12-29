@@ -8,7 +8,7 @@ import {
 } from "@/lib/public-cache";
 import { getBaseUrl } from "@/lib/seo-utils";
 import { settingsService } from "@/lib/settings-service";
-import { generateNativeSlug } from "@/lib/slug-generator";
+import { resolveEntityLocalizedSlug } from "@/lib/slug-generator";
 
 export const revalidate = 1800;
 
@@ -50,10 +50,7 @@ export async function GET(request: Request) {
         "";
       const duration = pkg.duration?.[locale] || pkg.duration?.en || "1 Hour";
       const features = pkg.features?.[locale] || pkg.features?.en || [];
-      const localizedTitle = pkg.title?.[locale];
-      const localizedSlug = localizedTitle
-        ? generateNativeSlug(localizedTitle) || pkg.slug
-        : pkg.slug;
+      const localizedSlug = resolveEntityLocalizedSlug(pkg, locale);
       const discounted = calculateDiscountedPrice(pkg.price, activeDiscounts);
       const effectivePrice = discounted.isDiscounted
         ? Number(discounted.price.toFixed(2))

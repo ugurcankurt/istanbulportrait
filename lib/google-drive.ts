@@ -201,12 +201,26 @@ export const trashDriveFolder = async (folderId: string) => {
   try {
     await drive.files.update({
       fileId: folderId,
+      supportsAllDrives: true,
       requestBody: {
         trashed: true,
       },
     });
     return true;
-  } catch (err) {
+  } catch (err: unknown) {
+    const status =
+      typeof err === "object" && err !== null
+        ? ((err as { status?: number; code?: number }).status ??
+          (err as { code?: number }).code)
+        : undefined;
+    // 403/404 occur when folder was already deleted or owned by an external Drive account;
+    // do not fail booking cancellation over an external Drive permission mismatch.
+    if (status === 403 || status === 404) {
+      console.warn(
+        `Google Drive trash skipped for folder ${folderId} (HTTP ${status})`,
+      );
+      return false;
+    }
     console.error("Google Drive trash folder error:", err);
     throw err;
   }

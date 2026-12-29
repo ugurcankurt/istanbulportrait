@@ -342,21 +342,33 @@ export async function POST(request: NextRequest) {
             nameParts.length > 1 ? nameParts.slice(1).join(" ") : undefined;
 
           if (audienceId) {
-            // Native SDK approach as strictly specified in v6+
+            // Native SDK approach as strictly specified in v6+ with 1 transient retry
+            const contactPayload = {
+              audienceId,
+              email: customerEmail,
+              firstName,
+              lastName,
+              unsubscribed: false,
+            };
             resend.contacts
-              .create({
-                audienceId: audienceId,
-                email: customerEmail,
-                firstName: firstName,
-                lastName: lastName,
-                unsubscribed: false,
-              })
-              .then(({ data, error }) => {
-                if (error) console.error("Resend Contacts SDK Error:", error);
-                else console.log("Resend Contact Added:", data);
+              .create(contactPayload)
+              .then(async ({ error }) => {
+                if (!error) return;
+                const retry = await resend.contacts
+                  .create(contactPayload)
+                  .catch(() => null);
+                if (!retry || retry.error) {
+                  console.warn(
+                    "Resend Contacts sync skipped after retry:",
+                    retry?.error?.message || error.message,
+                  );
+                }
               })
               .catch((err) => {
-                console.error("Resend Contacts SDK Exception:", err);
+                console.warn(
+                  "Resend Contacts SDK transient error:",
+                  err instanceof Error ? err.message : String(err),
+                );
               });
           } else {
             console.warn(

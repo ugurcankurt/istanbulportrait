@@ -1,9 +1,8 @@
 import { Suspense } from "react";
 import { CheckoutForm } from "@/components/checkout-form";
 import { Skeleton } from "@/components/ui/skeleton";
-import { addonsService } from "@/lib/addons-service";
-import { getLocalizedPaths } from "@/lib/localized-url";
 import {
+  getCachedActiveAddons,
   getCachedActiveDiscounts,
   getCachedActivePackages,
   getCachedTimeSurcharges,
@@ -19,6 +18,7 @@ export async function generateMetadata({
 
   const { getTranslations } = await import("next-intl/server");
   const { settingsService } = await import("@/lib/settings-service");
+  const { getLocalizedPaths } = await import("@/lib/localized-url");
   const [settings, t] = await Promise.all([
     settingsService.getSettings(),
     getTranslations({ locale, namespace: "checkout" }),
@@ -63,16 +63,19 @@ function CheckoutSkeleton() {
 }
 
 export default async function CheckoutPage() {
-  const [timeSurcharges, allAddons, activeDiscounts, activePackages, settings] =
-    await Promise.all([
-      getCachedTimeSurcharges(),
-      addonsService.getAllAddonsAdmin(),
-      getCachedActiveDiscounts(),
-      getCachedActivePackages(),
-      settingsService.getSettings(),
-    ]);
-
-  const activeAddons = (allAddons || []).filter((addon) => addon.is_active);
+  const [
+    timeSurcharges,
+    activeAddons,
+    activeDiscounts,
+    activePackages,
+    settings,
+  ] = await Promise.all([
+    getCachedTimeSurcharges(),
+    getCachedActiveAddons(),
+    getCachedActiveDiscounts(),
+    getCachedActivePackages(),
+    settingsService.getSettings(),
+  ]);
 
   return (
     <Suspense fallback={<CheckoutSkeleton />}>
