@@ -34,12 +34,18 @@ async function callGeminiJson(apiKey: string, prompt: string): Promise<string> {
   const preferredModel =
     process.env.GEMINI_INBOUND_MODEL ||
     process.env.GEMINI_MODEL ||
-    "gemini-2.5-flash";
+    "gemini-3.8-flash";
   const candidateModels = Array.from(
-    new Set([preferredModel, "gemini-2.5-flash", "gemini-2.0-flash"]),
+    new Set([
+      preferredModel,
+      "gemini-3.8-flash",
+      "gemini-3.5-flash-lite",
+      "gemini-3.0-flash",
+      "gemini-2.5-flash",
+    ]),
   );
 
-  let lastError = "Unknown Gemini error";
+  const errors: string[] = [];
 
   for (const model of candidateModels) {
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
@@ -54,27 +60,35 @@ async function callGeminiJson(apiKey: string, prompt: string): Promise<string> {
         generationConfig: {
           responseMimeType: "application/json",
           temperature: 0.35,
-          maxOutputTokens: 1400,
+          maxOutputTokens: 2048,
         },
       }),
     });
 
     if (response.ok) {
       const data = await response.json();
-      const textOutput = data.candidates?.[0]?.content?.parts?.[0]?.text;
+      const parts = data.candidates?.[0]?.content?.parts as
+        | Array<{ text?: string; thought?: boolean }>
+        | undefined;
+      const textOutput = parts
+        ?.filter((p) => !p.thought && typeof p.text === "string")
+        .map((p) => p.text)
+        .join("")
+        .trim();
       if (textOutput) return textOutput;
-      lastError = `Empty response from model ${model}`;
+      errors.push(`Empty response from model ${model}`);
       continue;
     }
 
     const errText = await response.text();
-    lastError = `Gemini (${model}) HTTP ${response.status}: ${errText.slice(0, 300)}`;
+    const errMsg = `Gemini (${model}) HTTP ${response.status}: ${errText.slice(0, 300)}`;
+    errors.push(errMsg);
     if (response.status !== 404 && response.status !== 400) {
-      throw new Error(lastError);
+      throw new Error(errMsg);
     }
   }
 
-  throw new Error(lastError);
+  throw new Error(errors.join(" | ") || "Unknown Gemini error");
 }
 
 /**

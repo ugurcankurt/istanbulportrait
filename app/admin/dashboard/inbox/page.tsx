@@ -443,6 +443,7 @@ export default function AdminInboxPage() {
           <Button
             variant="outline"
             size="sm"
+            nativeButton={false}
             render={
               <Link href="/admin/dashboard/settings">
                 <Settings className="w-4 h-4 mr-2" />
