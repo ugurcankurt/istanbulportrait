@@ -6,12 +6,23 @@ import { useConsent } from "@/contexts/consent-context";
 
 const SAFE_CLICK_ID = /^[a-zA-Z0-9_=-]{1,256}$/;
 const PENDING_ATTR_KEY = "ip_pending_attribution_v1";
+const UTM_ATTR_KEY = "ip_utm_attribution_v1";
 
 interface PendingAttribution {
   gclid?: string;
   gbraid?: string;
   wbraid?: string;
   fbclid?: string;
+}
+
+interface StoredUtmAttribution {
+  utmSource?: string;
+  utmMedium?: string;
+  utmCampaign?: string;
+  utmTerm?: string;
+  utmContent?: string;
+  landingPage?: string;
+  referrer?: string;
 }
 
 function readPendingAttribution(): PendingAttribution {
@@ -33,9 +44,36 @@ function writePendingAttribution(data: PendingAttribution) {
   }
 }
 
+function readUtmAttribution(): StoredUtmAttribution {
+  try {
+    const raw = sessionStorage.getItem(UTM_ATTR_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function writeUtmAttribution(data: StoredUtmAttribution) {
+  try {
+    sessionStorage.setItem(UTM_ATTR_KEY, JSON.stringify(data));
+  } catch {
+    // Ignore restricted WebView / private mode storage errors
+  }
+}
+
 function clearPendingAttribution() {
   try {
     sessionStorage.removeItem(PENDING_ATTR_KEY);
+  } catch {
+    // Ignore
+  }
+}
+
+function clearUtmAttribution() {
+  try {
+    sessionStorage.removeItem(UTM_ATTR_KEY);
   } catch {
     // Ignore
   }
@@ -45,8 +83,8 @@ function AdTrackerInner() {
   const searchParams = useSearchParams();
   const { consent, isLoading } = useConsent();
 
-  // 1. Capture incoming click IDs transiently in tab-scoped sessionStorage on landing
-  //    so they survive page navigations before the user clicks "Accept All".
+  // 1. Capture incoming click IDs and UTM context transiently in tab-scoped sessionStorage
+  //    on landing so they survive navigations (e.g. landing -> package -> WhatsApp / checkout).
   useEffect(() => {
     const gclid = searchParams.get("gclid");
     const gbraid = searchParams.get("gbraid");
@@ -63,6 +101,34 @@ function AdTrackerInner() {
       const existing = readPendingAttribution();
       writePendingAttribution({ ...existing, ...incoming });
     }
+
+    const utmSource = searchParams.get("utm_source");
+    const utmMedium = searchParams.get("utm_medium");
+    const utmCampaign = searchParams.get("utm_campaign");
+    const utmTerm = searchParams.get("utm_term");
+    const utmContent = searchParams.get("utm_content");
+
+    const existingUtm = readUtmAttribution();
+    const updatedUtm: StoredUtmAttribution = {
+      ...existingUtm,
+      ...(utmSource ? { utmSource } : {}),
+      ...(utmMedium ? { utmMedium } : {}),
+      ...(utmCampaign ? { utmCampaign } : {}),
+      ...(utmTerm ? { utmTerm } : {}),
+      ...(utmContent ? { utmContent } : {}),
+      ...(!existingUtm.landingPage && typeof window !== "undefined"
+        ? { landingPage: window.location.href }
+        : {}),
+      ...(!existingUtm.referrer &&
+      typeof document !== "undefined" &&
+      document.referrer
+        ? { referrer: document.referrer }
+        : {}),
+    };
+
+    if (Object.keys(updatedUtm).length > 0) {
+      writeUtmAttribution(updatedUtm);
+    }
   }, [searchParams]);
 
   // 2. Once consent is resolved:
@@ -74,6 +140,7 @@ function AdTrackerInner() {
 
     if (consent === "essential_only") {
       clearPendingAttribution();
+      clearUtmAttribution();
       return;
     }
 

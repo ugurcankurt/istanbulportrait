@@ -16,7 +16,7 @@ import {
   Sunset,
   User2,
 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
@@ -33,12 +33,16 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useCurrency } from "@/contexts/currency-context";
 import { useIsMobile } from "@/hooks/use-mobile";
 import type { AddonDB } from "@/lib/addons-service";
-import { trackContact, trackSchedule, trackSearch } from "@/lib/analytics";
+import { trackSchedule, trackSearch } from "@/lib/analytics";
 import type { TimeSurcharge } from "@/lib/availability-service";
 import type { DiscountDB } from "@/lib/discount-service";
 import { matchActiveSurcharge } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
 import type { PackageId } from "@/lib/validations";
+import {
+  buildTrackedWhatsAppUrl,
+  startWhatsAppSession,
+} from "@/lib/whatsapp-attribution";
 
 interface BookingCardProps {
   packageId: PackageId;
@@ -113,6 +117,7 @@ export function BookingCard({
   idPrefix = "",
 }: BookingCardProps) {
   const isMobile = useIsMobile();
+  const locale = useLocale();
   const { formatPrice, currency } = useCurrency();
   const tValidation = useTranslations("validation");
   const tui = useTranslations("ui");
@@ -226,14 +231,15 @@ export function BookingCard({
       ? format(selectedDate, "PPP", { locale: dateFnsLocale })
       : "";
     const msg = `Hi! I would like to inquire about the ${packageDisplayName} package on ${formattedDate} at ${selectedTime}. Is it available?`;
-
-    const encoded = encodeURIComponent(msg);
     const number = (whatsappNumber || "905367093724").replace(/[^\d]/g, "");
 
-    // Track WhatsApp contact intent for GA4 / Meta Pixel
-    trackContact("whatsapp");
+    const refCode = startWhatsAppSession({
+      sourceSurface: "booking_card",
+      packageId,
+      locale,
+    });
 
-    window.open(`https://wa.me/${number}?text=${encoded}`, "_blank");
+    window.open(buildTrackedWhatsAppUrl(number, msg, refCode), "_blank");
   };
 
   const isDateDiscounted = (date: Date) => {

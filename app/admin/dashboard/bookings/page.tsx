@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { ManualBookingDialog } from "@/components/admin/manual-booking-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
@@ -287,6 +288,22 @@ function BookingDetailsDialog({ booking }: { booking: Booking }) {
             <div>
               <Label className="text-sm font-medium">Notes</Label>
               <p className="text-sm bg-muted p-3 rounded-md">{booking.notes}</p>
+            </div>
+          )}
+
+          {(booking.referral_source ||
+            booking.gclid ||
+            booking.gbraid ||
+            booking.wbraid) && (
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              {booking.referral_source && (
+                <Badge variant="outline">
+                  Source: {booking.referral_source}
+                </Badge>
+              )}
+              {(booking.gclid || booking.gbraid || booking.wbraid) && (
+                <Badge variant="secondary">Google Ads Click ID ✓</Badge>
+              )}
             </div>
           )}
 
@@ -604,17 +621,20 @@ export default function BookingsPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Bookings</h1>
           <p className="text-muted-foreground">
             Manage customer bookings and reservations
           </p>
         </div>
-        <Button variant="outline">
-          <Download className="w-4 h-4 mr-2" />
-          Export CSV
-        </Button>
+        <div className="flex items-center gap-2">
+          <ManualBookingDialog onCreated={() => fetchBookings()} />
+          <Button variant="outline">
+            <Download className="w-4 h-4 mr-2" />
+            Export CSV
+          </Button>
+        </div>
       </div>
 
       {/* Filters */}
@@ -731,9 +751,22 @@ export default function BookingsPage() {
                   <TableRow key={booking.id}>
                     <TableCell>
                       <div>
-                        <p className="font-medium">{booking.user_name}</p>
+                        <div className="flex items-center gap-1.5">
+                          <p className="font-medium">{booking.user_name}</p>
+                          {(booking.referral_source?.startsWith("whatsapp") ||
+                            booking.payments?.some(
+                              (p) => p.provider === "whatsapp_manual",
+                            )) && (
+                            <Badge
+                              variant="secondary"
+                              className="text-[10px] px-1.5 py-0 bg-[#25D366]/15 text-[#128C7E] dark:text-[#25D366] border-[#25D366]/30"
+                            >
+                              WhatsApp
+                            </Badge>
+                          )}
+                        </div>
                         <p className="text-sm text-muted-foreground">
-                          {booking.user_email}
+                          {booking.user_email || booking.user_phone}
                         </p>
                       </div>
                     </TableCell>

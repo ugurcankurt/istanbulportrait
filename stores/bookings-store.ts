@@ -7,6 +7,7 @@ export interface Payment {
   status: string;
   amount: number;
   currency: string;
+  provider?: string | null;
   created_at: string;
 }
 
@@ -32,6 +33,10 @@ export interface Booking {
   updated_at?: string;
   people_count?: number | null;
   drive_folder_id?: string | null;
+  referral_source?: string | null;
+  gclid?: string | null;
+  gbraid?: string | null;
+  wbraid?: string | null;
   selected_addons?: string[] | null;
   selected_addon_details?: BookingAddonDetail[] | null;
   payments: Payment[];

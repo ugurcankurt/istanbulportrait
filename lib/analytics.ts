@@ -924,7 +924,10 @@ export function trackSchedule(
   }
 }
 
-export function trackContact(method: string) {
+export function trackContact(
+  method: string,
+  options?: { refCode?: string; packageId?: string },
+) {
   const eventId = generateEventId();
 
   // Facebook Pixel — Contact
@@ -933,6 +936,7 @@ export function trackContact(method: string) {
     {
       content_name: method,
       content_category: "Photography Inquiry",
+      ...(options?.packageId ? { content_ids: [options.packageId] } : {}),
     },
     eventId,
   );
@@ -941,6 +945,8 @@ export function trackContact(method: string) {
   if (typeof window !== "undefined" && window.gtag) {
     window.gtag("event", "contact", {
       contact_method: method.toLowerCase(),
+      ...(options?.refCode ? { whatsapp_ref: options.refCode } : {}),
+      ...(options?.packageId ? { item_id: options.packageId } : {}),
       transport_type: "beacon",
     });
   }
@@ -956,14 +962,17 @@ export function trackContact(method: string) {
       body: JSON.stringify({
         event_name: "Contact",
         event_id: eventId,
-        package_id: "general",
+        package_id: options?.packageId || "general",
         amount: 0,
         customer_email: userData?.email,
         customer_phone: userData?.phone,
         first_name: userData?.firstName,
         last_name: userData?.lastName,
         country: userData?.country,
-        custom_data: { contact_method: method, currency: "EUR" },
+        custom_data: {
+          contact_method: method,
+          ...(options?.refCode ? { whatsapp_ref: options.refCode } : {}),
+        },
         event_source_url: window.location.href,
         external_id: getExternalId(),
         fbc: getValidFbc(),

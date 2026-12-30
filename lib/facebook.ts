@@ -17,7 +17,7 @@ export interface FacebookConversionEvent {
   event_time: number;
   event_id?: string; // Critical for deduplication
   event_source_url?: string; // Required by Meta for action_source: "website"
-  action_source: "system_generated" | "website";
+  action_source: "system_generated" | "website" | "chat";
   data_processing_options?: string[];
   data_processing_options_country?: number;
   data_processing_options_state?: number;
@@ -301,6 +301,7 @@ export interface FacebookEventOptions {
   gender?: string;
   yieldCategory?: string;
   checkinDate?: string;
+  actionSource?: "website" | "chat" | "system_generated";
 }
 
 // Istanbul Portrait specific tracking functions
@@ -450,7 +451,7 @@ export const trackFacebookPurchase = async (
     event_time: Math.floor(Date.now() / 1000),
     event_id: eventId,
     event_source_url: options?.eventSourceUrl,
-    action_source: "website",
+    action_source: options?.actionSource || "website",
     user_data: {
       em: hashedEmail,
       ph: hashedPhone,
@@ -551,7 +552,7 @@ export const trackFacebookPrintPurchase = async (
     event_time: Math.floor(Date.now() / 1000),
     event_id: eventId,
     event_source_url: options?.eventSourceUrl,
-    action_source: "website",
+    action_source: options?.actionSource || "website",
     user_data: {
       em: hashedEmail,
       ph: hashedPhone,

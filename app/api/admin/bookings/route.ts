@@ -1,5 +1,7 @@
+import { parsePhoneNumber } from "libphonenumber-js/min";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
+import { z } from "zod";
 import {
   createServerAdminClient,
   getAdminErrorStatus,
@@ -15,9 +17,47 @@ import {
 import { revalidatePublicBookingsStatsCache } from "@/lib/public-cache";
 import {
   sendBookingCancellationEmail,
+  sendBookingConfirmation,
   sendBookingRescheduledEmail,
 } from "@/lib/resend";
 import { settingsService } from "@/lib/settings-service";
+
+const manualBookingSchema = z.object({
+  customerName: z.string().trim().min(2, "Customer name is required").max(160),
+  customerPhone: z.string().trim().min(5, "Phone number is required").max(40),
+  customerEmail: z
+    .string()
+    .trim()
+    .max(200)
+    .optional()
+    .default("")
+    .refine(
+      (val) => val === "" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val),
+      "Invalid email address",
+    ),
+  packageId: z.string().trim().min(1, "Package is required").max(120),
+  bookingDate: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Date must be YYYY-MM-DD"),
+  bookingTime: z.string().regex(/^\d{2}:\d{2}(:\d{2})?$/, "Time must be HH:MM"),
+  peopleCount: z.number().int().min(1).max(50).optional().default(1),
+  totalAmount: z.number().min(0).max(100000),
+  depositPaid: z.number().min(0).max(100000).optional().default(0),
+  status: z
+    .enum(["pending", "confirmed", "completed"])
+    .optional()
+    .default("confirmed"),
+  locale: z.enum(["en", "de", "fr", "es", "ru", "ro"]).optional().default("en"),
+  channel: z
+    .enum(["whatsapp", "instagram", "phone", "walk_in"])
+    .optional()
+    .default("whatsapp"),
+  whatsappRefCode: z.string().trim().max(32).optional(),
+  notes: z.string().trim().max(2000).optional(),
+  sendConversionEvents: z.boolean().optional().default(true),
+  createDriveFolder: z.boolean().optional().default(true),
+  sendConfirmationEmail: z.boolean().optional().default(false),
+});
 
 export async function GET(request: NextRequest) {
   try {
@@ -50,6 +90,7 @@ export async function GET(request: NextRequest) {
             status,
             amount,
             currency,
+            provider,
             created_at
           )
         `,
@@ -117,6 +158,407 @@ export async function GET(request: NextRequest) {
     logError(error, {
       endpoint: "admin/bookings",
       action: "auth_or_unexpected",
+    });
+
+    return NextResponse.json(
+      { error: sanitizeErrorForProduction(error) },
+      { status: getAdminErrorStatus(error) },
+    );
+  }
+}
+
+export async function POST(request: NextRequest) {
+  try {
+    await requireServerAdmin();
+
+    const rawBody = await request.json();
+    const parsed = manualBookingSchema.safeParse(rawBody);
+    if (!parsed.success) {
+      return NextResponse.json(
+        {
+          error: parsed.error.issues[0]?.message || "Invalid booking data",
+          details: parsed.error.issues,
+        },
+        { status: 400 },
+      );
+    }
+
+    const data = parsed.data;
+    const supabase = await createServerAdminClient();
+
+    // 1. Lookup WhatsApp attribution session by Ref Code (if provided)
+    const normalizedRefCode = data.whatsappRefCode
+      ? data.whatsappRefCode.trim().toUpperCase()
+      : null;
+
+    let waSession: {
+      id: string;
+      ref_code: string;
+      package_id: string | null;
+      landing_page: string | null;
+      utm_source: string | null;
+      utm_medium: string | null;
+      utm_campaign: string | null;
+      gclid: string | null;
+      gbraid: string | null;
+      wbraid: string | null;
+      fbc: string | null;
+      fbp: string | null;
+      external_id: string | null;
+      ga_client_id: string | null;
+      ga_session_id: string | null;
+      ip_address: string | null;
+      user_agent: string | null;
+      marketing_consent: boolean;
+    } | null = null;
+
+    if (normalizedRefCode) {
+      const { data: sessionRow } = await supabase
+        .from("whatsapp_sessions")
+        .select("*")
+        .ilike("ref_code", normalizedRefCode)
+        .maybeSingle();
+
+      if (sessionRow) {
+        waSession = sessionRow;
+      }
+    }
+
+    // 2. Determine customer country code from phone number
+    let countryCode = "TR";
+    try {
+      const parsedPhone = parsePhoneNumber(data.customerPhone);
+      if (parsedPhone?.country) {
+        countryCode = parsedPhone.country;
+      }
+    } catch {
+      // Keep default TR fallback
+    }
+
+    // 3. Resolve package display name for emails & GA4
+    const { data: packageRow } = await supabase
+      .from("packages")
+      .select("title")
+      .eq("slug", data.packageId)
+      .maybeSingle();
+
+    const titleMap = packageRow?.title as Record<string, string> | undefined;
+    const packageName =
+      titleMap?.[data.locale] ||
+      titleMap?.en ||
+      `${data.packageId.charAt(0).toUpperCase() + data.packageId.slice(1)} Package`;
+
+    // 4. Optional Google Drive folder creation
+    let driveFolderId: string | null = null;
+    if (data.createDriveFolder) {
+      try {
+        const { createDriveFolder } = await import("@/lib/google-drive");
+        const formattedDate = new Date(data.bookingDate)
+          .toLocaleDateString("tr-TR")
+          .replace(/\./g, "-");
+        const folder = await createDriveFolder(
+          `${data.customerName} - ${formattedDate}`,
+          "1rKj5qIUzm8nTZ-hm7hspZaWupsKkiOCS",
+        );
+        if (folder?.id) {
+          driveFolderId = folder.id;
+        }
+      } catch (driveErr) {
+        console.error(
+          "[Admin Manual Booking] Failed to create Drive folder:",
+          driveErr,
+        );
+      }
+    }
+
+    // 5. Optional Auth / Customer upsert ONLY when email is provided
+    const normalizedEmail = data.customerEmail.trim().toLowerCase();
+    let authUserId: string | null = null;
+
+    if (normalizedEmail) {
+      const { data: existingCustomer } = await supabase
+        .from("customers")
+        .select("user_id")
+        .ilike("email", normalizedEmail)
+        .not("user_id", "is", null)
+        .limit(1)
+        .maybeSingle();
+
+      if (existingCustomer?.user_id) {
+        authUserId = existingCustomer.user_id;
+      } else {
+        const { data: existingBookingUser } = await supabase
+          .from("bookings")
+          .select("user_id")
+          .ilike("user_email", normalizedEmail)
+          .not("user_id", "is", null)
+          .limit(1)
+          .maybeSingle();
+
+        if (existingBookingUser?.user_id) {
+          authUserId = existingBookingUser.user_id;
+        }
+      }
+
+      const customerUpsert: Record<string, unknown> = {
+        email: normalizedEmail,
+        name: data.customerName,
+        phone: data.customerPhone,
+      };
+      if (authUserId) customerUpsert.user_id = authUserId;
+
+      await supabase
+        .from("customers")
+        .upsert(customerUpsert, { onConflict: "email" });
+    }
+
+    // 6. Insert Booking
+    const providerKey =
+      data.channel === "whatsapp"
+        ? "whatsapp_manual"
+        : `${data.channel}_manual`;
+    const referralSource = waSession?.utm_source
+      ? `${data.channel}_${waSession.utm_source}`.slice(0, 64)
+      : data.channel;
+
+    const notePrefix = normalizedRefCode ? `[Ref: ${normalizedRefCode}] ` : "";
+    const finalNotes = data.notes
+      ? `${notePrefix}${data.notes}`.trim()
+      : normalizedRefCode
+        ? `Manual ${data.channel} booking (${normalizedRefCode})`
+        : `Manual ${data.channel} booking`;
+
+    const { data: booking, error: insertError } = await supabase
+      .from("bookings")
+      .insert({
+        package_id: data.packageId,
+        user_name: data.customerName,
+        // Empty string keeps NOT NULL valid while google_ads_conversions_view treats '' as NULL (never hashes a fake address)
+        user_email: normalizedEmail,
+        user_phone: data.customerPhone,
+        booking_date: data.bookingDate,
+        booking_time: data.bookingTime,
+        status: data.status,
+        total_amount: data.totalAmount,
+        notes: finalNotes,
+        locale: data.locale,
+        people_count: data.peopleCount,
+        user_id: authUserId,
+        drive_folder_id: driveFolderId,
+        referral_source: referralSource,
+        payment_provider: providerKey,
+        payment_status:
+          data.depositPaid >= data.totalAmount && data.totalAmount > 0
+            ? "paid"
+            : data.status === "completed"
+              ? "paid"
+              : "pending",
+        gclid: waSession?.gclid || null,
+        gbraid: waSession?.gbraid || null,
+        wbraid: waSession?.wbraid || null,
+        ip_address: waSession?.ip_address || null,
+        country_code: countryCode,
+      })
+      .select()
+      .single();
+
+    if (insertError || !booking) {
+      throw insertError || new Error("Booking insert returned empty row");
+    }
+
+    // 7. Insert Payment row (gives google_ads_conversions_view authoritative paid_at & persists attribution metadata)
+    const nowTs = Date.now();
+    const paymentStatus =
+      data.status === "confirmed" || data.status === "completed"
+        ? "success"
+        : "pending";
+    const paymentAmount =
+      data.status === "completed" && data.depositPaid === 0
+        ? data.totalAmount
+        : data.depositPaid;
+
+    const trackingMetadata = {
+      manual: true,
+      channel: data.channel,
+      ...(normalizedRefCode ? { whatsapp_ref_code: normalizedRefCode } : {}),
+      ...(waSession?.utm_source ? { utm_source: waSession.utm_source } : {}),
+      ...(waSession?.utm_campaign
+        ? { utm_campaign: waSession.utm_campaign }
+        : {}),
+      ...(waSession?.ga_client_id
+        ? { ga_client_id: waSession.ga_client_id }
+        : {}),
+      ...(waSession?.ga_session_id
+        ? { ga_session_id: waSession.ga_session_id }
+        : {}),
+      ...(waSession?.fbc ? { fbc: waSession.fbc } : {}),
+      ...(waSession?.fbp ? { fbp: waSession.fbp } : {}),
+      ...(waSession?.external_id ? { external_id: waSession.external_id } : {}),
+    };
+
+    await supabase.from("payments").insert({
+      booking_id: booking.id,
+      payment_id: `${providerKey}_${nowTs}`,
+      conversation_id: waSession?.ref_code || `${providerKey}_${nowTs}`,
+      status: paymentStatus,
+      amount: paymentAmount,
+      currency: "EUR",
+      provider: providerKey,
+      provider_response: trackingMetadata,
+    });
+
+    // 8. Mark WhatsApp session as converted
+    if (waSession) {
+      await supabase
+        .from("whatsapp_sessions")
+        .update({
+          converted_booking_id: booking.id,
+          converted_at: new Date().toISOString(),
+        })
+        .eq("id", waSession.id);
+    }
+
+    // 9. Optional confirmation email (only when email is provided and requested)
+    if (data.sendConfirmationEmail && normalizedEmail) {
+      try {
+        const settings = await settingsService.getSettings();
+        await sendBookingConfirmation(
+          {
+            customerName: data.customerName,
+            customerEmail: normalizedEmail,
+            customerPhone: data.customerPhone,
+            packageName,
+            bookingDate: data.bookingDate,
+            bookingTime: data.bookingTime,
+            totalAmount: data.totalAmount,
+            bookingId: booking.id,
+            peopleCount: data.peopleCount,
+            depositAmount: data.depositPaid,
+            remainingAmount: Math.max(0, data.totalAmount - data.depositPaid),
+            locale: data.locale,
+          },
+          settings,
+        );
+      } catch (emailErr) {
+        console.error(
+          "[Admin Manual Booking] Failed to send confirmation email:",
+          emailErr,
+        );
+      }
+    }
+
+    // 10. Server-side Conversions (Meta CAPI Purchase + Meta CRM + GA4 MP Purchase)
+    //     Google Ads offline Purchase flows automatically via public.google_ads_conversions_view!
+    let metaCapiSent = false;
+    let ga4Sent = false;
+    const isConvertedStatus =
+      data.status === "confirmed" || data.status === "completed";
+
+    if (
+      data.sendConversionEvents &&
+      isConvertedStatus &&
+      data.totalAmount > 0
+    ) {
+      const nameParts = data.customerName.trim().split(/\s+/);
+      const firstName = nameParts[0] || undefined;
+      const lastName =
+        nameParts.length > 1 ? nameParts.slice(1).join(" ") : undefined;
+
+      try {
+        const { trackFacebookPurchase, trackMetaCRMLeadEvent } = await import(
+          "@/lib/facebook"
+        );
+        const purchaseResult = await trackFacebookPurchase(
+          normalizedEmail,
+          data.customerPhone,
+          data.packageId,
+          data.totalAmount,
+          booking.id,
+          booking.id,
+          {
+            actionSource:
+              data.channel === "whatsapp" || data.channel === "instagram"
+                ? "chat"
+                : "system_generated",
+            eventSourceUrl: waSession?.landing_page || undefined,
+            fbc: waSession?.fbc || undefined,
+            fbp: waSession?.fbp || undefined,
+            externalId: waSession?.external_id || booking.id,
+            clientIpAddress: waSession?.ip_address || undefined,
+            clientUserAgent: waSession?.user_agent || undefined,
+            firstName,
+            lastName,
+            country: countryCode,
+            checkinDate: data.bookingDate,
+          },
+        );
+        metaCapiSent = purchaseResult.success === true;
+
+        await trackMetaCRMLeadEvent(
+          normalizedEmail,
+          data.customerPhone,
+          booking.id,
+          `crm_${booking.id}`,
+          {
+            fbc: waSession?.fbc || undefined,
+            fbp: waSession?.fbp || undefined,
+            externalId: waSession?.external_id || booking.id,
+            clientIpAddress: waSession?.ip_address || undefined,
+            clientUserAgent: waSession?.user_agent || undefined,
+            firstName,
+            lastName,
+            country: countryCode,
+          },
+        );
+      } catch (fbErr) {
+        console.error("[Admin Manual Booking] Meta CAPI error:", fbErr);
+      }
+
+      try {
+        const { trackGA4ServerPurchase } = await import("@/lib/ga4-server");
+        await trackGA4ServerPurchase(
+          booking.id,
+          data.packageId,
+          packageName,
+          data.totalAmount,
+          "EUR",
+          waSession?.ga_client_id || undefined,
+          waSession?.ga_session_id || undefined,
+          waSession ? waSession.marketing_consent : true,
+          authUserId,
+        );
+        ga4Sent = true;
+      } catch (ga4Err) {
+        console.error("[Admin Manual Booking] GA4 MP error:", ga4Err);
+      }
+    }
+
+    if (data.status === "completed") {
+      revalidatePublicBookingsStatsCache();
+    }
+
+    return NextResponse.json(
+      {
+        success: true,
+        booking,
+        attribution: {
+          matchedRefCode: waSession?.ref_code || null,
+          hasGoogleClickId: Boolean(
+            waSession?.gclid || waSession?.gbraid || waSession?.wbraid,
+          ),
+          hasMetaSignals: Boolean(waSession?.fbc || waSession?.fbp),
+          hasGaClientId: Boolean(waSession?.ga_client_id),
+          metaCapiSent,
+          ga4Sent,
+          googleAdsViewEligible: isConvertedStatus && data.totalAmount > 0,
+        },
+      },
+      { status: 201 },
+    );
+  } catch (error) {
+    logError(error, {
+      endpoint: "admin/bookings",
+      action: "create_manual_booking",
     });
 
     return NextResponse.json(

@@ -2,12 +2,16 @@
 
 import { RiWhatsappLine as WhatsAppIcon } from "@remixicon/react";
 import { X } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { useInView } from "react-intersection-observer";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { usePathname } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
+import {
+  buildTrackedWhatsAppUrl,
+  startWhatsAppSession,
+} from "@/lib/whatsapp-attribution";
 
 interface WhatsAppButtonProps {
   phoneNumber: string;
@@ -19,6 +23,7 @@ export function WhatsAppButton({
   className,
 }: WhatsAppButtonProps) {
   const t = useTranslations("whatsapp");
+  const locale = useLocale();
   const pathname = usePathname();
   const [mounted, setMounted] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
@@ -218,10 +223,16 @@ export function WhatsAppButton({
             : "",
         )}
         aria-label={t("tooltip")}
-        onClick={() => {
+        onClick={(e) => {
           dismissNotification();
-          import("@/lib/analytics").then(({ trackContact }) =>
-            trackContact("WhatsApp"),
+          const refCode = startWhatsAppSession({
+            sourceSurface: "floating_button",
+            locale,
+          });
+          e.currentTarget.href = buildTrackedWhatsAppUrl(
+            formattedNumber,
+            t("message"),
+            refCode,
           );
         }}
       >

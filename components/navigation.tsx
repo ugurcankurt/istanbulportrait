@@ -41,6 +41,10 @@ import {
   toHreflangCode,
 } from "@/lib/seo-utils";
 import { cn } from "@/lib/utils";
+import {
+  buildTrackedWhatsAppUrl,
+  startWhatsAppSession,
+} from "@/lib/whatsapp-attribution";
 
 const locales = [
   { code: "en", name: "English", flag: "🇬🇧" },
@@ -516,6 +520,17 @@ export function Navigation({ dynamicNavData = {}, settings }: NavigationProps) {
                       href={`https://wa.me/${settings.whatsapp_number.replace(/[^\d]/g, "")}`}
                       target="_blank"
                       rel="noopener noreferrer"
+                      onClick={(e) => {
+                        const refCode = startWhatsAppSession({
+                          sourceSurface: "navigation",
+                          locale,
+                        });
+                        e.currentTarget.href = buildTrackedWhatsAppUrl(
+                          settings.whatsapp_number || "",
+                          "Hi! I would like to ask about an Istanbul photoshoot.",
+                          refCode,
+                        );
+                      }}
                       className="inline-flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground hover:text-whatsapp hover:bg-muted/60 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                       aria-label="WhatsApp"
                     >

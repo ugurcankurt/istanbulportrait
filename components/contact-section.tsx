@@ -18,6 +18,10 @@ import {
 } from "@/lib/seo-utils";
 import type { PublicSiteSettings, SiteSettings } from "@/lib/settings-service";
 import { cn } from "@/lib/utils";
+import {
+  buildTrackedWhatsAppUrl,
+  startWhatsAppSession,
+} from "@/lib/whatsapp-attribution";
 
 export function ContactSection({
   settings,
@@ -52,8 +56,10 @@ export function ContactSection({
         ro: "Scrie-ne pe WhatsApp (Răspuns rapid)",
       } as Record<string, string>
     )[locale] || "Chat on WhatsApp (Fastest Reply)";
+  const whatsappBaseMessage =
+    "Hi! I would like to ask about booking a photoshoot in Istanbul.";
   const whatsappHref = `https://wa.me/${whatsappDigits}?text=${encodeURIComponent(
-    "Hi! I would like to ask about booking a photoshoot in Istanbul.",
+    whatsappBaseMessage,
   )}`;
 
   return (
@@ -177,11 +183,17 @@ export function ContactSection({
                     href={whatsappHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    onClick={() =>
-                      import("@/lib/analytics").then(({ trackContact }) =>
-                        trackContact("whatsapp"),
-                      )
-                    }
+                    onClick={(e) => {
+                      const refCode = startWhatsAppSession({
+                        sourceSurface: "contact_page",
+                        locale,
+                      });
+                      e.currentTarget.href = buildTrackedWhatsAppUrl(
+                        whatsappDigits,
+                        whatsappBaseMessage,
+                        refCode,
+                      );
+                    }}
                     className={cn(
                       buttonVariants({ size: "lg" }),
                       "w-full h-12 rounded-full font-medium bg-whatsapp hover:bg-whatsapp/90 text-white shadow-[var(--shadow-sm)]",

@@ -24,6 +24,10 @@ import {
   normalizeSocialUrl,
 } from "@/lib/seo-utils";
 import { resolveEntityLocalizedSlug } from "@/lib/slug-generator";
+import {
+  buildTrackedWhatsAppUrl,
+  startWhatsAppSession,
+} from "@/lib/whatsapp-attribution";
 
 type FooterPackageItem = Pick<
   PackageDB,
@@ -190,6 +194,21 @@ export function Footer({
                   href={social.href}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={
+                    social.label === "WhatsApp"
+                      ? (e) => {
+                          const refCode = startWhatsAppSession({
+                            sourceSurface: "footer",
+                            locale,
+                          });
+                          e.currentTarget.href = buildTrackedWhatsAppUrl(
+                            settings?.whatsapp_number || "",
+                            "Hi! I would like to ask about an Istanbul photoshoot.",
+                            refCode,
+                          );
+                        }
+                      : undefined
+                  }
                   className="inline-flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                   aria-label={social.label}
                 >
