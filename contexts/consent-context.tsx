@@ -100,6 +100,8 @@ export function ConsentProvider({
               ad_user_data: "granted",
               ad_personalization: "granted",
             });
+            // biome-ignore lint/suspicious/noExplicitAny: gtag ads_data_redaction boolean parameter
+            window.gtag("set", "ads_data_redaction", false as any);
           } else if (choice === "essential_only") {
             window.gtag("consent", "update", {
               analytics_storage: "denied",
@@ -107,6 +109,8 @@ export function ConsentProvider({
               ad_user_data: "denied",
               ad_personalization: "denied",
             });
+            // biome-ignore lint/suspicious/noExplicitAny: gtag ads_data_redaction boolean parameter
+            window.gtag("set", "ads_data_redaction", true as any);
           }
         }
 

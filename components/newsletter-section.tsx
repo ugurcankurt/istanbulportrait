@@ -1,6 +1,12 @@
 "use client";
 
-import { ArrowRight, CheckCircle2, Loader2, Mail } from "lucide-react";
+import {
+  ArrowRight,
+  Calendar,
+  CheckCircle2,
+  Loader2,
+  Mail,
+} from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -23,12 +29,16 @@ export function NewsletterSection() {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
+  const [travelDate, setTravelDate] = useState("");
+  const [marketingConsent, setMarketingConsent] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
 
+  const todayIso = new Date().toISOString().slice(0, 10);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email) return;
+    if (!email || !marketingConsent) return;
 
     setIsLoading(true);
     try {
@@ -37,7 +47,15 @@ export function NewsletterSection() {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ firstName, lastName, email, locale }),
+        body: JSON.stringify({
+          firstName,
+          lastName,
+          email,
+          locale,
+          travelDate,
+          marketingConsent,
+          leadSource: travelDate ? "travel_guide" : "newsletter",
+        }),
       });
 
       const data = await res.json();
@@ -185,11 +203,33 @@ export function NewsletterSection() {
                         className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground"
                       />
                     </div>
+                    <div className="sm:w-52 space-y-1">
+                      <span className="block text-[11px] font-medium text-muted-foreground sm:sr-only">
+                        Istanbul arrival date (optional)
+                      </span>
+                      <div className="relative">
+                        <Input
+                          type="date"
+                          name="travelDate"
+                          min={todayIso}
+                          aria-label="Planned Istanbul arrival date (optional)"
+                          title="Planned Istanbul arrival date (optional)"
+                          className="pl-10 h-12 rounded-lg bg-background border-input text-sm"
+                          value={travelDate}
+                          onChange={(e) => setTravelDate(e.target.value)}
+                          disabled={isLoading}
+                        />
+                        <Calendar
+                          aria-hidden="true"
+                          className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none"
+                        />
+                      </div>
+                    </div>
                     <Button
                       type="submit"
                       size="lg"
                       className="h-12 rounded-full px-7 font-medium shrink-0 sm:w-auto w-full shadow-[var(--shadow-sm)]"
-                      disabled={isLoading}
+                      disabled={isLoading || !marketingConsent}
                     >
                       {isLoading ? (
                         <Loader2 className="w-4 h-4 animate-spin" />
@@ -201,15 +241,23 @@ export function NewsletterSection() {
                       )}
                     </Button>
                   </div>
+                  <label className="flex items-start justify-center gap-2 text-xs text-muted-foreground cursor-pointer select-none pt-1">
+                    <input
+                      type="checkbox"
+                      checked={marketingConsent}
+                      onChange={(e) => setMarketingConsent(e.target.checked)}
+                      required
+                      className="mt-0.5 rounded border-input accent-primary"
+                    />
+                    <span>
+                      {getTrans(
+                        "newsletter_disclaimer",
+                        "By subscribing, you agree to receive our free Istanbul photo guide & promo code emails. Unsubscribe in one click anytime.",
+                      )}
+                    </span>
+                  </label>
                 </form>
               )}
-
-              <p className="text-center text-xs text-muted-foreground mt-6">
-                {getTrans(
-                  "newsletter_disclaimer",
-                  "By subscribing, you agree to receive marketing emails. You can unsubscribe at any time.",
-                )}
-              </p>
             </div>
           </CardContent>
         </Card>

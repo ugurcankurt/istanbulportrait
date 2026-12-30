@@ -149,6 +149,7 @@ export default async function proxy(request: NextRequest) {
       maxAge: ninetyDays,
       path: "/",
       sameSite: "lax" as const,
+      secure: process.env.NODE_ENV === "production",
       httpOnly: false,
     };
 
@@ -164,6 +165,17 @@ export default async function proxy(request: NextRequest) {
     if (wbraid && /^[a-zA-Z0-9_=-]+$/.test(wbraid)) {
       res.cookies.set("wbraid", wbraid, cookieOpts);
     }
+
+    // Per Meta CAPI + Apple Safari ITP 2026 best practices:
+    // extend or establish first-party _fbp via HTTP Set-Cookie to survive 7-day JS caps.
+    const existingFbp = request.cookies.get("_fbp")?.value;
+    const validFbp =
+      existingFbp &&
+      /^fb\.[0-9]\.[0-9]{13,}\.[0-9]+(\.[a-zA-Z0-9_=-]+)?$/.test(existingFbp)
+        ? existingFbp
+        : `fb.1.${Date.now()}.${Math.floor(Math.random() * 10_000_000_000)}`;
+    res.cookies.set("_fbp", validFbp, cookieOpts);
+
     return res;
   };
 

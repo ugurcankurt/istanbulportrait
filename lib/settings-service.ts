@@ -125,6 +125,10 @@ export interface SiteSettings {
   google_ads_begin_checkout_label: string | null;
   google_ads_customer_id: string | null;
   google_ads_webhook_key: string | null;
+
+  // Marketing Drip & Lead Recovery Automation (server-only)
+  marketing_drip_enabled: boolean;
+  booking_recovery_drip_enabled: boolean;
 }
 
 export interface PublicSiteSettings {
@@ -232,6 +236,9 @@ export const defaultSettings: SiteSettings = {
   google_ads_begin_checkout_label: null,
   google_ads_customer_id: null,
   google_ads_webhook_key: null,
+
+  marketing_drip_enabled: true,
+  booking_recovery_drip_enabled: true,
 };
 
 export const settingsService = {
@@ -412,6 +419,15 @@ export const settingsService = {
           google_ads_webhook_key:
             rawData.google_ads_webhook_key ||
             defaultSettings.google_ads_webhook_key,
+
+          marketing_drip_enabled:
+            typeof rawData.marketing_drip_enabled === "boolean"
+              ? rawData.marketing_drip_enabled
+              : defaultSettings.marketing_drip_enabled,
+          booking_recovery_drip_enabled:
+            typeof rawData.booking_recovery_drip_enabled === "boolean"
+              ? rawData.booking_recovery_drip_enabled
+              : defaultSettings.booking_recovery_drip_enabled,
         };
       } catch (_e) {
         return defaultSettings;

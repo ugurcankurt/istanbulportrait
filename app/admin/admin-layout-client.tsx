@@ -9,6 +9,7 @@ import {
   LogOut,
   Mail,
   MapPin,
+  Megaphone,
   Package,
   Puzzle,
   SearchCheck,
@@ -59,6 +60,11 @@ const navigationGroups = [
     items: [
       { name: "Bookings", href: "/admin/dashboard/bookings", icon: Calendar },
       { name: "Inbox AI", href: "/admin/dashboard/inbox", icon: Mail },
+      {
+        name: "Marketing Drip",
+        href: "/admin/dashboard/marketing",
+        icon: Megaphone,
+      },
       { name: "Customers", href: "/admin/dashboard/customers", icon: Users },
       {
         name: "Availability",

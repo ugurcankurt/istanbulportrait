@@ -23,6 +23,7 @@ export const routing = defineRouting({
     "/about": "/about",
     "/privacy": "/privacy",
     "/contact": "/contact",
+    "/istanbul-photo-guide": "/istanbul-photo-guide",
     "/account": "/account",
     "/account/login": "/account/login",
     "/account/dashboard": "/account/dashboard",

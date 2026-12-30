@@ -1,26 +1,28 @@
 /**
  * Meta Custom Audience Export API
  *
- * Exports customers from Supabase BOOKINGS table as a Meta-compatible CSV.
- * Uses bookings table (not customers) because all confirmed bookings store
- * user_name, user_email, user_phone directly — customers table is incomplete.
- *
- * Deduplication: Groups by email, keeps max total_amount as LOOKALIKE_VALUE.
+ * Exports customers from Supabase BOOKINGS table as a Meta-compatible Value-Based Lookalike CSV.
+ * Uses real `bookings.country_code` (with E.164 phone country fallback) instead of hardcoded "TR"
+ * so international tourists (US/UK/DE/RU/FR/ES/RO) achieve maximum Meta Event Match Quality (EMQ).
  *
  * Meta SHA256 requirements:
- * - Email: lowercase + trim → SHA256
- * - Phone: E.164 digits only → SHA256
- * - Name: lowercase + trimmed first/last → SHA256
+ * - Email: lowercase + trim -> SHA256
+ * - Phone: E.164 digits only -> SHA256
+ * - Name: lowercase + trimmed first/last -> SHA256
+ * - Country: lowercase 2-letter ISO-3166-1 alpha-2 -> SHA256 (empty if unknown)
+ * - value / LOOKALIKE_VALUE: unhashed numeric EUR amount
  *
  * Usage:
- *   GET /api/admin/meta-audience                     → All confirmed bookings
- *   GET /api/admin/meta-audience?status=all          → All statuses
- *   GET /api/admin/meta-audience?min_bookings=2      → Repeat customers only
- *   GET /api/admin/meta-audience?raw=true            → Unhashed (debug only!)
+ *   GET /api/admin/meta-audience                     -> All bookings
+ *   GET /api/admin/meta-audience?status=buyers       -> Confirmed & completed buyers (recommended for Lookalike)
+ *   GET /api/admin/meta-audience?status=confirmed    -> Confirmed bookings only
+ *   GET /api/admin/meta-audience?min_bookings=2      -> Repeat customers only
+ *   GET /api/admin/meta-audience?raw=true            -> Unhashed (debug only!)
  *
  * @see https://www.facebook.com/business/help/2082575038703844
  */
 
+import { parsePhoneNumber } from "libphonenumber-js/min";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import {
@@ -38,6 +40,35 @@ function splitName(fullName: string): { first: string; last: string } {
   return { first: parts.join(" "), last };
 }
 
+function resolveCountryCode(
+  dbCountry?: string | null,
+  phone?: string | null,
+): string {
+  const cleaned = (dbCountry || "").trim().toUpperCase();
+  if (/^[A-Z]{2}$/.test(cleaned)) {
+    return cleaned;
+  }
+  if (phone) {
+    try {
+      const parsed = parsePhoneNumber(phone);
+      if (parsed?.country && /^[A-Z]{2}$/.test(parsed.country)) {
+        return parsed.country;
+      }
+    } catch {
+      // Ignore unparseable phone numbers
+    }
+  }
+  return "";
+}
+
+function csvEscape(val: string | number): string {
+  const str = String(val ?? "");
+  if (/[",\n\r]/.test(str)) {
+    return `"${str.replace(/"/g, '""')}"`;
+  }
+  return str;
+}
+
 interface BookingRow {
   user_name: string;
   user_email: string;
@@ -45,6 +76,7 @@ interface BookingRow {
   total_amount: number;
   package_id: string;
   status: string;
+  country_code?: string | null;
 }
 
 export async function GET(request: NextRequest) {
@@ -57,21 +89,22 @@ export async function GET(request: NextRequest) {
       1,
       parseInt(searchParams.get("min_bookings") || "1", 10),
     );
-    const statusFilter = searchParams.get("status") || "all"; // default: tüm rezervasyonlar
+    const statusFilter = searchParams.get("status") || "buyers";
 
     const supabase = await createServerAdminClient();
 
     // ── 1. Query bookings table directly ────────────────────────────────────
-    // This is the source of truth — all customer data lives here.
     let query = supabase
       .from("bookings")
       .select(
-        "user_name, user_email, user_phone, total_amount, package_id, status",
+        "user_name, user_email, user_phone, total_amount, package_id, status, country_code",
       )
       .not("user_email", "is", null)
       .not("user_email", "eq", "");
 
-    if (statusFilter !== "all") {
+    if (statusFilter === "buyers") {
+      query = query.in("status", ["confirmed", "completed"]);
+    } else if (statusFilter !== "all") {
       query = query.eq("status", statusFilter);
     }
 
@@ -92,6 +125,7 @@ export async function GET(request: NextRequest) {
         name: string;
         email: string;
         phone: string;
+        country: string;
         booking_count: number;
         total_value: number;
         packages: string[];
@@ -102,20 +136,30 @@ export async function GET(request: NextRequest) {
       const email = (b.user_email || "").toLowerCase().trim();
       if (!email) continue;
 
-      if (!customerMap.has(email)) {
-        customerMap.set(email, {
+      const resolvedCountry = resolveCountryCode(b.country_code, b.user_phone);
+
+      let entry = customerMap.get(email);
+      if (!entry) {
+        entry = {
           name: b.user_name || "",
           email,
           phone: b.user_phone || "",
+          country: resolvedCountry,
           booking_count: 0,
           total_value: 0,
           packages: [],
-        });
+        };
+        customerMap.set(email, entry);
       }
 
-      const entry = customerMap.get(email)!;
       entry.booking_count++;
-      entry.total_value += b.total_amount || 0;
+      entry.total_value += Number(b.total_amount) || 0;
+      if (!entry.country && resolvedCountry) {
+        entry.country = resolvedCountry;
+      }
+      if (!entry.phone && b.user_phone) {
+        entry.phone = b.user_phone;
+      }
       if (b.package_id && !entry.packages.includes(b.package_id)) {
         entry.packages.push(b.package_id);
       }
@@ -140,16 +184,15 @@ export async function GET(request: NextRequest) {
     const csvRows = await Promise.all(
       eligible.map(async (customer) => {
         const { first, last } = splitName(customer.name);
-        const value = Math.round(customer.total_value * 100) / 100; // 2 decimal
+        const value = Math.round(customer.total_value * 100) / 100;
 
         if (rawMode) {
-          // Unhashed — NEVER upload this to Meta. For debugging only.
           return [
-            customer.email,
-            customer.phone,
-            first,
-            last,
-            "TR",
+            csvEscape(customer.email),
+            csvEscape(customer.phone),
+            csvEscape(first),
+            csvEscape(last),
+            csvEscape(customer.country),
             value,
             value,
           ].join(",");
@@ -160,9 +203,11 @@ export async function GET(request: NextRequest) {
           customer.phone ? await hashPhoneNumber(customer.phone) : "",
           first ? await hashCustomerData(first.toLowerCase().trim()) : "",
           last ? await hashCustomerData(last.toLowerCase().trim()) : "",
-          await hashCustomerData("tr"),
-          value, // value is NOT hashed per Meta spec
-          value, // LOOKALIKE_VALUE — same amount used for value-based lookalike
+          customer.country
+            ? await hashCustomerData(customer.country.toLowerCase())
+            : "",
+          value,
+          value,
         ].join(",");
       }),
     );
@@ -170,13 +215,14 @@ export async function GET(request: NextRequest) {
     const csv = [csvHeader, ...csvRows].join("\n");
 
     // ── 5. Return downloadable CSV ─────────────────────────────────────────────
-    const filename = `meta-audience-${new Date().toISOString().split("T")[0]}${minBookings > 1 ? `-repeat${minBookings}x` : ""}.csv`;
+    const filename = `meta-lookalike-audience-${statusFilter}-${new Date().toISOString().split("T")[0]}${minBookings > 1 ? `-repeat${minBookings}x` : ""}.csv`;
 
     return new NextResponse(csv, {
       status: 200,
       headers: {
         "Content-Type": "text/csv; charset=utf-8",
         "Content-Disposition": `attachment; filename="${filename}"`,
+        "Cache-Control": "no-store",
         "X-Total-Customers": String(eligible.length),
         "X-Total-Bookings": String(bookings.length),
         "X-Export-Mode": rawMode ? "raw-debug" : "hashed",

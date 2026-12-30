@@ -119,7 +119,11 @@ async function handleSync(request: NextRequest) {
     // event_name MUST be "Lead" for CRM integration
     // event_source + lead_event_source MUST be in custom_data
     // lead_id (15-17 digit number) MUST be in user_data
-    const sevenDaysAgo = Math.floor(Date.now() / 1000) - 7 * 24 * 60 * 60;
+    // Meta Conversions API strictly rejects events older than 7 days (604,800s) to the second.
+    // Use a 1-hour safety buffer (6d 23h) so network/hashing latency never trips error_subcode 2804003,
+    // and clamp future timestamps to `nowSec` to avoid clock-skew rejections.
+    const nowSec = Math.floor(Date.now() / 1000);
+    const minAllowedEventTime = nowSec - (7 * 24 * 60 * 60 - 3600);
 
     const events: FacebookConversionEvent[] = await Promise.all(
       (bookings as BookingRecord[]).map(async (booking) => {
@@ -127,7 +131,13 @@ async function handleSync(request: NextRequest) {
         const rawTime = Math.floor(
           new Date(booking.created_at).getTime() / 1000,
         );
-        const eventTime = rawTime < sevenDaysAgo ? sevenDaysAgo : rawTime;
+        const eventTime = Math.min(
+          nowSec,
+          Math.max(
+            Number.isFinite(rawTime) ? rawTime : nowSec,
+            minAllowedEventTime,
+          ),
+        );
 
         const userData: any = {};
 

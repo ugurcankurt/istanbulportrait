@@ -13,6 +13,7 @@ import { getTranslations } from "next-intl/server";
 import { BreadcrumbNav } from "@/components/breadcrumb-nav";
 import { LocationCard } from "@/components/location-card";
 import { PackagesSection } from "@/components/packages-section";
+import { TravelGuideLeadMagnet } from "@/components/travel-guide-lead-magnet";
 import { SchemaInjector } from "@/components/schema-injector";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
@@ -926,6 +927,13 @@ export async function LocationDetailPageContent({
           />
         </div>
       )}
+
+      {/* Istanbul Travel-Date Lead Magnet (System 1) */}
+      <section className="py-12 sm:py-16 border-t border-border/30 section-contain-auto">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-5xl">
+          <TravelGuideLeadMagnet contextSlug={`location:${slug}`} />
+        </div>
+      </section>
     </div>
   );
 }

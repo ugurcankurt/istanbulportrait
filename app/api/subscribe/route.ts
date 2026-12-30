@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
 import { z } from "zod";
+import { sendMarketingDripEmail } from "@/lib/marketing-emails";
 import { promoService } from "@/lib/promo-service";
 import {
   checkRateLimit,
   createRateLimitError,
   getClientIP,
 } from "@/lib/rate-limit";
-import { sendNewsletterWelcomeEmail } from "@/lib/resend";
 import { settingsService } from "@/lib/settings-service";
 import { supabaseAdmin } from "@/lib/supabase";
 
@@ -21,6 +21,18 @@ const subscribeSchema = z.object({
     .email("Please provide a valid email address.")
     .max(254),
   locale: z.string().max(10).default("en"),
+  travelDate: z
+    .string()
+    .trim()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Invalid travel date format")
+    .optional()
+    .or(z.literal("")),
+  leadSource: z
+    .enum(["travel_guide", "newsletter"])
+    .optional()
+    .default("newsletter"),
+  marketingConsent: z.boolean().optional().default(true),
+  contextSlug: z.string().trim().max(160).optional(),
 });
 
 export async function POST(req: Request) {
@@ -30,7 +42,7 @@ export async function POST(req: Request) {
     const { success: isAllowed, resetTime } = await checkRateLimit(
       `subscribe_${ip}`,
       {
-        maxRequests: 3, // Max 3 subscribes per 15 min per IP to prevent spam abuse
+        maxRequests: 5,
         windowMs: 15 * 60 * 1000,
       },
     );
@@ -39,7 +51,7 @@ export async function POST(req: Request) {
       return createRateLimitError(resetTime);
     }
 
-    // 2. Parse request body
+    // 2. Parse & validate request body
     const body = await req.json();
     const result = subscribeSchema.safeParse(body);
     if (!result.success) {
@@ -49,10 +61,25 @@ export async function POST(req: Request) {
       );
     }
 
-    const { firstName, lastName, email, locale } = result.data;
-    const settings = await settingsService.getSettings();
+    const {
+      firstName,
+      lastName,
+      email,
+      locale,
+      travelDate,
+      leadSource,
+      marketingConsent,
+      contextSlug,
+    } = result.data;
 
-    // 3. Connect to Resend to create the audience contact
+    if (!marketingConsent) {
+      return NextResponse.json(
+        { error: "Marketing email consent is required to receive the guide." },
+        { status: 400 },
+      );
+    }
+
+    const settings = await settingsService.getSettings();
     const apiKey =
       settings.resend_api_key ||
       process.env.RESEND_API_KEY ||
@@ -64,88 +91,133 @@ export async function POST(req: Request) {
     }
 
     const resend = new Resend(apiKey);
+    const nowIso = new Date().toISOString();
+    const normalizedTravelDate = travelDate || null;
 
-    // Add to Resend Audience if configured
+    // 3. Add/update contact in Resend Audience if configured
     if (settings.resend_audience_id) {
       try {
         await resend.contacts.create({
-          email: email,
-          firstName: firstName,
-          lastName: lastName,
+          email,
+          firstName,
+          lastName,
+          unsubscribed: false,
           audienceId: settings.resend_audience_id,
         });
-      } catch (contactError: any) {
-        // If the user is already subscribed, Resend might return a 409 or similar.
-        // We can proceed to send the promo code anyway or handle it locally.
-        console.warn("Resend contact creation warning/error:", contactError);
+      } catch (contactError) {
+        console.warn("Resend contact creation warning:", contactError);
       }
     }
 
-    // Insert into Leads table
+    // 4. Upsert/save into public.leads with explicit GDPR/KVKK consent & travel_date
+    let leadId: string | null = null;
     try {
-      const { error: leadInsertError } = await supabaseAdmin
+      const { data: existingLead } = await supabaseAdmin
         .from("leads")
-        .insert([
-          {
-            first_name: firstName,
-            last_name: lastName,
-            email: email,
-            lead_source: "newsletter",
-          },
-        ]);
-      if (leadInsertError) {
-        console.error(
-          "Failed to save newsletter subscriber to leads table:",
-          leadInsertError,
-        );
+        .select("id")
+        .ilike("email", email)
+        .in("lead_source", ["travel_guide", "newsletter"])
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      const leadPayload = {
+        first_name: firstName,
+        last_name: lastName,
+        email,
+        lead_source: leadSource,
+        locale: locale || "en",
+        travel_date: normalizedTravelDate,
+        marketing_consent: true,
+        consent_at: nowIso,
+        unsubscribed_at: null,
+        drip_stage: 1,
+        last_drip_sent_at: nowIso,
+        raw_data: {
+          locale,
+          travelDate: normalizedTravelDate,
+          contextSlug: contextSlug || null,
+          consentIp: ip,
+        },
+        updated_at: nowIso,
+      };
+
+      if (existingLead?.id) {
+        leadId = existingLead.id;
+        await supabaseAdmin
+          .from("leads")
+          .update(leadPayload)
+          .eq("id", existingLead.id);
+      } else {
+        const { data: insertedLead } = await supabaseAdmin
+          .from("leads")
+          .insert([leadPayload])
+          .select("id")
+          .single();
+        leadId = insertedLead?.id || null;
       }
     } catch (e) {
-      console.error("Failed to save newsletter subscriber to leads table:", e);
+      console.error("Failed to save subscriber to leads table:", e);
     }
 
-    // 4. Fetch the active promo-code
-    const allPromos = await promoService.getAllPromoCodes();
-
-    // Pick the first promo code that is active and hasn't expired/run out
-    const now = Date.now();
-    let selectedPromo = null;
-
-    for (const promo of allPromos) {
-      if (!promo.is_active) continue;
-      if (promo.max_uses !== null && promo.current_uses >= promo.max_uses)
-        continue;
-      if (promo.start_date && now < new Date(promo.start_date).getTime())
-        continue;
-      if (promo.end_date && now > new Date(promo.end_date).getTime()) continue;
-
-      selectedPromo = promo;
-      break;
+    // 5. Pick the first active promo code (optional — guide still sends even if no promo is active)
+    let selectedPromo: { code: string; discount_percentage: number } | null =
+      null;
+    try {
+      const allPromos = await promoService.getAllPromoCodes();
+      const now = Date.now();
+      for (const promo of allPromos) {
+        if (!promo.is_active) continue;
+        if (promo.max_uses !== null && promo.current_uses >= promo.max_uses)
+          continue;
+        if (promo.start_date && now < new Date(promo.start_date).getTime())
+          continue;
+        if (promo.end_date && now > new Date(promo.end_date).getTime())
+          continue;
+        selectedPromo = promo;
+        break;
+      }
+    } catch (promoErr) {
+      console.warn("Could not fetch active promo code:", promoErr);
     }
 
-    if (!selectedPromo) {
-      return NextResponse.json(
-        {
-          error:
-            "No active promo code is currently available to send. We have added you to our newsletter list!",
-        },
-        { status: 400 },
+    // 6. Dispatch Branded Travel Guide + Promo Welcome Email with RFC 8058 Unsubscribe header
+    const { emailId, subject } = await sendMarketingDripEmail({
+      email,
+      firstName,
+      locale,
+      campaignKey: "travel_welcome",
+      settings,
+      targetDate: normalizedTravelDate,
+      promoCode: selectedPromo?.code || null,
+      promoPercentage: selectedPromo?.discount_percentage || null,
+    });
+
+    if (leadId) {
+      await supabaseAdmin.from("marketing_email_logs").upsert(
+        [
+          {
+            lead_id: leadId,
+            email,
+            campaign_type: "travel_guide",
+            campaign_key: "travel_welcome",
+            locale: locale || "en",
+            subject,
+            resend_email_id: emailId,
+            status: "sent",
+            sent_at: nowIso,
+          },
+        ],
+        { onConflict: "lead_id,campaign_key" },
       );
     }
 
-    // 5. Send Welcome Email containing the promo-code
-    await sendNewsletterWelcomeEmail(
-      email,
-      selectedPromo.code,
-      selectedPromo.discount_percentage,
-      settings,
-      locale,
-    );
-
     return NextResponse.json({
       success: true,
-      message: "Successfully subscribed and welcome email dispatched.",
+      hasPromo: Boolean(selectedPromo),
+      message: "Successfully subscribed and welcome guide dispatched.",
     });
-  } catch (error: any) {
+  } catch (error) {
     console.error("Newsletter Subscription Error:", error);
     return NextResponse.json(
       {

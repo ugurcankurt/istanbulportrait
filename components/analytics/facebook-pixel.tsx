@@ -51,6 +51,7 @@ function FacebookPixelInner({ pixelId }: { pixelId?: string | null }) {
   const { consent } = useConsent();
   const hasInitialized = useRef(false);
   const advancedMatchingSentRef = useRef(false);
+  const lastTrackedCapiKeyRef = useRef<string | null>(null);
 
   const syncConsent = useCallback(() => {
     if (!ensureFbqStub()) return;
@@ -68,20 +69,33 @@ function FacebookPixelInner({ pixelId }: { pixelId?: string | null }) {
     syncConsent();
   }, [syncConsent]);
 
-  // Track PageView on every route change
-  // biome-ignore lint/correctness/useExhaustiveDependencies: Track page views on route change
+  // Track deduplicated hybrid PageView (Browser Pixel + Server CAPI) when consented.
+  // Re-runs when `consent` transitions to "accepted_all" so first-time Google/Organic visitors
+  // who accept cookies immediately enter Instagram/Facebook retargeting pools (even with ad-blockers).
   useEffect(() => {
-    const handlePixel = async () => {
-      if (!pixelId || !ensureFbqStub()) return;
+    const searchStr = searchParams.toString();
+    const routeKey = `${pathname}${searchStr ? `?${searchStr}` : ""}`;
 
-      const { getUserDataForAdvancedMatching } = await import(
-        "@/lib/analytics"
-      );
+    const handlePixelAndCapi = async () => {
+      if (!pixelId || !ensureFbqStub()) return;
+      if (consent !== "accepted_all") return;
+
+      // Prevent duplicate PageView dispatches for the exact same route view
+      if (lastTrackedCapiKeyRef.current === routeKey) return;
+      lastTrackedCapiKeyRef.current = routeKey;
+
+      const {
+        generateEventId,
+        getExternalId,
+        getUserDataForAdvancedMatching,
+        getValidFbc,
+        getValidFbp,
+      } = await import("@/lib/analytics");
+
       const userData = getUserDataForAdvancedMatching();
       const hashed: Record<string, string> = {};
 
-      // Never read raw PII (email/phone/name) from URL query parameters to prevent
-      // PII leakage into GA4 page_location, server logs, and HTTP referrers.
+      // Never read raw PII from URL query parameters
       if (
         userData &&
         !advancedMatchingSentRef.current &&
@@ -112,7 +126,6 @@ function FacebookPixelInner({ pixelId }: { pixelId?: string | null }) {
         }
       }
 
-      // Initialize normally if advanced matching wasn't applied
       if (!hasInitialized.current && !window._fbqInitialized) {
         window.fbq("set", "autoConfig", false, pixelId);
         window.fbq("init", pixelId);
@@ -120,84 +133,63 @@ function FacebookPixelInner({ pixelId }: { pixelId?: string | null }) {
         window._fbqInitialized = true;
       }
 
-      window.fbq("track", "PageView");
+      // 1. Generate shared event_id per Meta Hybrid Deduplication spec
+      const pageViewEventId = `pv_${generateEventId()}`;
+      const fbc = getValidFbc();
+      const fbp = getValidFbp();
+      const externalId = getExternalId();
+
+      // 2. Fire Browser Meta Pixel PageView with eventID
+      window.fbq("track", "PageView", {}, { eventID: pageViewEventId });
+
+      // 3. Fire matching Server-Side Meta CAPI PageView with identical event_id
+      //    so iOS Safari / ad-blocker visitors from Google/Organic still enter IG/FB retargeting.
+      try {
+        await fetch("/api/facebook/conversions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          keepalive: true,
+          body: JSON.stringify({
+            event_name: "PageView",
+            event_id: pageViewEventId,
+            event_source_url: window.location.href,
+            external_id: externalId,
+            fbc,
+            fbp,
+            customer_email: userData?.email || undefined,
+            customer_phone: userData?.phone || undefined,
+            first_name: userData?.firstName || undefined,
+            last_name: userData?.lastName || undefined,
+            country: userData?.country || undefined,
+          }),
+        });
+      } catch {
+        // Non-blocking: Pixel already fired
+      }
     };
 
-    // Ensure _fbc and _fbp cookies exist and are valid before firing events
-    if (typeof window !== "undefined") {
-      let currentFbc: string | null = null;
-      let currentFbp: string | null = null;
-      const fbcMatch = document.cookie.match(/(^| )_fbc=([^;]+)/);
-      if (fbcMatch) currentFbc = fbcMatch[2];
-      const fbpMatch = document.cookie.match(/(^| )_fbp=([^;]+)/);
-      if (fbpMatch) currentFbp = fbpMatch[2];
+    handlePixelAndCapi();
+  }, [pathname, searchParams, pixelId, consent]);
 
-      const isValidFbc =
-        currentFbc &&
-        /^fb\.[0-9]\.[0-9]{13,}\.[a-zA-Z0-9_=-]+(\.[a-zA-Z0-9_=-]+)?$/.test(
-          currentFbc,
-        );
-      const isValidFbp =
-        currentFbp &&
-        /^fb\.[0-9]\.[0-9]{13,}\.[0-9]+(\.[a-zA-Z0-9_=-]+)?$/.test(currentFbp);
-
-      const fbclid = searchParams.get("fbclid");
-      if (fbclid && /^[a-zA-Z0-9_=-]+$/.test(fbclid)) {
-        // Always update _fbc if fbclid is in URL to ensure it's fresh and correct
-        const fbc = `fb.1.${Date.now()}.${fbclid}`;
-        document.cookie = `_fbc=${fbc}; path=/; max-age=7776000; SameSite=Lax`;
-      } else if (currentFbc && !isValidFbc) {
-        // Clear corrupted fbc cookie
-        document.cookie = `_fbc=; path=/; max-age=0; SameSite=Lax`;
-      }
-
-      if (!isValidFbp) {
-        const fbp = `fb.1.${Date.now()}.${Math.floor(Math.random() * 10000000000)}`;
-        document.cookie = `_fbp=${fbp}; path=/; max-age=7776000; SameSite=Lax`;
-      }
-    }
-
-    handlePixel();
-  }, [pathname, searchParams, pixelId]);
-
-  // Don't render if no Pixel ID is configured
   if (!pixelId) {
     return null;
   }
 
   return (
-    <>
-      {/* Facebook Pixel Base Script — fbq queue & init are bootstrapped in layout.tsx beforeInteractive */}
-      <Script
-        id="facebook-pixel"
-        src="https://connect.facebook.net/en_US/fbevents.js"
-        strategy="afterInteractive"
-        onReady={() => {
-          syncConsent();
-          if (pixelId && ensureFbqStub() && !window._fbqInitialized) {
-            window.fbq("set", "autoConfig", false, pixelId);
-            window.fbq("init", pixelId);
-            hasInitialized.current = true;
-            window._fbqInitialized = true;
-          }
-        }}
-      />
-
-      {/* Facebook Pixel NoScript Fallback */}
-      <noscript>
-        {/* biome-ignore lint/performance/noImgElement: Facebook Pixel requires img for noscript */}
-        <img
-          height="1"
-          width="1"
-          style={{ display: "none" }}
-          src={`https://www.facebook.com/tr?id=${pixelId}&ev=PageView&noscript=1`}
-          alt=""
-          aria-hidden="true"
-        />
-      </noscript>
-
-      {/* Meta Conversions API Parameter Builder (Client JS) removed to prevent fbc suffix corruption */}
-    </>
+    <Script
+      id="facebook-pixel"
+      src="https://connect.facebook.net/en_US/fbevents.js"
+      strategy="afterInteractive"
+      onReady={() => {
+        syncConsent();
+        if (pixelId && ensureFbqStub() && !window._fbqInitialized) {
+          window.fbq("set", "autoConfig", false, pixelId);
+          window.fbq("init", pixelId);
+          hasInitialized.current = true;
+          window._fbqInitialized = true;
+        }
+      }}
+    />
   );
 }
 

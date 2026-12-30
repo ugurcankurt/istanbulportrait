@@ -67,10 +67,10 @@ export async function POST(request: NextRequest) {
     // Get client IP for rate limiting
     const ip = getClientIP(request);
 
-    // Apply rate limiting - more restrictive for external API calls
+    // Apply rate limiting — high enough for multi-page navigation (PageView + ViewContent + Lead)
     const rateLimitResult = await checkRateLimit(ip, {
       windowMs: 60 * 1000, // 1 minute
-      maxRequests: 20, // Max 20 requests per minute
+      maxRequests: 60, // Max 60 requests per minute per IP
     });
 
     if (!rateLimitResult.success) {
@@ -229,24 +229,38 @@ export async function POST(request: NextRequest) {
       user_data.lead_id = lead_id;
     }
 
-    const customDataPayload: Record<string, any> = {
-      event_source: "website",
+    const customDataPayload: Record<string, unknown> = {
       ...custom_data,
     };
 
-    if (package_id && package_id !== "general" && package_id !== "newsletter") {
+    if (
+      event_name !== "PageView" &&
+      package_id &&
+      package_id !== "general" &&
+      package_id !== "newsletter"
+    ) {
       customDataPayload.content_ids = [package_id];
       customDataPayload.content_type =
         customDataPayload.content_type || "product";
     }
 
     if (amount !== undefined && amount > 0) {
-      customDataPayload.value = amount;
+      customDataPayload.value = Number(amount.toFixed(2));
       customDataPayload.currency = customDataPayload.currency || "EUR";
     } else {
       delete customDataPayload.value;
       delete customDataPayload.currency;
     }
+
+    // Add transaction_id for Purchase events
+    if (event_name === "Purchase" && transaction_id) {
+      customDataPayload.transaction_id = transaction_id;
+    }
+
+    const resolvedSourceUrl =
+      event_source_url ||
+      request.headers.get("referer") ||
+      "https://istanbulportrait.com";
 
     // Prepare the conversion event
     const conversionEvent: FacebookConversionEvent = {
@@ -254,18 +268,12 @@ export async function POST(request: NextRequest) {
       event_time: Math.floor(Date.now() / 1000),
       event_id: event_id, // Top-level field — Meta uses this for Pixel deduplication
       action_source: "website",
-      event_source_url: event_source_url, // Added event_source_url to the payload correctly per Facebook specs
+      event_source_url: resolvedSourceUrl, // Required by Meta for action_source: "website"
       user_data,
-      custom_data: customDataPayload,
+      ...(Object.keys(customDataPayload).length > 0
+        ? { custom_data: customDataPayload }
+        : {}),
     };
-
-    // Add transaction_id for Purchase events
-    if (event_name === "Purchase" && transaction_id) {
-      conversionEvent.custom_data = {
-        ...conversionEvent.custom_data,
-        transaction_id,
-      };
-    }
 
     // Send to Facebook Conversions API
     const success = await sendToFacebookConversionsAPI([conversionEvent]);

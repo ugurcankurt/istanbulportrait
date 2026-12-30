@@ -93,3 +93,24 @@ export function verifyDriveToken(
   if (!userId || !bookingId || !target) return false;
   return verifyPayload(`drive:${userId}:${bookingId}:${target}`, token);
 }
+
+/**
+ * Signed token for RFC 8058 one-click email unsubscribe links (valid for 180 days).
+ */
+export function signUnsubscribeToken(
+  email: string,
+  ttlSeconds = 180 * 24 * 60 * 60,
+): string {
+  const normalized = email.trim().toLowerCase();
+  const exp = Math.floor(Date.now() / 1000) + ttlSeconds;
+  return signPayload(`unsubscribe:${normalized}`, exp);
+}
+
+export function verifyUnsubscribeToken(
+  email: string,
+  token?: string | null,
+): boolean {
+  if (!email) return false;
+  const normalized = email.trim().toLowerCase();
+  return verifyPayload(`unsubscribe:${normalized}`, token);
+}

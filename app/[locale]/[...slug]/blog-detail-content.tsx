@@ -8,6 +8,7 @@ import rehypeRaw from "rehype-raw";
 import rehypeSlug from "rehype-slug";
 import remarkGfm from "remark-gfm";
 import { BlogAuthor } from "@/components/blog-author";
+import { TravelGuideLeadMagnet } from "@/components/travel-guide-lead-magnet";
 import { BlogCard } from "@/components/blog-card";
 import { BlogSummary } from "@/components/blog-summary";
 import { BreadcrumbNav } from "@/components/breadcrumb-nav";
@@ -298,6 +299,11 @@ export async function BlogDetailPageContent({
                 )}
                 aboutUrl={`/${locale}/${pagesContentService.getCorePageSegment("about", locale) || "about"}`}
               />
+
+              {/* Istanbul Travel-Date Lead Magnet (System 1) */}
+              <div className="mt-10 section-contain-auto">
+                <TravelGuideLeadMagnet contextSlug={`blog:${slug}`} />
+              </div>
 
               {/* Categories & Tags */}
               {((post.categories && post.categories.length > 0) ||

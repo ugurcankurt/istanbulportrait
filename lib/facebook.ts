@@ -16,8 +16,11 @@ export interface FacebookConversionEvent {
   event_name: string;
   event_time: number;
   event_id?: string; // Critical for deduplication
-  event_source_url?: string; // URL where the event took place
+  event_source_url?: string; // Required by Meta for action_source: "website"
   action_source: "system_generated" | "website";
+  data_processing_options?: string[];
+  data_processing_options_country?: number;
+  data_processing_options_state?: number;
   user_data: {
     em?: string[]; // hashed email
     ph?: string[]; // hashed phone
@@ -70,6 +73,14 @@ export async function sendToFacebookConversionsAPI(
   let attempt = 0;
   let lastErrorDetail = "Unknown Error";
 
+  // Mirror Meta Pixel's LDU (0, 0) auto-geolocation flag on every CAPI event per Meta spec
+  const normalizedEvents = events.map((ev) => ({
+    ...ev,
+    data_processing_options: ev.data_processing_options ?? ["LDU"],
+    data_processing_options_country: ev.data_processing_options_country ?? 0,
+    data_processing_options_state: ev.data_processing_options_state ?? 0,
+  }));
+
   while (attempt <= maxRetries) {
     try {
       const response = await fetch(
@@ -80,7 +91,7 @@ export async function sendToFacebookConversionsAPI(
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            data: events,
+            data: normalizedEvents,
           }),
         },
       );
@@ -304,13 +315,13 @@ export const trackFacebookLead = async (
 ) => {
   const generatedLeadId = leadId || generateLeadId();
 
-  // Prepare hashed data
+  // Prepare hashed data (omit empty arrays per Meta CAPI spec)
   const hashedEmail = customerEmail
     ? [await hashCustomerData(customerEmail)]
-    : [];
+    : undefined;
   const hashedPhone = customerPhone
     ? [await hashPhoneNumber(customerPhone)]
-    : [];
+    : undefined;
   const hashedFirstName = options?.firstName
     ? [await hashCustomerData(options.firstName)]
     : undefined;
@@ -367,10 +378,12 @@ export const trackFacebookLead = async (
       external_id: hashedExternalId,
     },
     custom_data: {
-      content_ids: [packageId],
-      content_type: "product",
-      value: amount,
-      currency: "EUR",
+      ...(packageId && packageId !== "general" && packageId !== "newsletter"
+        ? { content_ids: [packageId], content_type: "product" }
+        : {}),
+      ...(amount > 0
+        ? { value: Number(amount.toFixed(2)), currency: "EUR" }
+        : {}),
     },
   };
 
@@ -396,13 +409,13 @@ export const trackFacebookPurchase = async (
   eventId?: string,
   options?: FacebookEventOptions,
 ) => {
-  // Prepare hashed data
+  // Prepare hashed data (omit empty arrays per Meta CAPI spec)
   const hashedEmail = customerEmail
     ? [await hashCustomerData(customerEmail)]
-    : [];
+    : undefined;
   const hashedPhone = customerPhone
     ? [await hashPhoneNumber(customerPhone)]
-    : [];
+    : undefined;
   const hashedFirstName = options?.firstName
     ? [await hashCustomerData(options.firstName)]
     : undefined;
@@ -456,11 +469,11 @@ export const trackFacebookPurchase = async (
       external_id: hashedExternalId,
     },
     custom_data: {
-      event_source: "website",
       content_ids: [packageId],
       content_type: "product",
-      value: amount,
-      currency: "EUR",
+      ...(amount > 0
+        ? { value: Number(amount.toFixed(2)), currency: "EUR" }
+        : {}),
       transaction_id: transactionId,
       yield_category: options?.yieldCategory,
       checkin_date: options?.checkinDate,
@@ -497,13 +510,13 @@ export const trackFacebookPrintPurchase = async (
   // Aggregate content IDs
   const contentIds = items.map((item) => item.sku);
 
-  // Prepare hashed data
+  // Prepare hashed data (omit empty arrays per Meta CAPI spec)
   const hashedEmail = customerEmail
     ? [await hashCustomerData(customerEmail)]
-    : [];
+    : undefined;
   const hashedPhone = customerPhone
     ? [await hashPhoneNumber(customerPhone)]
-    : [];
+    : undefined;
   const hashedFirstName = options?.firstName
     ? [await hashCustomerData(options.firstName)]
     : undefined;
