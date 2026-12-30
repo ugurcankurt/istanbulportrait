@@ -30,7 +30,60 @@ function normalizeReplySubject(
   return `Re: ${cleanOriginal}`;
 }
 
-async function callGeminiJson(apiKey: string, prompt: string): Promise<string> {
+const AI_REPLY_RESPONSE_SCHEMA = {
+  type: "OBJECT",
+  properties: {
+    detected_locale: { type: "STRING" },
+    category: {
+      type: "STRING",
+      enum: [
+        "booking_inquiry",
+        "pricing_question",
+        "existing_booking",
+        "location_question",
+        "custom_request",
+        "spam_or_automated",
+        "needs_human",
+      ],
+    },
+    confidence: { type: "NUMBER" },
+    should_auto_reply: { type: "BOOLEAN" },
+    needs_human_reason: { type: "STRING", nullable: true },
+    summary: { type: "STRING" },
+    reply_subject: { type: "STRING" },
+    reply_text: { type: "STRING" },
+  },
+  required: [
+    "detected_locale",
+    "category",
+    "confidence",
+    "should_auto_reply",
+    "summary",
+    "reply_subject",
+    "reply_text",
+  ],
+};
+
+function parseGeminiJsonOutput(rawOutput: string): Partial<AiReplyDecision> {
+  const trimmed = rawOutput
+    .replace(/^```(?:json)?\s*/i, "")
+    .replace(/\s*```$/i, "")
+    .trim();
+  try {
+    return JSON.parse(trimmed) as Partial<AiReplyDecision>;
+  } catch {
+    const jsonMatch = trimmed.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) {
+      throw new Error("No JSON object found in Gemini response");
+    }
+    return JSON.parse(jsonMatch[0]) as Partial<AiReplyDecision>;
+  }
+}
+
+async function callGeminiJson(
+  apiKey: string,
+  prompt: string,
+): Promise<Partial<AiReplyDecision>> {
   const preferredModel =
     process.env.GEMINI_INBOUND_MODEL ||
     process.env.GEMINI_MODEL ||
@@ -49,6 +102,19 @@ async function callGeminiJson(apiKey: string, prompt: string): Promise<string> {
 
   for (const model of candidateModels) {
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+    const generationConfig: Record<string, unknown> = {
+      responseMimeType: "application/json",
+      responseSchema: AI_REPLY_RESPONSE_SCHEMA,
+      temperature: 0.35,
+      maxOutputTokens: 8192,
+    };
+
+    if (model.startsWith("gemini-3")) {
+      generationConfig.thinkingConfig = {
+        thinkingLevel: "low",
+      };
+    }
+
     const response = await fetch(url, {
       method: "POST",
       headers: {
@@ -57,17 +123,14 @@ async function callGeminiJson(apiKey: string, prompt: string): Promise<string> {
       },
       body: JSON.stringify({
         contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: {
-          responseMimeType: "application/json",
-          temperature: 0.35,
-          maxOutputTokens: 2048,
-        },
+        generationConfig,
       }),
     });
 
     if (response.ok) {
       const data = await response.json();
-      const parts = data.candidates?.[0]?.content?.parts as
+      const candidate = data.candidates?.[0];
+      const parts = candidate?.content?.parts as
         | Array<{ text?: string; thought?: boolean }>
         | undefined;
       const textOutput = parts
@@ -75,9 +138,23 @@ async function callGeminiJson(apiKey: string, prompt: string): Promise<string> {
         .map((p) => p.text)
         .join("")
         .trim();
-      if (textOutput) return textOutput;
-      errors.push(`Empty response from model ${model}`);
-      continue;
+
+      if (!textOutput) {
+        errors.push(`Empty response from model ${model}`);
+        continue;
+      }
+
+      try {
+        return parseGeminiJsonOutput(textOutput);
+      } catch (parseErr) {
+        const reason = candidate?.finishReason || "UNKNOWN";
+        errors.push(
+          `Invalid JSON from ${model} (finishReason=${reason}): ${
+            parseErr instanceof Error ? parseErr.message : String(parseErr)
+          }`,
+        );
+        continue;
+      }
     }
 
     const errText = await response.text();
@@ -188,13 +265,7 @@ export async function generateAiEmailReply(params: {
     "}",
   ];
 
-  const rawOutput = await callGeminiJson(apiKey, promptLines.join("\n"));
-  const jsonMatch = rawOutput.match(/\{[\s\S]*\}/);
-  const cleaned = (jsonMatch ? jsonMatch[0] : rawOutput)
-    .replace(/```(?:json)?/gi, "")
-    .trim();
-
-  const parsed = JSON.parse(cleaned) as Partial<AiReplyDecision>;
+  const parsed = await callGeminiJson(apiKey, promptLines.join("\n"));
 
   const rawCat = String(
     parsed.category || "needs_human",
