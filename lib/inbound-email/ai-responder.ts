@@ -115,17 +115,28 @@ async function callGeminiJson(
       };
     }
 
-    const response = await fetch(url, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-goog-api-key": apiKey.trim(),
-      },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig,
-      }),
-    });
+    let response: Response;
+    try {
+      response = await fetch(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-goog-api-key": apiKey.trim(),
+        },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig,
+        }),
+        signal: AbortSignal.timeout(15000),
+      });
+    } catch (fetchErr) {
+      errors.push(
+        `Gemini (${model}) network/timeout: ${
+          fetchErr instanceof Error ? fetchErr.message : String(fetchErr)
+        }`,
+      );
+      continue;
+    }
 
     if (response.ok) {
       const data = await response.json();
@@ -160,7 +171,9 @@ async function callGeminiJson(
     const errText = await response.text();
     const errMsg = `Gemini (${model}) HTTP ${response.status}: ${errText.slice(0, 300)}`;
     errors.push(errMsg);
-    if (response.status !== 404 && response.status !== 400) {
+    // Only abort immediately on authentication/permission errors;
+    // fail over to the next candidate on 400, 404, 429, 500, 502, 503, 504.
+    if (response.status === 401 || response.status === 403) {
       throw new Error(errMsg);
     }
   }

@@ -424,6 +424,41 @@ export default async function proxy(request: NextRequest) {
   ) {
     response.headers.set("Content-Language", localeSegment);
   }
+
+  // Refresh Supabase session cookies for customer portal routes (/[locale]/account/**)
+  // so long-lived Server Component navigations don't unexpectedly log customers out.
+  if (
+    /^\/(?:en|ru|es|fr|de|ro)\/account(?:\/|$)/i.test(pathname) ||
+    /^\/account(?:\/|$)/i.test(pathname)
+  ) {
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
+    const supabase = createServerClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+      {
+        cookies: {
+          getAll() {
+            return request.cookies.getAll();
+          },
+          setAll(cookiesToSet, headers) {
+            for (const { name, value } of cookiesToSet) {
+              request.cookies.set(name, value);
+            }
+            for (const { name, value, options } of cookiesToSet) {
+              response.cookies.set(name, value, options);
+            }
+            if (headers) {
+              for (const [key, value] of Object.entries(headers)) {
+                response.headers.set(key, value);
+              }
+            }
+          },
+        },
+      },
+    );
+    await supabase.auth.getUser();
+  }
+
   return applyAttributionCookies(response);
 }
 

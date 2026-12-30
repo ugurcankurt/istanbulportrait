@@ -6,7 +6,7 @@ import {
   Package,
   Sparkles,
 } from "lucide-react";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -19,24 +19,66 @@ function escapePostgrestValue(val: string): string {
   return val.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
 }
 
+const DATE_LOCALE_MAP: Record<string, string> = {
+  en: "en-US",
+  ru: "ru-RU",
+  es: "es-ES",
+  fr: "fr-FR",
+  de: "de-DE",
+  ro: "ro-RO",
+};
+
+const STATUS_BADGE_STYLES: Record<string, string> = {
+  confirmed:
+    "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20",
+  completed: "bg-primary/10 text-primary border-primary/20",
+  cancelled: "bg-destructive/10 text-destructive border-destructive/20",
+  pending:
+    "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20",
+};
+
 export default async function CustomerDashboardPage() {
-  const user = await getServerUser();
-  const t = await getTranslations("account.dashboard");
+  const [user, locale, t] = await Promise.all([
+    getServerUser(),
+    getLocale(),
+    getTranslations("account.dashboard"),
+  ]);
   if (!user) return null;
 
   const supabase = await createServerSupabaseAdminClient();
 
   const orFilters = [`user_id.eq."${escapePostgrestValue(user.id)}"`];
   if (user.email) {
-    orFilters.push(`user_email.eq."${escapePostgrestValue(user.email)}"`);
+    orFilters.push(`user_email.ilike."${escapePostgrestValue(user.email)}"`);
   }
 
-  // Fetch bookings belonging to this user
-  const { data: bookings } = await supabase
-    .from("bookings")
-    .select("*")
-    .or(orFilters.join(","))
-    .order("booking_date", { ascending: false });
+  // Fetch non-draft bookings belonging to this customer alongside package titles
+  const [{ data: bookings }, { data: packages }] = await Promise.all([
+    supabase
+      .from("bookings")
+      .select("*")
+      .or(orFilters.join(","))
+      .neq("status", "draft")
+      .order("booking_date", { ascending: false }),
+    supabase.from("packages").select("id, slug, title"),
+  ]);
+
+  const packageTitleMap = new Map<string, string>();
+  for (const pkg of (packages as Array<{
+    id: string;
+    slug: string;
+    title?: Record<string, string>;
+  }> | null) || []) {
+    const localized =
+      pkg.title?.[locale] ||
+      pkg.title?.en ||
+      Object.values(pkg.title || {})[0] ||
+      pkg.slug.replace(/-/g, " ");
+    packageTitleMap.set(pkg.id, localized);
+    packageTitleMap.set(pkg.slug, localized);
+  }
+
+  const dateLocale = DATE_LOCALE_MAP[locale] || "en-US";
 
   return (
     <div className="space-y-8">
@@ -68,7 +110,11 @@ export default async function CustomerDashboardPage() {
           {/* biome-ignore lint/suspicious/noExplicitAny: Data is dynamic */}
           {bookings.map((booking: any) => {
             const date = new Date(booking.booking_date);
-            const _isUpcoming = date > new Date();
+            const status = String(booking.status || "confirmed").toLowerCase();
+            const isCancelled = status === "cancelled";
+            const packageTitle =
+              packageTitleMap.get(booking.package_id) ||
+              String(booking.package_id || "").replace(/-/g, " ");
 
             return (
               <Card
@@ -76,11 +122,19 @@ export default async function CustomerDashboardPage() {
                 className="group overflow-hidden flex flex-col rounded-2xl border-border/70 bg-card shadow-[var(--shadow-sm)] hover:shadow-[var(--shadow-md)] hover:border-primary/25 transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-0.5 py-0 gap-0"
               >
                 <div className="bg-muted/25 p-5 border-b border-border/60">
-                  <p className="text-xs font-medium text-primary mb-1 capitalize">
-                    {booking.package_id.replace(/-/g, " ")}
-                  </p>
+                  <div className="flex items-start justify-between gap-2 mb-1.5">
+                    <p className="text-xs font-medium text-primary line-clamp-1">
+                      {packageTitle}
+                    </p>
+                    <Badge
+                      variant="outline"
+                      className={`text-[10px] capitalize shrink-0 ${STATUS_BADGE_STYLES[status] || ""}`}
+                    >
+                      {status}
+                    </Badge>
+                  </div>
                   <h2 className="text-xl font-serif font-normal text-foreground tracking-tight tabular-nums">
-                    {date.toLocaleDateString("en-US", {
+                    {date.toLocaleDateString(dateLocale, {
                       month: "short",
                       day: "numeric",
                       year: "numeric",
@@ -91,15 +145,15 @@ export default async function CustomerDashboardPage() {
                 <CardContent className="p-5 flex-1 space-y-4 tabular-nums">
                   <div className="grid grid-cols-2 gap-3">
                     <div className="bg-secondary/30 p-2.5 rounded-lg flex items-center">
-                      <Clock className="w-4 h-4 mr-2 text-primary" />
+                      <Clock className="w-4 h-4 mr-2 text-primary shrink-0" />
                       <span className="text-sm font-medium">
                         {booking.booking_time}
                       </span>
                     </div>
                     <div className="bg-secondary/30 p-2.5 rounded-lg flex items-center">
-                      <Package className="w-4 h-4 mr-2 text-primary" />
+                      <Package className="w-4 h-4 mr-2 text-primary shrink-0" />
                       <span className="text-sm font-medium">
-                        {booking.people_count} {t("people")}
+                        {booking.people_count || 1} {t("people")}
                       </span>
                     </div>
                   </div>
@@ -144,19 +198,31 @@ export default async function CustomerDashboardPage() {
                 </CardContent>
 
                 <div className="p-5 pt-0 mt-auto">
-                  {booking.drive_folder_id ? (
-                    <Link
-                      href={{
-                        pathname: "/account/gallery/[bookingId]",
-                        params: { bookingId: booking.id },
-                      }}
+                  {isCancelled ? (
+                    <Button
+                      className="w-full rounded-lg h-10 capitalize"
+                      variant="outline"
+                      disabled
                     >
-                      <Button className="w-full rounded-lg h-10 bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground transition-colors">
-                        <ImageIcon className="w-4 h-4 mr-2" />
-                        {t("viewGallery")}
-                        <ArrowRight className="w-4 h-4 ml-auto opacity-60 group-hover:opacity-100 transition-opacity" />
-                      </Button>
-                    </Link>
+                      {status}
+                    </Button>
+                  ) : booking.drive_folder_id ? (
+                    <Button
+                      className="w-full rounded-lg h-10 bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground transition-colors"
+                      nativeButton={false}
+                      render={
+                        <Link
+                          href={{
+                            pathname: "/account/gallery/[bookingId]",
+                            params: { bookingId: booking.id },
+                          }}
+                        >
+                          <ImageIcon className="w-4 h-4 mr-2" />
+                          {t("viewGallery")}
+                          <ArrowRight className="w-4 h-4 ml-auto opacity-60 group-hover:opacity-100 transition-opacity" />
+                        </Link>
+                      }
+                    />
                   ) : (
                     <Button
                       className="w-full rounded-lg h-10"

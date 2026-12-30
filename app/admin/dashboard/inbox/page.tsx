@@ -5,6 +5,7 @@ import {
   Bot,
   CheckCircle2,
   Copy,
+  Eye,
   FlaskConical,
   Inbox,
   Mail,
@@ -125,6 +126,11 @@ export default function AdminInboxPage() {
   );
   const [editSubject, setEditSubject] = useState("");
   const [editReplyText, setEditReplyText] = useState("");
+  const [previewReplyHtml, setPreviewReplyHtml] = useState<string | null>(null);
+  const [inspectorView, setInspectorView] = useState<"edit" | "preview">(
+    "edit",
+  );
+  const [simView, setSimView] = useState<"preview" | "text">("preview");
   const [actionLoading, setActionLoading] = useState<
     "send" | "regenerate" | "skip" | null
   >(null);
@@ -222,6 +228,10 @@ export default function AdminInboxPage() {
       item.reply_subject || `Re: ${item.subject || "Your Inquiry"}`,
     );
     setEditReplyText(item.reply_text || "");
+    setPreviewReplyHtml(item.reply_html || null);
+    setInspectorView(
+      item.status === "replied" && item.reply_html ? "preview" : "edit",
+    );
   };
 
   const handleReplyAction = async (
@@ -252,6 +262,7 @@ export default function AdminInboxPage() {
       if (action === "regenerate" && data.decision) {
         setEditSubject(data.decision.reply_subject || editSubject);
         setEditReplyText(data.decision.reply_text || "");
+        setPreviewReplyHtml(data.replyHtml || null);
         toast.success("AI regenerated a fresh reply draft.");
       } else if (action === "send") {
         toast.success("Reply sent via Resend!");
@@ -415,12 +426,50 @@ export default function AdminInboxPage() {
                             {simResult.decision.summary}
                           </p>
                           <div className="rounded-lg bg-background border p-3 space-y-2">
-                            <p className="text-xs font-semibold text-muted-foreground">
-                              Subject: {simResult.decision.reply_subject}
-                            </p>
-                            <pre className="whitespace-pre-wrap font-sans text-sm leading-relaxed text-foreground">
-                              {simResult.decision.reply_text}
-                            </pre>
+                            <div className="flex items-center justify-between gap-2">
+                              <p className="text-xs font-semibold text-muted-foreground truncate">
+                                Subject: {simResult.decision.reply_subject}
+                              </p>
+                              {simResult.replyHtml && (
+                                <div className="flex items-center gap-1 shrink-0">
+                                  <Button
+                                    type="button"
+                                    size="xs"
+                                    variant={
+                                      simView === "preview"
+                                        ? "default"
+                                        : "ghost"
+                                    }
+                                    onClick={() => setSimView("preview")}
+                                  >
+                                    <Eye className="w-3 h-3 mr-1" />
+                                    Email Preview
+                                  </Button>
+                                  <Button
+                                    type="button"
+                                    size="xs"
+                                    variant={
+                                      simView === "text" ? "default" : "ghost"
+                                    }
+                                    onClick={() => setSimView("text")}
+                                  >
+                                    Text
+                                  </Button>
+                                </div>
+                              )}
+                            </div>
+                            {simView === "preview" && simResult.replyHtml ? (
+                              <iframe
+                                title="Simulated branded email preview"
+                                srcDoc={simResult.replyHtml}
+                                sandbox=""
+                                className="w-full h-[420px] rounded-md border bg-white"
+                              />
+                            ) : (
+                              <pre className="whitespace-pre-wrap font-sans text-sm leading-relaxed text-foreground">
+                                {simResult.decision.reply_text}
+                              </pre>
+                            )}
                           </div>
                         </>
                       )
@@ -831,13 +880,49 @@ export default function AdminInboxPage() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label className="text-xs">Reply Body</Label>
-                  <Textarea
-                    rows={10}
-                    value={editReplyText}
-                    onChange={(e) => setEditReplyText(e.target.value)}
-                    disabled={selectedEmail.status === "replied"}
-                  />
+                  <div className="flex items-center justify-between">
+                    <Label className="text-xs">Reply Body</Label>
+                    {previewReplyHtml && (
+                      <div className="flex items-center gap-1">
+                        <Button
+                          type="button"
+                          size="xs"
+                          variant={
+                            inspectorView === "edit" ? "secondary" : "ghost"
+                          }
+                          onClick={() => setInspectorView("edit")}
+                        >
+                          Edit Text
+                        </Button>
+                        <Button
+                          type="button"
+                          size="xs"
+                          variant={
+                            inspectorView === "preview" ? "secondary" : "ghost"
+                          }
+                          onClick={() => setInspectorView("preview")}
+                        >
+                          <Eye className="w-3 h-3 mr-1" />
+                          Branded Preview
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                  {inspectorView === "preview" && previewReplyHtml ? (
+                    <iframe
+                      title="Branded Resend email preview"
+                      srcDoc={previewReplyHtml}
+                      sandbox=""
+                      className="w-full h-[460px] rounded-xl border bg-white"
+                    />
+                  ) : (
+                    <Textarea
+                      rows={10}
+                      value={editReplyText}
+                      onChange={(e) => setEditReplyText(e.target.value)}
+                      disabled={selectedEmail.status === "replied"}
+                    />
+                  )}
                 </div>
 
                 {selectedEmail.status === "replied" ? (

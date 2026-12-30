@@ -1,7 +1,11 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { getServerUser } from "@/lib/auth-server";
+import { canAccessBooking, getServerUser } from "@/lib/auth-server";
 import { extractPhotosCount } from "@/lib/features-parser";
-import { createDriveFolder, moveFilesToFolder } from "@/lib/google-drive";
+import {
+  findOrCreateDriveSubfolder,
+  getGalleryFilesGrouped,
+  moveFilesToFolder,
+} from "@/lib/google-drive";
 import {
   createServerSupabaseAdminClient,
   createServerSupabaseClient,
@@ -20,15 +24,29 @@ export async function POST(
     const resolvedParams = await params;
     const { bookingId } = resolvedParams;
     const body = await request.json();
-    const { fileIds } = body as { fileIds: string[] };
+    const rawFileIds = body?.fileIds;
 
-    if (!fileIds || !Array.isArray(fileIds) || fileIds.length === 0) {
+    if (!Array.isArray(rawFileIds) || rawFileIds.length === 0) {
+      return NextResponse.json({ error: "No files selected" }, { status: 400 });
+    }
+
+    // Deduplicate and sanitize submitted file IDs
+    const fileIds = Array.from(
+      new Set(
+        rawFileIds
+          .filter((id): id is string => typeof id === "string")
+          .map((id) => id.trim())
+          .filter(Boolean),
+      ),
+    );
+
+    if (fileIds.length === 0) {
       return NextResponse.json({ error: "No files selected" }, { status: 400 });
     }
 
     const supabase = await createServerSupabaseClient();
 
-    // 1. Verify the booking belongs to the current user
+    // 1. Verify the booking belongs to the current user (by user_id, email, or admin)
     const { data: booking, error: bookingError } = await supabase
       .from("bookings")
       .select("*")
@@ -39,7 +57,7 @@ export async function POST(
       return NextResponse.json({ error: "Booking not found" }, { status: 404 });
     }
 
-    if (booking.user_id !== user.id) {
+    if (!(await canAccessBooking(user, booking))) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
@@ -53,7 +71,7 @@ export async function POST(
     if (booking.selection_status === "completed") {
       return NextResponse.json(
         { error: "Selection already completed" },
-        { status: 400 },
+        { status: 409 },
       );
     }
 
@@ -84,25 +102,60 @@ export async function POST(
       );
     }
 
-    // 3. Create the "edited" folder inside the main booking folder
-    const editedFolder = await createDriveFolder(
-      "edited",
-      booking.drive_folder_id,
+    // 3. IDOR Guard: verify EVERY submitted fileId actually resides in this booking's Drive root folder
+    const groupedFiles = await getGalleryFilesGrouped(booking.drive_folder_id);
+    const allowedRawIds = new Set(
+      (groupedFiles.raw || [])
+        .map((f: { id?: string }) => f.id)
+        .filter(Boolean),
     );
+    const unauthorizedFile = fileIds.find((id) => !allowedRawIds.has(id));
+    if (unauthorizedFile) {
+      return NextResponse.json(
+        { error: "One or more selected files do not belong to this gallery" },
+        { status: 403 },
+      );
+    }
 
-    // 4. Move files to the new folder
-    await moveFilesToFolder(fileIds, editedFolder.id!, booking.drive_folder_id);
-
-    // 5. Update booking status
+    // 4. Atomic claim on selection_status to prevent concurrent double-submit race conditions
     const adminSupabase = await createServerSupabaseAdminClient();
-    const { error: updateError } = await adminSupabase
+    const { data: claimedBooking, error: claimError } = await adminSupabase
       .from("bookings")
       .update({ selection_status: "completed" })
-      .eq("id", bookingId);
+      .eq("id", bookingId)
+      .or("selection_status.is.null,selection_status.neq.completed")
+      .select("id")
+      .maybeSingle();
 
-    if (updateError) {
-      console.error("Failed to update booking selection_status:", updateError);
-      // Even if DB update fails, the files were moved, so we shouldn't fail the request completely
+    if (claimError || !claimedBooking) {
+      return NextResponse.json(
+        { error: "Selection already completed or in progress" },
+        { status: 409 },
+      );
+    }
+
+    // 5. Find or create the "edited" folder and move verified files into it
+    try {
+      const editedFolder = await findOrCreateDriveSubfolder(
+        "edited",
+        booking.drive_folder_id,
+      );
+      if (!editedFolder?.id) {
+        throw new Error("Failed to resolve edited folder in Google Drive");
+      }
+
+      await moveFilesToFolder(
+        fileIds,
+        editedFolder.id,
+        booking.drive_folder_id,
+      );
+    } catch (driveError) {
+      // Roll back selection_status so the customer can retry cleanly
+      await adminSupabase
+        .from("bookings")
+        .update({ selection_status: "pending" })
+        .eq("id", bookingId);
+      throw driveError;
     }
 
     // 6. Send Email Notification to Admin

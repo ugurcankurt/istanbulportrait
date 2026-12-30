@@ -15,7 +15,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
-import { useRouter } from "@/i18n/routing";
+import { Link, useRouter } from "@/i18n/routing";
 import { createClientSupabaseClient } from "@/lib/supabase/client";
 
 export default function UpdatePasswordPage() {
@@ -106,10 +106,18 @@ export default function UpdatePasswordPage() {
                 variant="destructive"
                 className="bg-destructive/10 border-destructive/20 text-destructive mb-4"
               >
-                <AlertDescription className="font-medium text-sm">
-                  Authentication session is missing! The invite link may have
-                  expired or is invalid. Please try logging in or contact
-                  support.
+                <AlertDescription className="font-medium text-sm space-y-3">
+                  <p>
+                    Your invite or reset link has expired or is invalid. Go to
+                    the sign-in page and click <strong>Forgot password?</strong>{" "}
+                    to receive a new link.
+                  </p>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    nativeButton={false}
+                    render={<Link href="/account/login">Go to Sign In</Link>}
+                  />
                 </AlertDescription>
               </Alert>
             )}

@@ -24,15 +24,17 @@ export default async function GalleryPage({
 
   return (
     <div className="space-y-6">
-      <Link href="/account/dashboard">
-        <Button
-          variant="ghost"
-          className="-ml-4 text-muted-foreground hover:text-foreground"
-        >
-          <ArrowLeft className="w-4 h-4 mr-2" />
-          {t("backToDashboard")}
-        </Button>
-      </Link>
+      <Button
+        variant="ghost"
+        className="-ml-4 text-muted-foreground hover:text-foreground"
+        nativeButton={false}
+        render={
+          <Link href="/account/dashboard">
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            {t("backToDashboard")}
+          </Link>
+        }
+      />
 
       <ClientGallery bookingId={resolvedParams.bookingId} />
     </div>

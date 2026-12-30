@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Check,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -10,9 +11,8 @@ import {
   X,
 } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import {
   AlertDialog,
@@ -25,8 +25,9 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Link } from "@/i18n/routing";
 
 interface DriveFile {
   id: string;
@@ -35,7 +36,11 @@ interface DriveFile {
   thumbnail: string;
   url: string;
   downloadUrl?: string;
-  metadata?: any;
+  metadata?: {
+    time?: string;
+    width?: number;
+    height?: number;
+  };
 }
 
 export default function ClientGallery({ bookingId }: { bookingId: string }) {
@@ -55,21 +60,17 @@ export default function ClientGallery({ bookingId }: { bookingId: string }) {
   const [touchEnd, setTouchEnd] = useState<number | null>(null);
   const [limitAlertOpen, setLimitAlertOpen] = useState(false);
   const [submitConfirmOpen, setSubmitConfirmOpen] = useState(false);
-  const thumbnailRef = useRef<HTMLButtonElement>(null);
+  const [downloadingId, setDownloadingId] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (thumbnailRef.current) {
-      thumbnailRef.current.scrollIntoView({
-        behavior: "smooth",
-        block: "nearest",
-        inline: "center",
-      });
-    }
-  }, []);
-
-  useEffect(() => {
-    setIsHighResLoaded(false);
-  }, []);
+  const [maxSelections, setMaxSelections] = useState(15);
+  const [selectionStatus, setSelectionStatus] = useState<
+    "pending" | "completed"
+  >("pending");
+  const [selectedFiles, setSelectedFiles] = useState<string[]>([]);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+  const [showMobileZipModal, setShowMobileZipModal] = useState(false);
+  const [isZipping, setIsZipping] = useState(false);
 
   const activeFiles =
     activeTab === "raw"
@@ -78,9 +79,72 @@ export default function ClientGallery({ bookingId }: { bookingId: string }) {
         ? selectedGalleryFiles
         : finalFiles;
 
-  // Preload adjacent images for instant swiping
+  // Reset high-res fade-in state whenever the Lightbox moves to a different photo
+  const currentSelectedId = selectedImage?.id;
   useEffect(() => {
-    if (isLightboxOpen && selectedImage && activeFiles.length > 0) {
+    if (currentSelectedId) {
+      setIsHighResLoaded(false);
+    }
+  }, [currentSelectedId]);
+
+  // Close Lightbox cleanly when switching gallery tabs
+  useEffect(() => {
+    if (activeTab) {
+      setIsLightboxOpen(false);
+    }
+  }, [activeTab]);
+
+  useEffect(() => {
+    setIsMobile(/iPhone|iPad|iPod|Android/i.test(navigator.userAgent));
+  }, []);
+
+  const fetchGallery = useCallback(async () => {
+    try {
+      const res = await fetch(`/api/account/gallery/${bookingId}`);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || "Failed to load gallery");
+      }
+      if (data.error) throw new Error(data.error);
+
+      const nextRaw: DriveFile[] = data.files || [];
+      const nextSelected: DriveFile[] = data.selectedFiles || [];
+      const nextFinal: DriveFile[] = data.finalFiles || [];
+
+      setFiles(nextRaw);
+      setSelectedGalleryFiles(nextSelected);
+      setFinalFiles(nextFinal);
+
+      if (nextFinal.length > 0) {
+        setActiveTab("final");
+        setSelectedImage(nextFinal[0]);
+      } else if (
+        data.selectionStatus === "completed" ||
+        nextSelected.length > 0
+      ) {
+        setActiveTab("selected");
+        setSelectedImage(nextSelected[0] || null);
+      } else {
+        setActiveTab("raw");
+        setSelectedImage(nextRaw[0] || null);
+      }
+
+      if (data.maxSelections) setMaxSelections(data.maxSelections);
+      if (data.selectionStatus) setSelectionStatus(data.selectionStatus);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to load gallery");
+    } finally {
+      setLoading(false);
+    }
+  }, [bookingId]);
+
+  useEffect(() => {
+    fetchGallery();
+  }, [fetchGallery]);
+
+  // Preload adjacent high-res images for instant swiping inside Lightbox
+  useEffect(() => {
+    if (isLightboxOpen && selectedImage && activeFiles.length > 1) {
       const currentIndex = activeFiles.findIndex(
         (f) => f.id === selectedImage.id,
       );
@@ -98,23 +162,23 @@ export default function ClientGallery({ bookingId }: { bookingId: string }) {
     }
   }, [isLightboxOpen, selectedImage, activeFiles]);
 
-  const navigateImage = (direction: "next" | "prev", e?: React.MouseEvent) => {
-    if (e) e.stopPropagation();
-    if (!selectedImage || activeFiles.length === 0) return;
-    const currentIndex = activeFiles.findIndex(
-      (f) => f.id === selectedImage.id,
-    );
-    if (currentIndex === -1) return;
+  const navigateImage = useCallback(
+    (direction: "next" | "prev", e?: React.MouseEvent) => {
+      if (e) e.stopPropagation();
+      if (!selectedImage || activeFiles.length <= 1) return;
+      const currentIndex = activeFiles.findIndex(
+        (f) => f.id === selectedImage.id,
+      );
+      if (currentIndex === -1) return;
 
-    if (direction === "next") {
-      const nextIndex = (currentIndex + 1) % activeFiles.length;
-      setSelectedImage(activeFiles[nextIndex]);
-    } else {
-      const prevIndex =
-        (currentIndex - 1 + activeFiles.length) % activeFiles.length;
-      setSelectedImage(activeFiles[prevIndex]);
-    }
-  };
+      const targetIndex =
+        direction === "next"
+          ? (currentIndex + 1) % activeFiles.length
+          : (currentIndex - 1 + activeFiles.length) % activeFiles.length;
+      setSelectedImage(activeFiles[targetIndex]);
+    },
+    [selectedImage, activeFiles],
+  );
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -139,67 +203,9 @@ export default function ClientGallery({ bookingId }: { bookingId: string }) {
   const onTouchEndHandler = () => {
     if (!touchStart || !touchEnd) return;
     const distance = touchStart - touchEnd;
-    const isLeftSwipe = distance > 50;
-    const isRightSwipe = distance < -50;
-
-    if (isLeftSwipe) navigateImage("next");
-    if (isRightSwipe) navigateImage("prev");
+    if (distance > 50) navigateImage("next");
+    if (distance < -50) navigateImage("prev");
   };
-
-  const [maxSelections, setMaxSelections] = useState(15);
-  const [selectionStatus, setSelectionStatus] = useState<
-    "pending" | "completed"
-  >("pending");
-  const [selectedFiles, setSelectedFiles] = useState<string[]>([]);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
-  const [showMobileZipModal, setShowMobileZipModal] = useState(false);
-  const [isZipping, setIsZipping] = useState(false);
-
-  useEffect(() => {
-    setIsMobile(/iPhone|iPad|iPod|Android/i.test(navigator.userAgent));
-  }, []);
-
-  useEffect(() => {
-    const fetchGallery = async () => {
-      try {
-        const res = await fetch(`/api/account/gallery/${bookingId}`);
-        if (!res.ok) throw new Error("Failed to load gallery");
-
-        const data = await res.json();
-        if (data.error) throw new Error(data.error);
-
-        setFiles(data.files || []);
-        setSelectedGalleryFiles(data.selectedFiles || []);
-        setFinalFiles(data.finalFiles || []);
-
-        if (data.finalFiles && data.finalFiles.length > 0) {
-          setActiveTab("final");
-          if (data.finalFiles.length > 0) setSelectedImage(data.finalFiles[0]);
-        } else if (
-          data.selectionStatus === "completed" ||
-          (data.selectedFiles && data.selectedFiles.length > 0)
-        ) {
-          setActiveTab("selected");
-          if (data.selectedFiles.length > 0)
-            setSelectedImage(data.selectedFiles[0]);
-        } else {
-          setActiveTab("raw");
-          if (data.files && data.files.length > 0)
-            setSelectedImage(data.files[0]);
-        }
-
-        if (data.maxSelections) setMaxSelections(data.maxSelections);
-        if (data.selectionStatus) setSelectionStatus(data.selectionStatus);
-      } catch (err: any) {
-        setError(err.message);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchGallery();
-  }, [bookingId]);
 
   const toggleSelection = (fileId: string, e: React.MouseEvent) => {
     e.stopPropagation();
@@ -231,14 +237,19 @@ export default function ClientGallery({ bookingId }: { bookingId: string }) {
         body: JSON.stringify({ fileIds: selectedFiles }),
       });
 
-      const data = await res.json();
-      if (!res.ok || data.error)
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.error) {
         throw new Error(data.error || "Submission failed");
+      }
 
       setSelectionStatus("completed");
+      setSelectedFiles([]);
+      setSubmitConfirmOpen(false);
+      setIsLightboxOpen(false);
       toast.success(t("selectionComplete"));
-    } catch (err: any) {
-      toast.error(err.message || "An error occurred");
+      await fetchGallery();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "An error occurred");
     } finally {
       setIsSubmitting(false);
     }
@@ -246,8 +257,13 @@ export default function ClientGallery({ bookingId }: { bookingId: string }) {
 
   const handleDownload = async (file: DriveFile, e: React.MouseEvent) => {
     e.stopPropagation();
+    if (downloadingId) return;
+    setDownloadingId(file.id);
     try {
       const response = await fetch(file.downloadUrl || file.url);
+      if (!response.ok) {
+        throw new Error(`Download failed (HTTP ${response.status})`);
+      }
       const blob = await response.blob();
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement("a");
@@ -259,6 +275,13 @@ export default function ClientGallery({ bookingId }: { bookingId: string }) {
       window.URL.revokeObjectURL(url);
     } catch (err) {
       console.error("Download failed", err);
+      toast.error(
+        err instanceof Error
+          ? err.message
+          : "Download failed. Please try again.",
+      );
+    } finally {
+      setDownloadingId(null);
     }
   };
 
@@ -269,19 +292,11 @@ export default function ClientGallery({ bookingId }: { bookingId: string }) {
     form.action = `/api/account/gallery/${bookingId}/zip`;
     form.target = "_blank";
 
-    const input = document.createElement("input");
-    input.type = "hidden";
-    input.name = "files";
-    input.value = JSON.stringify(
-      activeFiles.map((f) => ({ id: f.id, name: f.name })),
-    );
-
     const inputTab = document.createElement("input");
     inputTab.type = "hidden";
     inputTab.name = "tabName";
     inputTab.value = activeTab;
 
-    form.appendChild(input);
     form.appendChild(inputTab);
     document.body.appendChild(form);
     form.submit();
@@ -302,10 +317,8 @@ export default function ClientGallery({ bookingId }: { bookingId: string }) {
     }
   };
 
-  // Close lightbox when switching tabs
-  useEffect(() => {
-    setIsLightboxOpen(false);
-  }, []);
+  const canSelectRaw =
+    selectionStatus !== "completed" && activeTab === "raw" && files.length > 0;
 
   if (loading) {
     return (
@@ -320,13 +333,13 @@ export default function ClientGallery({ bookingId }: { bookingId: string }) {
 
   if (error) {
     return (
-      <div className="bg-destructive/10 text-destructive p-6 rounded-xl border border-destructive/20 text-center">
+      <div className="bg-destructive/10 text-destructive p-6 rounded-xl border border-destructive/20 text-center space-y-4">
         <p className="font-semibold">{error}</p>
-        <Link href="/account/dashboard">
-          <Button variant="outline" className="mt-4">
-            {t("backToDashboard")}
-          </Button>
-        </Link>
+        <Button
+          variant="outline"
+          nativeButton={false}
+          render={<Link href="/account/dashboard">{t("backToDashboard")}</Link>}
+        />
       </div>
     );
   }
@@ -337,7 +350,7 @@ export default function ClientGallery({ bookingId }: { bookingId: string }) {
     finalFiles.length === 0
   ) {
     return (
-      <div className="text-center py-32 bg-muted/20 rounded-3xl border-2 border-dashed border-border/50 flex flex-col items-center justify-center shadow-inner">
+      <div className="text-center py-28 bg-muted/20 rounded-3xl border-2 border-dashed border-border/50 flex flex-col items-center justify-center shadow-inner">
         <div className="bg-primary/5 p-6 rounded-full mb-6">
           <ImageIcon className="h-16 w-16 text-primary/50" />
         </div>
@@ -348,18 +361,18 @@ export default function ClientGallery({ bookingId }: { bookingId: string }) {
   }
 
   return (
-    <div className="flex flex-col h-[calc(100dvh-8rem)] min-h-[600px]">
-      <div className="flex justify-between items-center mb-4 shrink-0">
+    <div className="space-y-5 pb-28">
+      <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-serif font-normal tracking-tight">
             {t("title") || "Your Gallery"}
           </h1>
           {selectionStatus === "completed" ? (
-            <p className="text-muted-foreground mt-1 text-emerald-600 font-medium">
+            <p className="mt-1 text-sm sm:text-base text-emerald-600 font-medium">
               {t("selectionComplete")}
             </p>
           ) : (
-            <p className="text-muted-foreground mt-1">
+            <p className="text-muted-foreground mt-1 text-sm sm:text-base">
               {t("selectUpTo")}{" "}
               <strong className="text-primary">{maxSelections}</strong>{" "}
               {t("photosToBeEdited")}
@@ -368,13 +381,9 @@ export default function ClientGallery({ bookingId }: { bookingId: string }) {
         </div>
       </div>
 
-      <Tabs
-        value={activeTab}
-        onValueChange={setActiveTab}
-        className="w-full flex-1 flex flex-col overflow-hidden"
-      >
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-4 shrink-0">
-          <TabsList className="bg-muted">
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-3">
+          <TabsList className="bg-muted flex-wrap h-auto">
             <TabsTrigger value="raw">
               {t("rawPhotos")} ({files.length})
             </TabsTrigger>
@@ -389,59 +398,135 @@ export default function ClientGallery({ bookingId }: { bookingId: string }) {
                 value="final"
                 className="bg-primary/10 text-primary data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
               >
-                {t("finalEdited")}
+                {t("finalEdited")} ({finalFiles.length})
               </TabsTrigger>
             )}
           </TabsList>
           <Button
             onClick={downloadAll}
+            disabled={activeFiles.length === 0 || isZipping}
             variant="outline"
             className="w-full sm:w-auto"
           >
-            <Download className="w-4 h-4 mr-2" />
+            {isZipping ? (
+              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+            ) : (
+              <Download className="w-4 h-4 mr-2" />
+            )}
             {t("downloadAll")}
           </Button>
         </div>
 
-        {/* Modern Grid Layout */}
-        <div className="flex-1 overflow-y-auto min-h-0 bg-background/50 rounded-2xl md:rounded-3xl border border-border/30 p-2 md:p-4 lg:p-6 pb-24">
+        {/* Modern Responsive Grid Layout */}
+        <div className="bg-background/50 rounded-2xl md:rounded-3xl border border-border/40 p-2.5 sm:p-4 lg:p-6">
           {activeFiles.length === 0 ? (
-            <div className="flex-1 h-full flex flex-col items-center justify-center text-muted-foreground min-h-[300px]">
+            <div className="flex flex-col items-center justify-center text-muted-foreground min-h-[260px]">
               <ImageIcon className="h-12 w-12 mb-4 opacity-50" />
               <p>{t("noPhotosHere")}</p>
             </div>
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2 md:gap-4 lg:gap-6">
-              {activeFiles.map((f) => (
-                <div
-                  key={f.id}
-                  onClick={() => {
-                    setSelectedImage(f);
-                    setIsLightboxOpen(true);
-                  }}
-                  className="group relative aspect-[4/5] rounded-xl md:rounded-2xl overflow-hidden cursor-pointer bg-muted transition-[transform,box-shadow] duration-200 hover:shadow-xl hover:-translate-y-1"
-                >
-                  <Image
-                    src={f.thumbnail}
-                    alt={f.name}
-                    fill
-                    sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
-                    className="object-cover transition-transform duration-300 ease-out motion-safe:group-hover:scale-[1.04]"
-                  />
-                  {/* Selection Badge for Grid */}
-                  {activeTab === "raw" && selectedFiles.includes(f.id) && (
-                    <div className="absolute top-2 right-2 bg-primary rounded-full p-1 shadow-md z-10 scale-in-center">
-                      <CheckCircle2 className="w-4 h-4 text-white" />
-                    </div>
-                  )}
-                  {/* Hover Overlay */}
-                  <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-300 z-0" />
-                </div>
-              ))}
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5 md:gap-4 lg:gap-5">
+              {activeFiles.map((f) => {
+                const isSelected =
+                  activeTab === "raw" && selectedFiles.includes(f.id);
+                return (
+                  <div
+                    key={f.id}
+                    onClick={() => {
+                      setSelectedImage(f);
+                      setIsLightboxOpen(true);
+                    }}
+                    className={`group relative aspect-[4/5] rounded-xl md:rounded-2xl overflow-hidden cursor-pointer bg-muted transition-[transform,box-shadow,border-color] duration-200 hover:shadow-xl hover:-translate-y-0.5 ${
+                      isSelected
+                        ? "ring-2 ring-primary ring-offset-2 ring-offset-background"
+                        : ""
+                    }`}
+                  >
+                    <Image
+                      src={f.thumbnail}
+                      alt={f.name}
+                      fill
+                      unoptimized
+                      sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
+                      className="object-cover transition-transform duration-300 ease-out motion-safe:group-hover:scale-[1.04]"
+                    />
+
+                    {/* Direct One-Click Grid Selection Toggle on Raw Tab */}
+                    {canSelectRaw && (
+                      <button
+                        type="button"
+                        aria-label={
+                          isSelected ? `Deselect ${f.name}` : `Select ${f.name}`
+                        }
+                        aria-pressed={isSelected}
+                        onClick={(e) => toggleSelection(f.id, e)}
+                        className={`absolute top-2 right-2 z-20 flex h-8 w-8 items-center justify-center rounded-full border transition-all shadow-md ${
+                          isSelected
+                            ? "bg-primary border-primary text-primary-foreground scale-105"
+                            : "bg-black/45 border-white/60 text-white hover:bg-black/70 opacity-90 sm:opacity-75 sm:group-hover:opacity-100"
+                        }`}
+                      >
+                        <Check className="w-4 h-4 stroke-[2.75]" />
+                      </button>
+                    )}
+
+                    {/* Subtle Hover Overlay */}
+                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-300 pointer-events-none" />
+                  </div>
+                );
+              })}
             </div>
           )}
         </div>
       </Tabs>
+
+      {/* Persistent Sticky Selection Bar on Gallery Grid (Visible even when Lightbox is closed!) */}
+      {canSelectRaw && !isLightboxOpen && (
+        <div className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-4 right-4 md:left-auto md:right-8 md:w-[440px] p-4 bg-card/95 backdrop-blur-xl border border-border shadow-2xl rounded-2xl z-40">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="bg-primary/10 p-2.5 rounded-xl hidden sm:block">
+                <CheckCircle2 className="w-5 h-5 text-primary" />
+              </div>
+              <div>
+                <p className="text-xs sm:text-sm text-muted-foreground font-medium">
+                  {t("selectionProgress")}
+                </p>
+                <p className="font-bold text-lg leading-none mt-0.5 tabular-nums">
+                  <span
+                    className={
+                      selectedFiles.length === maxSelections
+                        ? "text-primary text-xl"
+                        : "text-xl text-foreground"
+                    }
+                  >
+                    {selectedFiles.length}
+                  </span>
+                  <span className="text-muted-foreground">
+                    {" "}
+                    / {maxSelections}
+                  </span>
+                </p>
+              </div>
+            </div>
+            <Button
+              onClick={submitSelections}
+              disabled={selectedFiles.length === 0 || isSubmitting}
+              className="rounded-xl h-11 px-5 shadow-md"
+            >
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  {t("submitting")}
+                </>
+              ) : (
+                t("submitPhotos", { count: selectedFiles.length }) ||
+                `Submit ${selectedFiles.length} Photos`
+              )}
+            </Button>
+          </div>
+        </div>
+      )}
 
       {/* Full-Screen Lightbox Dialog */}
       <Dialog open={isLightboxOpen} onOpenChange={setIsLightboxOpen}>
@@ -452,6 +537,10 @@ export default function ClientGallery({ bookingId }: { bookingId: string }) {
             if (e.key === "ArrowLeft") navigateImage("prev");
           }}
         >
+          <DialogTitle className="sr-only">
+            {selectedImage?.name || t("title") || "Photo preview"}
+          </DialogTitle>
+
           {selectedImage && (
             <div
               className="flex-1 relative flex flex-col items-center justify-center p-0 overflow-hidden w-full h-full"
@@ -463,30 +552,37 @@ export default function ClientGallery({ bookingId }: { bookingId: string }) {
               <Button
                 variant="ghost"
                 size="icon"
-                className="absolute top-4 right-4 md:top-6 md:right-6 z-50 text-white/70 hover:text-white hover:bg-white/20 bg-black/40 rounded-full h-10 w-10 md:h-12 md:w-12 backdrop-blur-md"
+                aria-label="Close photo preview"
+                className="absolute top-4 right-4 md:top-6 md:right-6 z-50 text-white/80 hover:text-white hover:bg-white/20 bg-black/40 rounded-full h-10 w-10 md:h-12 md:w-12 backdrop-blur-md"
                 onClick={() => setIsLightboxOpen(false)}
               >
                 <X className="w-6 h-6" />
               </Button>
 
               {/* Navigation Arrows */}
-              <Button
-                variant="ghost"
-                size="icon"
-                className="absolute left-2 md:left-6 top-1/2 -translate-y-1/2 text-white/70 hover:text-white hover:bg-white/20 bg-black/40 z-20 h-12 w-12 md:h-16 md:w-16 rounded-full hidden sm:flex backdrop-blur-md transition-colors"
-                onClick={(e) => navigateImage("prev", e)}
-              >
-                <ChevronLeft className="w-8 h-8 md:w-10 md:h-10" />
-              </Button>
+              {activeFiles.length > 1 && (
+                <>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label="Previous photo"
+                    className="absolute left-2 md:left-6 top-1/2 -translate-y-1/2 text-white/80 hover:text-white hover:bg-white/20 bg-black/40 z-20 h-12 w-12 md:h-16 md:w-16 rounded-full hidden sm:flex backdrop-blur-md transition-colors"
+                    onClick={(e) => navigateImage("prev", e)}
+                  >
+                    <ChevronLeft className="w-8 h-8 md:w-10 md:h-10" />
+                  </Button>
 
-              <Button
-                variant="ghost"
-                size="icon"
-                className="absolute right-2 md:right-6 top-1/2 -translate-y-1/2 text-white/70 hover:text-white hover:bg-white/20 bg-black/40 z-20 h-12 w-12 md:h-16 md:w-16 rounded-full hidden sm:flex backdrop-blur-md transition-colors"
-                onClick={(e) => navigateImage("next", e)}
-              >
-                <ChevronRight className="w-8 h-8 md:w-10 md:h-10" />
-              </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label="Next photo"
+                    className="absolute right-2 md:right-6 top-1/2 -translate-y-1/2 text-white/80 hover:text-white hover:bg-white/20 bg-black/40 z-20 h-12 w-12 md:h-16 md:w-16 rounded-full hidden sm:flex backdrop-blur-md transition-colors"
+                    onClick={(e) => navigateImage("next", e)}
+                  >
+                    <ChevronRight className="w-8 h-8 md:w-10 md:h-10" />
+                  </Button>
+                </>
+              )}
 
               {/* Top Action Bar (inside Lightbox) */}
               <div className="absolute top-4 left-4 md:top-6 md:left-6 z-50 flex items-center gap-2 md:gap-3">
@@ -510,15 +606,21 @@ export default function ClientGallery({ bookingId }: { bookingId: string }) {
                 <Button
                   variant="ghost"
                   size="icon"
+                  aria-label={`Download ${selectedImage.name}`}
+                  disabled={downloadingId === selectedImage.id}
                   className="bg-white/20 backdrop-blur-md border-transparent text-white hover:bg-white/30 hover:text-white rounded-full shadow-lg h-10 w-10 md:h-12 md:w-12"
                   onClick={(e) => handleDownload(selectedImage, e)}
                 >
-                  <Download className="w-5 h-5" />
+                  {downloadingId === selectedImage.id ? (
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                  ) : (
+                    <Download className="w-5 h-5" />
+                  )}
                 </Button>
               </div>
 
               {/* Image Info Overlay (inside Lightbox) */}
-              <div className="absolute bottom-28 md:bottom-32 left-4 md:left-6 z-20 bg-black/40 backdrop-blur-md text-white/90 px-3 md:px-5 py-2 md:py-3 rounded-xl md:rounded-2xl border border-white/10 flex flex-col pointer-events-none shadow-2xl transition-opacity">
+              <div className="absolute bottom-28 md:bottom-32 left-4 md:left-6 z-20 bg-black/40 backdrop-blur-md text-white/90 px-3 md:px-5 py-2 md:py-3 rounded-xl md:rounded-2xl border border-white/10 flex flex-col pointer-events-none shadow-2xl">
                 <span className="font-bold text-xs md:text-base tracking-wide text-white drop-shadow-md">
                   {selectedImage.name.replace(/\.[^/.]+$/, "")}
                 </span>
@@ -538,88 +640,84 @@ export default function ClientGallery({ bookingId }: { bookingId: string }) {
                 )}
               </div>
 
-              {/* Main Image with Progressive Blur-Up */}
+              {/* Main Image with Progressive Blur-Up (unoptimized for authenticated cookie access) */}
               <div className="w-full h-full flex items-center justify-center p-2 sm:p-8 relative">
-                {/* Low-Res Placeholder (Instant) */}
                 <Image
+                  key={`thumb-${selectedImage.id}`}
                   src={selectedImage.thumbnail}
-                  alt="placeholder"
+                  alt=""
+                  aria-hidden="true"
                   fill
+                  unoptimized
                   className={`object-contain drop-shadow-2xl absolute transition-opacity duration-300 ease-out ${isHighResLoaded ? "opacity-0" : "opacity-100 blur-md scale-105"}`}
                   draggable={false}
                   sizes="100vw"
                 />
-                {/* High-Res Image (Fades in when loaded) */}
                 <Image
+                  key={`full-${selectedImage.id}`}
                   src={selectedImage.url}
                   alt={selectedImage.name}
                   fill
+                  unoptimized
                   className={`object-contain drop-shadow-2xl relative z-10 transition-opacity duration-200 ease-out ${isHighResLoaded ? "opacity-100" : "opacity-0"}`}
                   draggable={false}
                   onLoad={() => setIsHighResLoaded(true)}
                   sizes="100vw"
-                  quality={90}
                 />
               </div>
 
               {/* Image Counter */}
-              <div className="absolute bottom-28 md:bottom-32 right-4 md:right-auto md:left-1/2 md:-translate-x-1/2 text-white/70 bg-black/40 px-3 md:px-4 py-1.5 md:py-2 rounded-full text-[10px] md:text-sm font-medium tracking-wide backdrop-blur-md z-50 shadow-2xl transition-opacity">
+              <div className="absolute bottom-28 md:bottom-32 right-4 md:right-auto md:left-1/2 md:-translate-x-1/2 text-white/80 bg-black/40 px-3 md:px-4 py-1.5 md:py-2 rounded-full text-[10px] md:text-sm font-medium tracking-wide backdrop-blur-md z-50 shadow-2xl tabular-nums">
                 {activeFiles.findIndex((f) => f.id === selectedImage.id) + 1} /{" "}
                 {activeFiles.length}
               </div>
             </div>
           )}
 
-          {/* Sticky Bottom Selection Bar (Only inside Lightbox on raw tab) */}
-          {selectionStatus !== "completed" &&
-            activeTab === "raw" &&
-            files.length > 0 &&
-            isLightboxOpen && (
-              <div className="fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom))] left-4 right-4 md:left-6 md:right-auto md:w-[420px] p-4 bg-black/60 backdrop-blur-xl border border-white/10 shadow-2xl rounded-2xl z-[60] animate-in slide-in-from-bottom-4 fade-in duration-200">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="bg-white/10 p-2.5 rounded-xl hidden sm:block">
-                      <CheckCircle2 className="w-5 h-5 text-white" />
-                    </div>
-                    <div>
-                      <p className="text-sm text-white/70 font-medium">
-                        {t("selectionProgress")}
-                      </p>
-                      <p className="font-bold text-lg leading-none mt-0.5 text-white">
-                        <span
-                          className={
-                            selectedFiles.length === maxSelections
-                              ? "text-primary text-xl"
-                              : "text-xl"
-                          }
-                        >
-                          {selectedFiles.length}
-                        </span>
-                        <span className="text-white/50">
-                          {" "}
-                          / {maxSelections}
-                        </span>
-                      </p>
-                    </div>
+          {/* Sticky Bottom Selection Bar inside Lightbox */}
+          {canSelectRaw && isLightboxOpen && (
+            <div className="fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom))] left-4 right-4 md:left-6 md:right-auto md:w-[420px] p-4 bg-black/60 backdrop-blur-xl border border-white/10 shadow-2xl rounded-2xl z-[60]">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="bg-white/10 p-2.5 rounded-xl hidden sm:block">
+                    <CheckCircle2 className="w-5 h-5 text-white" />
                   </div>
-                  <Button
-                    onClick={submitSelections}
-                    disabled={selectedFiles.length === 0 || isSubmitting}
-                    className={`rounded-xl h-12 px-6 shadow-md transition-colors ${selectedFiles.length === maxSelections ? "shadow-primary/20" : ""}`}
-                  >
-                    {isSubmitting ? (
-                      <>
-                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                        {t("submitting")}
-                      </>
-                    ) : (
-                      t("submitPhotos", { count: selectedFiles.length }) ||
-                      `Submit ${selectedFiles.length} Photos`
-                    )}
-                  </Button>
+                  <div>
+                    <p className="text-sm text-white/70 font-medium">
+                      {t("selectionProgress")}
+                    </p>
+                    <p className="font-bold text-lg leading-none mt-0.5 text-white tabular-nums">
+                      <span
+                        className={
+                          selectedFiles.length === maxSelections
+                            ? "text-primary text-xl"
+                            : "text-xl"
+                        }
+                      >
+                        {selectedFiles.length}
+                      </span>
+                      <span className="text-white/50"> / {maxSelections}</span>
+                    </p>
+                  </div>
                 </div>
+                <Button
+                  onClick={submitSelections}
+                  disabled={selectedFiles.length === 0 || isSubmitting}
+                  className="rounded-xl h-12 px-6 shadow-md"
+                >
+                  {isSubmitting ? (
+                    <>
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      {t("submitting")}
+                    </>
+                  ) : (
+                    t("submitPhotos", { count: selectedFiles.length }) ||
+                    `Submit ${selectedFiles.length} Photos`
+                  )}
+                </Button>
               </div>
-            )}
+            </div>
+          )}
         </DialogContent>
       </Dialog>
 

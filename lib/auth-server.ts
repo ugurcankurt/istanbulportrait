@@ -123,3 +123,32 @@ export async function createServerAdminClient() {
   const client = await createServerSupabaseAdminClient();
   return client;
 }
+
+/**
+ * Authorizes customer (or admin) access to a specific booking record.
+ * Matches by Supabase Auth `user_id` OR case-insensitive `user_email`,
+ * aligning API authorization with RLS (`Customers can read own bookings`)
+ * and dashboard queries so legacy/rebooked guests with null `user_id` are never locked out.
+ */
+export async function canAccessBooking(
+  user: User,
+  booking: {
+    id: string;
+    user_id?: string | null;
+    user_email?: string | null;
+  },
+): Promise<boolean> {
+  if (booking.user_id && booking.user_id === user.id) {
+    return true;
+  }
+
+  if (
+    booking.user_email &&
+    user.email &&
+    booking.user_email.trim().toLowerCase() === user.email.trim().toLowerCase()
+  ) {
+    return true;
+  }
+
+  return isServerAdmin(user.email);
+}

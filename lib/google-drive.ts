@@ -24,6 +24,38 @@ export const getGoogleAuth = () => {
   });
 };
 
+// Helper to list all non-trashed children of a Drive folder across pages
+async function listAllChildrenInFolder(
+  drive: ReturnType<typeof google.drive>,
+  folderId: string,
+  maxPages = 5,
+) {
+  const allFiles: any[] = [];
+  let pageToken: string | undefined;
+
+  for (let page = 0; page < maxPages; page++) {
+    const res = await drive.files.list({
+      q: `'${folderId}' in parents and trashed = false`,
+      fields:
+        "nextPageToken, files(id, name, mimeType, thumbnailLink, imageMediaMetadata, createdTime)",
+      orderBy: "name",
+      pageSize: 1000,
+      pageToken,
+      supportsAllDrives: true,
+      includeItemsFromAllDrives: true,
+    });
+
+    if (res.data.files && res.data.files.length > 0) {
+      allFiles.push(...res.data.files);
+    }
+
+    pageToken = res.data.nextPageToken || undefined;
+    if (!pageToken) break;
+  }
+
+  return allFiles;
+}
+
 // Create an empty folder in Google Drive
 export const createDriveFolder = async (
   folderName: string,
@@ -46,6 +78,7 @@ export const createDriveFolder = async (
     const file = await drive.files.create({
       requestBody: fileMetadata,
       fields: "id, name, webViewLink",
+      supportsAllDrives: true,
     });
     return file.data; // { id: "...", name: "...", webViewLink: "..." }
   } catch (err) {
@@ -54,21 +87,40 @@ export const createDriveFolder = async (
   }
 };
 
+// Reuse an existing subfolder by name (case-insensitive) or create one if missing
+export const findOrCreateDriveSubfolder = async (
+  folderName: string,
+  parentFolderId: string,
+) => {
+  const auth = getGoogleAuth();
+  const drive = google.drive({ version: "v3", auth });
+
+  const existing = await drive.files.list({
+    q: `'${parentFolderId}' in parents and mimeType = 'application/vnd.google-apps.folder' and trashed = false`,
+    fields: "files(id, name, webViewLink)",
+    pageSize: 100,
+    supportsAllDrives: true,
+    includeItemsFromAllDrives: true,
+  });
+
+  const targetLower = folderName.trim().toLowerCase();
+  const matched = (existing.data.files || []).find(
+    (f) => f.name?.trim().toLowerCase() === targetLower && Boolean(f.id),
+  );
+  if (matched) {
+    return matched;
+  }
+
+  return createDriveFolder(folderName, parentFolderId);
+};
+
 // List image files in a specific folder
 export const listFilesInFolder = async (folderId: string) => {
   const auth = getGoogleAuth();
   const drive = google.drive({ version: "v3", auth });
 
   try {
-    const res = await drive.files.list({
-      // Fetch all files in the folder (removes mimeType restriction to support RAW, HEIC, etc.)
-      q: `'${folderId}' in parents and trashed = false`,
-      fields:
-        "files(id, name, mimeType, thumbnailLink, imageMediaMetadata, createdTime)",
-      orderBy: "name",
-      pageSize: 100,
-    });
-    return res.data.files || [];
+    return await listAllChildrenInFolder(drive, folderId);
   } catch (err) {
     console.error("Google Drive list files error:", err);
     throw err;
@@ -81,16 +133,8 @@ export const getGalleryFilesGrouped = async (folderId: string) => {
   const drive = google.drive({ version: "v3", auth });
 
   try {
-    // 1. Fetch folders and files in the root folder
-    const rootRes = await drive.files.list({
-      q: `'${folderId}' in parents and trashed = false`,
-      fields:
-        "files(id, name, mimeType, thumbnailLink, imageMediaMetadata, createdTime)",
-      orderBy: "name",
-      pageSize: 1000,
-    });
-
-    const rootItems = rootRes.data.files || [];
+    // 1. Fetch folders and files in the root folder (with pagination + Shared Drives support)
+    const rootItems = await listAllChildrenInFolder(drive, folderId);
     const rootFiles = rootItems.filter(
       (f: any) => f.mimeType !== "application/vnd.google-apps.folder",
     );
@@ -111,19 +155,17 @@ export const getGalleryFilesGrouped = async (folderId: string) => {
         folderName.includes("deliver") ||
         folderName.includes("teslim");
 
-      if (isEdited || isFinal) {
-        const res = await drive.files.list({
-          q: `'${folder.id}' in parents and trashed = false`,
-          fields:
-            "files(id, name, mimeType, thumbnailLink, imageMediaMetadata, createdTime)",
-          orderBy: "name",
-          pageSize: 1000,
-        });
+      if ((isEdited || isFinal) && folder.id) {
+        const folderFiles = (
+          await listAllChildrenInFolder(drive, folder.id)
+        ).filter(
+          (f: any) => f.mimeType !== "application/vnd.google-apps.folder",
+        );
 
         if (isFinal) {
-          finalFiles = [...finalFiles, ...(res.data.files || [])];
+          finalFiles = [...finalFiles, ...folderFiles];
         } else {
-          editedFiles = [...editedFiles, ...(res.data.files || [])];
+          editedFiles = [...editedFiles, ...folderFiles];
         }
       }
     }
@@ -149,11 +191,12 @@ export const getFileStream = async (fileId: string) => {
     const fileMeta = await drive.files.get({
       fileId,
       fields: "mimeType",
+      supportsAllDrives: true,
     });
 
     // Request the file content as a stream
     const res = await drive.files.get(
-      { fileId, alt: "media" },
+      { fileId, alt: "media", supportsAllDrives: true },
       { responseType: "stream" },
     );
 
@@ -182,6 +225,7 @@ export const moveFilesToFolder = async (
         fileId: fileId,
         addParents: newParentId,
         removeParents: oldParentId,
+        supportsAllDrives: true,
         fields: "id, parents",
       }),
     );

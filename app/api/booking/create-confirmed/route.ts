@@ -343,15 +343,31 @@ export async function POST(request: NextRequest) {
         phone: customerPhone,
       };
 
-      // We need to fetch the existing customer if we failed to get authUserId
+      // Resolve existing authUserId case-insensitively if inviteUserByEmail reported an existing account
       if (!authUserId) {
+        const normalizedEmail = customerEmail.trim();
         const { data: existingCustomer } = await supabaseAdmin
           .from("customers")
           .select("user_id")
-          .eq("email", customerEmail)
-          .single();
+          .ilike("email", normalizedEmail)
+          .not("user_id", "is", null)
+          .limit(1)
+          .maybeSingle();
+
         if (existingCustomer?.user_id) {
           authUserId = existingCustomer.user_id;
+        } else {
+          const { data: existingBookingUser } = await supabaseAdmin
+            .from("bookings")
+            .select("user_id")
+            .ilike("user_email", normalizedEmail)
+            .not("user_id", "is", null)
+            .limit(1)
+            .maybeSingle();
+
+          if (existingBookingUser?.user_id) {
+            authUserId = existingBookingUser.user_id;
+          }
         }
       }
 

@@ -1,7 +1,8 @@
 "use client";
 
-import { Lock, Mail } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { CheckCircle2, Lock, Mail } from "lucide-react";
+import { useSearchParams } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -21,21 +22,32 @@ import { createClientSupabaseClient } from "@/lib/supabase/client";
 
 export default function CustomerLoginPage() {
   const t = useTranslations("account.login");
+  const locale = useLocale();
+  const searchParams = useSearchParams();
+  const authErrorParam = searchParams.get("auth_error");
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [resetLoading, setResetLoading] = useState(false);
+  const [resetSent, setResetSent] = useState(false);
+  const [error, setError] = useState<string | null>(
+    authErrorParam === "invalid_or_expired_link"
+      ? "Your login or invite link has expired or is invalid. Enter your email below and click Forgot password to receive a fresh link."
+      : null,
+  );
   const router = useRouter();
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError(null);
+    setResetSent(false);
 
     const supabase = createClientSupabaseClient();
 
     const { error: authError } = await supabase.auth.signInWithPassword({
-      email,
+      email: email.trim(),
       password,
     });
 
@@ -45,6 +57,44 @@ export default function CustomerLoginPage() {
     } else {
       router.push("/account/dashboard");
       router.refresh();
+    }
+  };
+
+  const handleForgotPassword = async () => {
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail || !trimmedEmail.includes("@")) {
+      toast.info(
+        t("emailPlaceholder")
+          ? `Enter your email first (${t("emailPlaceholder")})`
+          : "Please enter your email address first.",
+      );
+      const emailInput = document.getElementById("email");
+      emailInput?.focus();
+      return;
+    }
+
+    setResetLoading(true);
+    setError(null);
+    setResetSent(false);
+
+    try {
+      const supabase = createClientSupabaseClient();
+      const redirectTo = `${window.location.origin}/api/auth/confirm?next=/${locale}/account/update-password`;
+      const { error: resetError } = await supabase.auth.resetPasswordForEmail(
+        trimmedEmail,
+        { redirectTo },
+      );
+
+      if (resetError) {
+        setError(resetError.message);
+      } else {
+        setResetSent(true);
+        toast.success("Password reset link sent! Please check your inbox.");
+      }
+    } catch {
+      setError("Failed to send password reset email. Please try again.");
+    } finally {
+      setResetLoading(false);
     }
   };
 
@@ -75,6 +125,17 @@ export default function CustomerLoginPage() {
               </Alert>
             )}
 
+            {resetSent && (
+              <Alert className="bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300">
+                <CheckCircle2 className="h-4 w-4" />
+                <AlertDescription className="font-medium text-sm">
+                  We sent a password reset link to{" "}
+                  <strong>{email.trim()}</strong>. Check your inbox and spam
+                  folder.
+                </AlertDescription>
+              </Alert>
+            )}
+
             <div className="space-y-2.5">
               <Label htmlFor="email">{t("email")}</Label>
               <div className="relative">
@@ -82,12 +143,13 @@ export default function CustomerLoginPage() {
                 <Input
                   id="email"
                   type="email"
+                  autoComplete="email"
                   placeholder={t("emailPlaceholder")}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="pl-9 bg-background/50"
                   required
-                  disabled={loading}
+                  disabled={loading || resetLoading}
                 />
               </div>
             </div>
@@ -97,10 +159,11 @@ export default function CustomerLoginPage() {
                 <Label htmlFor="password">{t("password")}</Label>
                 <button
                   type="button"
-                  className="text-xs text-primary hover:underline"
-                  onClick={() => toast.info(t("forgotPasswordAlert"))}
+                  disabled={loading || resetLoading}
+                  className="text-xs text-primary hover:underline disabled:opacity-50"
+                  onClick={handleForgotPassword}
                 >
-                  {t("forgotPassword")}
+                  {resetLoading ? "Sending..." : t("forgotPassword")}
                 </button>
               </div>
               <div className="relative">
@@ -108,12 +171,13 @@ export default function CustomerLoginPage() {
                 <Input
                   id="password"
                   type="password"
+                  autoComplete="current-password"
                   placeholder={t("passwordPlaceholder")}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="pl-9 bg-background/50"
                   required
-                  disabled={loading}
+                  disabled={loading || resetLoading}
                 />
               </div>
             </div>
@@ -121,7 +185,7 @@ export default function CustomerLoginPage() {
             <Button
               type="submit"
               className="w-full h-11"
-              disabled={loading || !email || !password}
+              disabled={loading || resetLoading || !email || !password}
             >
               {loading ? (
                 <>

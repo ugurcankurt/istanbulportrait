@@ -16,6 +16,15 @@ function escapePostgrestValue(val: string): string {
   return val.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
 }
 
+const DATE_LOCALE_MAP: Record<string, string> = {
+  en: "en-US",
+  ru: "ru-RU",
+  es: "es-ES",
+  fr: "fr-FR",
+  de: "de-DE",
+  ro: "ro-RO",
+};
+
 export default async function CustomerPaymentsPage() {
   const [user, locale, t, tSuccess] = await Promise.all([
     getServerUser(),
@@ -31,29 +40,50 @@ export default async function CustomerPaymentsPage() {
   const supabase = await createServerSupabaseAdminClient();
   const orFilters = [`user_id.eq."${escapePostgrestValue(user.id)}"`];
   if (user.email) {
-    orFilters.push(`user_email.eq."${escapePostgrestValue(user.email)}"`);
+    orFilters.push(`user_email.ilike."${escapePostgrestValue(user.email)}"`);
   }
 
-  // Fetch bookings to get the associated payments
-  const { data: bookings } = await supabase
-    .from("bookings")
-    .select(`
-      id,
-      package_id,
-      total_amount,
-      status,
-      selected_addon_details,
-      payments (
+  // Fetch non-draft bookings alongside localized package titles
+  const [{ data: bookings }, { data: packages }] = await Promise.all([
+    supabase
+      .from("bookings")
+      .select(`
         id,
-        amount,
-        currency,
+        package_id,
+        total_amount,
         status,
-        provider,
-        created_at
-      )
-    `)
-    .or(orFilters.join(","))
-    .order("created_at", { ascending: false });
+        selected_addon_details,
+        payments (
+          id,
+          amount,
+          currency,
+          status,
+          provider,
+          created_at
+        )
+      `)
+      .or(orFilters.join(","))
+      .neq("status", "draft")
+      .order("created_at", { ascending: false }),
+    supabase.from("packages").select("id, slug, title"),
+  ]);
+
+  const packageTitleMap = new Map<string, string>();
+  for (const pkg of (packages as Array<{
+    id: string;
+    slug: string;
+    title?: Record<string, string>;
+  }> | null) || []) {
+    const localized =
+      pkg.title?.[locale] ||
+      pkg.title?.en ||
+      Object.values(pkg.title || {})[0] ||
+      pkg.slug.replace(/-/g, " ");
+    packageTitleMap.set(pkg.id, localized);
+    packageTitleMap.set(pkg.slug, localized);
+  }
+
+  const dateLocale = DATE_LOCALE_MAP[locale] || "en-US";
 
   return (
     <div className="space-y-8">
@@ -84,6 +114,11 @@ export default async function CustomerPaymentsPage() {
         <div className="space-y-8">
           {/* biome-ignore lint/suspicious/noExplicitAny: Data is dynamic */}
           {bookings.map((booking: any) => {
+            const isCancelled =
+              String(booking.status || "").toLowerCase() === "cancelled";
+            const packageTitle =
+              packageTitleMap.get(booking.package_id) ||
+              String(booking.package_id || "").replace(/-/g, " ");
             const successfulPayments =
               // biome-ignore lint/suspicious/noExplicitAny: Data is dynamic
               booking.payments?.filter((p: any) =>
@@ -96,22 +131,29 @@ export default async function CustomerPaymentsPage() {
               (sum: number, p: any) => sum + Number(p.amount),
               0,
             );
-            const remainingBalance = Math.max(
-              0,
-              Number(booking.total_amount) - totalPaid,
-            );
+            const remainingBalance = isCancelled
+              ? 0
+              : Math.max(0, Number(booking.total_amount) - totalPaid);
 
             return (
               <Card
                 key={booking.id}
                 className="overflow-hidden rounded-2xl border-border/50 shadow-sm hover:shadow-md transition-shadow"
               >
-                <div className="bg-gradient-to-br from-primary/5 to-transparent p-6 border-b border-border/50 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+                <div className="bg-gradient-to-br from-primary/5 to-transparent p-5 sm:p-6 border-b border-border/50 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-5">
                   <div>
                     <div className="flex flex-wrap items-center gap-2 mb-2">
                       <Badge variant="outline" className="bg-background">
-                        {booking.package_id.replace(/-/g, " ")}
+                        {packageTitle}
                       </Badge>
+                      {isCancelled && (
+                        <Badge
+                          variant="outline"
+                          className="bg-destructive/10 text-destructive border-destructive/20 capitalize"
+                        >
+                          {booking.status}
+                        </Badge>
+                      )}
                       {booking.selected_addon_details &&
                         booking.selected_addon_details.length > 0 &&
                         booking.selected_addon_details.map(
@@ -138,8 +180,8 @@ export default async function CustomerPaymentsPage() {
                     </p>
                   </div>
 
-                  <div className="w-full md:w-auto flex flex-row items-center gap-6 bg-background p-4 rounded-xl border border-border/50">
-                    <div className="flex-1 md:flex-none">
+                  <div className="w-full lg:w-auto grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 bg-background p-4 rounded-xl border border-border/50 tabular-nums">
+                    <div>
                       <p className="text-xs text-muted-foreground uppercase tracking-wider font-semibold mb-1">
                         {t("totalAmount")}
                       </p>
@@ -147,9 +189,8 @@ export default async function CustomerPaymentsPage() {
                         {formatCurrency(booking.total_amount, "EUR")}
                       </p>
                     </div>
-                    <div className="w-px h-10 bg-border"></div>
 
-                    <div className="flex-1 md:flex-none">
+                    <div className="sm:border-l sm:border-border sm:pl-6">
                       <p className="text-xs text-emerald-500 uppercase tracking-wider font-semibold mb-1">
                         {tSuccess("amount_paid")}
                       </p>
@@ -158,9 +199,7 @@ export default async function CustomerPaymentsPage() {
                       </p>
                     </div>
 
-                    <div className="w-px h-10 bg-border"></div>
-
-                    <div className="flex-1 md:flex-none">
+                    <div className="sm:border-l sm:border-border sm:pl-6">
                       <p className="text-xs text-amber-500 uppercase tracking-wider font-semibold mb-1">
                         {t("balanceDue")}
                       </p>
@@ -178,11 +217,11 @@ export default async function CustomerPaymentsPage() {
                       {booking.payments.map((payment: any) => (
                         <div
                           key={payment.id}
-                          className="p-5 flex justify-between items-center bg-card hover:bg-muted/30 transition-colors"
+                          className="p-5 flex justify-between items-center gap-4 bg-card hover:bg-muted/30 transition-colors"
                         >
-                          <div className="flex items-center space-x-4">
+                          <div className="flex items-center space-x-4 min-w-0">
                             <div
-                              className={`p-3 rounded-xl ${["success", "completed", "paid"].includes(payment.status?.toLowerCase()) ? "bg-emerald-500/10 text-emerald-600" : "bg-muted text-muted-foreground"}`}
+                              className={`p-3 rounded-xl shrink-0 ${["success", "completed", "paid"].includes(payment.status?.toLowerCase()) ? "bg-emerald-500/10 text-emerald-600" : "bg-muted text-muted-foreground"}`}
                             >
                               {["success", "completed", "paid"].includes(
                                 payment.status?.toLowerCase(),
@@ -192,16 +231,16 @@ export default async function CustomerPaymentsPage() {
                                 <Clock className="w-5 h-5" />
                               )}
                             </div>
-                            <div>
+                            <div className="min-w-0">
                               <p className="font-semibold text-foreground flex items-center gap-2">
-                                <CardIcon className="w-4 h-4 text-muted-foreground" />
-                                <span className="capitalize">
+                                <CardIcon className="w-4 h-4 text-muted-foreground shrink-0" />
+                                <span className="capitalize truncate">
                                   {payment.provider} Payment
                                 </span>
                               </p>
-                              <p className="text-sm text-muted-foreground mt-0.5">
+                              <p className="text-sm text-muted-foreground mt-0.5 tabular-nums">
                                 {new Date(payment.created_at).toLocaleString(
-                                  "en-US",
+                                  dateLocale,
                                   {
                                     month: "short",
                                     day: "numeric",
@@ -213,7 +252,7 @@ export default async function CustomerPaymentsPage() {
                               </p>
                             </div>
                           </div>
-                          <div className="text-right">
+                          <div className="text-right shrink-0 tabular-nums">
                             <p className="text-lg font-bold">
                               {formatCurrency(
                                 payment.amount,

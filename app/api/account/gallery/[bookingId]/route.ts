@@ -1,9 +1,12 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { getServerUser } from "@/lib/auth-server";
+import { canAccessBooking, getServerUser } from "@/lib/auth-server";
 import { signDriveToken } from "@/lib/booking-token";
 import { extractPhotosCount } from "@/lib/features-parser";
 import { getGalleryFilesGrouped } from "@/lib/google-drive";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
+import {
+  createServerSupabaseAdminClient,
+  createServerSupabaseClient,
+} from "@/lib/supabase/server";
 
 export async function GET(
   _request: NextRequest,
@@ -19,7 +22,7 @@ export async function GET(
     const { bookingId } = resolvedParams;
     const supabase = await createServerSupabaseClient();
 
-    // 1. Verify the booking belongs to the current user
+    // 1. Verify the booking belongs to the current user (by user_id, email, or admin)
     const { data: booking, error: bookingError } = await supabase
       .from("bookings")
       .select("*")
@@ -30,8 +33,24 @@ export async function GET(
       return NextResponse.json({ error: "Booking not found" }, { status: 404 });
     }
 
-    if (booking.user_id !== user.id) {
+    if (!(await canAccessBooking(user, booking))) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+
+    // Self-heal legacy bookings created with null user_id when accessed by the verified email owner
+    if (
+      !booking.user_id &&
+      booking.user_email &&
+      user.email &&
+      booking.user_email.trim().toLowerCase() ===
+        user.email.trim().toLowerCase()
+    ) {
+      const adminSupabase = await createServerSupabaseAdminClient();
+      await adminSupabase
+        .from("bookings")
+        .update({ user_id: user.id })
+        .eq("id", bookingId)
+        .is("user_id", null);
     }
 
     // Determine max selections based on the package features

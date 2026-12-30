@@ -119,18 +119,18 @@ export async function GET(request: Request) {
       });
     }
 
-    // Fetch confirmed or completed bookings from the last 60 days
-    // that have a drive_folder_id linked.
-    const sixtyDaysAgo = new Date(
-      Date.now() - 60 * 24 * 60 * 60 * 1000,
-    ).toISOString();
+    // Fetch confirmed or completed bookings whose shoot date is within the last 60 days
+    // (or upcoming) so early bookers (booked 2-6 months ahead) still receive photo notifications.
+    const sixtyDaysAgoDate = new Date(Date.now() - 60 * 24 * 60 * 60 * 1000)
+      .toISOString()
+      .slice(0, 10);
 
     const { data: bookings, error: fetchError } = await supabaseAdmin
       .from("bookings")
       .select("*")
       .in("status", ["confirmed", "completed"])
       .not("drive_folder_id", "is", null)
-      .gt("created_at", sixtyDaysAgo);
+      .gte("booking_date", sixtyDaysAgoDate);
 
     if (fetchError) {
       console.error(
