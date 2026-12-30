@@ -1,6 +1,7 @@
 "use client";
 
-import { RefreshCcw, Save, Sparkles } from "lucide-react";
+import { Copy, Mail, RefreshCcw, Save, Sparkles } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { ThemeCustomizer } from "@/components/admin/theme-customizer";
@@ -14,7 +15,15 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
+import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { WebpImageUploader } from "@/components/ui/webp-image-uploader";
@@ -618,9 +627,175 @@ export default function SettingsPage() {
                   placeholder="aud_xxxxxxxxxxxxx"
                 />
               </div>
+              <div className="space-y-2">
+                <Label>Resend Webhook Signing Secret (Inbound)</Label>
+                <Input
+                  type="password"
+                  value={settings.resend_webhook_secret || ""}
+                  onChange={(e) =>
+                    updateSetting("resend_webhook_secret", e.target.value)
+                  }
+                  placeholder="whsec_xxxxxxxxxxxxxx"
+                />
+                <p className="text-xs text-muted-foreground">
+                  From Resend Dashboard → Webhooks (events:{" "}
+                  <code>inbox.email.received</code> or{" "}
+                  <code>email.received</code>).
+                </p>
+              </div>
+              <div className="space-y-2">
+                <Label>Resend Inbox ID (Optional)</Label>
+                <Input
+                  value={settings.resend_inbox_id || ""}
+                  onChange={(e) =>
+                    updateSetting("resend_inbox_id", e.target.value)
+                  }
+                  placeholder="inb_xxxxxxxxxxxxxx or info@istanbulportrait.com"
+                />
+              </div>
             </div>
 
             <div className="space-y-4">
+              <div className="rounded-xl border border-border/70 bg-muted/20 p-4 space-y-4">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <Mail className="w-4 h-4 text-primary" />
+                    <span className="font-medium text-sm">
+                      Resend Inbox AI Auto-Reply
+                    </span>
+                  </div>
+                  <Link
+                    href="/admin/dashboard/inbox"
+                    className="text-xs font-medium text-primary hover:underline"
+                  >
+                    Open Inbox AI →
+                  </Link>
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label className="text-xs text-muted-foreground">
+                    Webhook Endpoint URL
+                  </Label>
+                  <div className="flex gap-2">
+                    <Input
+                      readOnly
+                      className="font-mono text-xs"
+                      value={`${(settings.app_base_url || "https://istanbulportrait.com").replace(/\/+$/, "")}/api/webhooks/resend-inbound`}
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="icon"
+                      aria-label="Copy webhook URL"
+                      onClick={() => {
+                        const url = `${(settings.app_base_url || "https://istanbulportrait.com").replace(/\/+$/, "")}/api/webhooks/resend-inbound`;
+                        navigator.clipboard.writeText(url);
+                        toast.success("Webhook URL copied!");
+                      }}
+                    >
+                      <Copy className="w-4 h-4" />
+                    </Button>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between gap-4">
+                  <div>
+                    <p className="text-sm font-medium">Enable AI Auto-Reply</p>
+                    <p className="text-xs text-muted-foreground">
+                      When off, incoming emails are still logged & drafted.
+                    </p>
+                  </div>
+                  <Switch
+                    checked={Boolean(settings.ai_auto_reply_enabled)}
+                    onCheckedChange={(checked) =>
+                      updateSetting("ai_auto_reply_enabled", Boolean(checked))
+                    }
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
+                    <Label className="text-xs">Reply Mode</Label>
+                    <Select
+                      value={settings.ai_auto_reply_mode || "draft"}
+                      onValueChange={(val) =>
+                        updateSetting(
+                          "ai_auto_reply_mode",
+                          val === "auto" ? "auto" : "draft",
+                        )
+                      }
+                    >
+                      <SelectTrigger className="w-full">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="draft">
+                          Draft Review (Safe)
+                        </SelectItem>
+                        <SelectItem value="auto">
+                          Auto-Reply (Instant)
+                        </SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs">Max Auto-Replies / 24h</Label>
+                    <Input
+                      type="number"
+                      min={1}
+                      max={20}
+                      value={settings.ai_auto_reply_max_per_sender_24h || 3}
+                      onChange={(e) =>
+                        updateSetting(
+                          "ai_auto_reply_max_per_sender_24h",
+                          Math.max(
+                            1,
+                            Math.min(20, parseInt(e.target.value, 10) || 3),
+                          ),
+                        )
+                      }
+                    />
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between gap-4">
+                  <div>
+                    <p className="text-sm font-medium">
+                      Email Admin on Escalations
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      Alert admin email when a draft or human review is needed.
+                    </p>
+                  </div>
+                  <Switch
+                    checked={Boolean(settings.ai_auto_reply_notify_admin)}
+                    onCheckedChange={(checked) =>
+                      updateSetting(
+                        "ai_auto_reply_notify_admin",
+                        Boolean(checked),
+                      )
+                    }
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label className="text-xs">
+                    Custom AI Tone & Rules (Optional)
+                  </Label>
+                  <Textarea
+                    className="text-xs h-20"
+                    value={settings.ai_auto_reply_instructions || ""}
+                    onChange={(e) =>
+                      updateSetting(
+                        "ai_auto_reply_instructions",
+                        e.target.value,
+                      )
+                    }
+                    placeholder="Example: Always mention sunrise shoots start at 06:30 and suggest WhatsApp for same-day bookings."
+                  />
+                </div>
+              </div>
+
               <div className="space-y-2">
                 <Label>Custom &lt;head&gt; Scripts</Label>
                 <Textarea

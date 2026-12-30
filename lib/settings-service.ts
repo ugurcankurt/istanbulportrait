@@ -66,6 +66,13 @@ export interface SiteSettings {
   yandex_metrica_id: string | null;
   resend_api_key: string | null;
   resend_audience_id: string | null;
+  resend_webhook_secret: string | null;
+  resend_inbox_id: string | null;
+  ai_auto_reply_enabled: boolean;
+  ai_auto_reply_mode: "auto" | "draft";
+  ai_auto_reply_instructions: string | null;
+  ai_auto_reply_max_per_sender_24h: number;
+  ai_auto_reply_notify_admin: boolean;
   custom_head_scripts: string | null;
   custom_body_scripts: string | null;
   gemini_api_key: string | null;
@@ -173,6 +180,13 @@ export const defaultSettings: SiteSettings = {
   google_analytics_id: null,
   yandex_metrica_id: null,
   resend_api_key: null,
+  resend_webhook_secret: null,
+  resend_inbox_id: null,
+  ai_auto_reply_enabled: false,
+  ai_auto_reply_mode: "draft",
+  ai_auto_reply_instructions: null,
+  ai_auto_reply_max_per_sender_24h: 3,
+  ai_auto_reply_notify_admin: true,
   custom_head_scripts: null,
   custom_body_scripts: null,
   gemini_api_key: null,
@@ -283,6 +297,29 @@ export const settingsService = {
             rawData.resend_api_key || defaultSettings.resend_api_key,
           resend_audience_id:
             rawData.resend_audience_id || defaultSettings.resend_audience_id,
+          resend_webhook_secret:
+            rawData.resend_webhook_secret ||
+            defaultSettings.resend_webhook_secret,
+          resend_inbox_id:
+            rawData.resend_inbox_id || defaultSettings.resend_inbox_id,
+          ai_auto_reply_enabled:
+            typeof rawData.ai_auto_reply_enabled === "boolean"
+              ? rawData.ai_auto_reply_enabled
+              : defaultSettings.ai_auto_reply_enabled,
+          ai_auto_reply_mode:
+            rawData.ai_auto_reply_mode === "auto" ? "auto" : "draft",
+          ai_auto_reply_instructions:
+            rawData.ai_auto_reply_instructions ||
+            defaultSettings.ai_auto_reply_instructions,
+          ai_auto_reply_max_per_sender_24h:
+            typeof rawData.ai_auto_reply_max_per_sender_24h === "number" &&
+            rawData.ai_auto_reply_max_per_sender_24h > 0
+              ? rawData.ai_auto_reply_max_per_sender_24h
+              : defaultSettings.ai_auto_reply_max_per_sender_24h,
+          ai_auto_reply_notify_admin:
+            typeof rawData.ai_auto_reply_notify_admin === "boolean"
+              ? rawData.ai_auto_reply_notify_admin
+              : defaultSettings.ai_auto_reply_notify_admin,
           custom_head_scripts:
             rawData.custom_head_scripts || defaultSettings.custom_head_scripts,
           custom_body_scripts:

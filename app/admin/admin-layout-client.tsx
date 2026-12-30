@@ -7,6 +7,7 @@ import {
   FileText,
   LayoutDashboard,
   LogOut,
+  Mail,
   MapPin,
   Package,
   Puzzle,
@@ -57,6 +58,7 @@ const navigationGroups = [
     title: "Operations",
     items: [
       { name: "Bookings", href: "/admin/dashboard/bookings", icon: Calendar },
+      { name: "Inbox AI", href: "/admin/dashboard/inbox", icon: Mail },
       { name: "Customers", href: "/admin/dashboard/customers", icon: Users },
       {
         name: "Availability",
