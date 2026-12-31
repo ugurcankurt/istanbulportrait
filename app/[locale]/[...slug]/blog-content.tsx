@@ -110,7 +110,10 @@ export async function BlogPageContent({
   return (
     <div>
       <SchemaInjector schema={collectionSchema} />
-      <BreadcrumbNav customLastLabel={dynamicTitle || undefined} />
+      <BreadcrumbNav
+        customLastLabel={dbPage?.content?.nav_title?.[locale] || undefined}
+        baseUrl={baseUrl}
+      />
       <PageHeroSection title={dynamicTitle} subtitle={dynamicSubtitle} />
 
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 section-contain-auto">

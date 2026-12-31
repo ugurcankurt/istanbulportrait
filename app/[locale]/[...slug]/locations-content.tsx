@@ -348,7 +348,10 @@ export async function LocationsPageContent({
     <div>
       <SchemaInjector schema={collectionSchema} />
       {faqSchema && <SchemaInjector schema={faqSchema} />}
-      <BreadcrumbNav customLastLabel={dynamicTitle || undefined} />
+      <BreadcrumbNav
+        customLastLabel={dbPage?.content?.nav_title?.[locale] || undefined}
+        baseUrl={baseUrl}
+      />
       <PageHeroSection title={dynamicTitle} subtitle={dynamicSubtitle} />
       {/* Locations Grid */}
       <section className="py-12 sm:py-16 section-contain-auto">

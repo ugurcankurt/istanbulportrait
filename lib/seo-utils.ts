@@ -1,3 +1,4 @@
+import { CORE_PAGE_LOCALIZED_SLUGS } from "./core-page-slugs";
 import type { SiteSettings } from "./settings-service";
 import {
   generateNativeSlug,
@@ -54,7 +55,7 @@ export function getPressSubjectOfSchema() {
   return BRAND_PRESS_FEATURES.map((feature) =>
     feature.kind === "video"
       ? {
-          "@type": "VideoObject",
+          "@type": "CreativeWork",
           name: feature.headline,
           url: feature.url,
           publisher: {
@@ -62,7 +63,7 @@ export function getPressSubjectOfSchema() {
             name: feature.publisherName,
             url: feature.publisherUrl,
           },
-          director: {
+          creator: {
             "@type": "Person",
             name: "Uğur Cankurt",
           },
@@ -78,6 +79,57 @@ export function getPressSubjectOfSchema() {
           },
         },
   );
+}
+
+/**
+ * Builds a Google Image Metadata compliant ImageObject with `license`,
+ * `acquireLicensePage`, `creditText`, `copyrightNotice`, and `creator`.
+ */
+export function buildImageObjectSchema({
+  url,
+  caption,
+  locale = "en",
+  baseUrl,
+  creditText = "Istanbul Portrait",
+  creatorName = "Uğur Cankurt",
+  id,
+}: {
+  url: string;
+  caption?: string;
+  locale?: string;
+  baseUrl?: string;
+  creditText?: string;
+  creatorName?: string;
+  id?: string;
+}) {
+  const resolvedBase = getBaseUrl(baseUrl);
+  const cleanUrl = resolveSchemaImage(url);
+  const safeLocale = CORE_PAGE_LOCALIZED_SLUGS.privacy[locale] ? locale : "en";
+  const privacySlug =
+    CORE_PAGE_LOCALIZED_SLUGS.privacy[safeLocale] || "privacy";
+  const contactSlug =
+    CORE_PAGE_LOCALIZED_SLUGS.contact[safeLocale] || "contact";
+
+  return {
+    "@type": "ImageObject",
+    ...(id ? { "@id": id } : {}),
+    url: cleanUrl,
+    contentUrl: cleanUrl,
+    ...(caption ? { caption } : {}),
+    license: normalizeSchemaUrl(
+      `${resolvedBase}/${safeLocale}/${privacySlug}#terms`,
+    ),
+    acquireLicensePage: normalizeSchemaUrl(
+      `${resolvedBase}/${safeLocale}/${contactSlug}`,
+    ),
+    creditText,
+    copyrightNotice: `© ${new Date().getFullYear()} ${creditText}`,
+    creator: {
+      "@type": "Person",
+      "@id": `${resolvedBase}/#founder`,
+      name: creatorName,
+    },
+  };
 }
 
 /**
@@ -560,12 +612,14 @@ export function buildLocalBusinessSchema(
       "Professional local portrait photographer in Istanbul for rooftop, flying dress, couple, proposal, family, and solo traveler photoshoots.",
     inLanguage: locale || "en",
     image: imageUrl
-      ? {
-          "@type": "ImageObject",
+      ? buildImageObjectSchema({
           url: imageUrl,
-          contentUrl: imageUrl,
           caption: orgName,
-        }
+          locale: locale || "en",
+          baseUrl,
+          creditText: orgName,
+          creatorName: settings.founder_name || "Uğur Cankurt",
+        })
       : undefined,
     "@id": `${baseUrl}/#localbusiness`,
     parentOrganization: {
@@ -754,12 +808,14 @@ export function buildLocalBusinessSchema(
             },
             ...(pkgImageUrl
               ? {
-                  image: {
-                    "@type": "ImageObject",
+                  image: buildImageObjectSchema({
                     url: pkgImageUrl,
-                    contentUrl: pkgImageUrl,
                     caption: pkgTitle,
-                  },
+                    locale: locale || "en",
+                    baseUrl,
+                    creditText: orgName,
+                    creatorName: settings.founder_name || "Uğur Cankurt",
+                  }),
                 }
               : {}),
           },
@@ -799,13 +855,15 @@ export function buildOrganizationSchema(
     "@id": orgId,
     url: baseUrl,
     logo: imageUrl
-      ? {
-          "@type": "ImageObject",
-          "@id": `${baseUrl}/#logo`,
+      ? buildImageObjectSchema({
           url: imageUrl,
-          contentUrl: imageUrl,
           caption: orgName,
-        }
+          locale: locale || "en",
+          baseUrl,
+          creditText: orgName,
+          creatorName: settings.founder_name || "Uğur Cankurt",
+          id: `${baseUrl}/#logo`,
+        })
       : undefined,
     image: imageUrl || undefined,
     founder: settings.founder_name
@@ -1084,11 +1142,14 @@ export function buildArticleSchema({
       name: orgName,
       ...(publisherLogo
         ? {
-            logo: {
-              "@type": "ImageObject",
-              url: resolveSchemaImage(publisherLogo),
-              contentUrl: resolveSchemaImage(publisherLogo),
-            },
+            logo: buildImageObjectSchema({
+              url: publisherLogo,
+              caption: orgName,
+              locale: inLanguage || "en",
+              baseUrl,
+              creditText: orgName,
+              creatorName: founderName || "Uğur Cankurt",
+            }),
           }
         : {}),
     },
@@ -1397,6 +1458,7 @@ export function buildImageGallerySchema({
   url,
   images,
   creatorName,
+  locale = "en",
 }: {
   name: string;
   description?: string;
@@ -1406,6 +1468,7 @@ export function buildImageGallerySchema({
     caption?: string;
   }>;
   creatorName?: string;
+  locale?: string;
 }) {
   if (!images || images.length === 0) return null;
 
@@ -1418,21 +1481,15 @@ export function buildImageGallerySchema({
     name,
     description: description || undefined,
     url: url ? normalizeSchemaUrl(url) : baseUrl,
-    image: images.map((img) => {
-      const cleanUrl = resolveSchemaImage(img.url);
-      return {
-        "@type": "ImageObject",
-        contentUrl: cleanUrl,
-        url: cleanUrl,
+    image: images.map((img) =>
+      buildImageObjectSchema({
+        url: img.url,
         caption: img.caption || name,
+        locale,
+        baseUrl,
         creditText: credit,
-        copyrightNotice: `© ${new Date().getFullYear()} ${credit}`,
-        creator: {
-          "@type": "Person",
-          "@id": `${baseUrl}/#founder`,
-          name: creatorName || "Uğur Cankurt",
-        },
-      };
-    }),
+        creatorName: creatorName || "Uğur Cankurt",
+      }),
+    ),
   };
 }

@@ -515,7 +515,10 @@ export async function PackagesPageContent({
     <div>
       <SchemaInjector schema={collectionSchema} />
       {faqSchema && <SchemaInjector schema={faqSchema} />}
-      <BreadcrumbNav customLastLabel={dynamicTitle || undefined} />
+      <BreadcrumbNav
+        customLastLabel={dbPage?.content?.nav_title?.[locale] || undefined}
+        baseUrl={baseUrl}
+      />
       <PageHeroSection title={dynamicTitle} subtitle={dynamicSubtitle} />
       <div className="section-contain-auto">
         {/* Primary Istanbul Photoshoot Packages grid — 100% semantically focused on Istanbul */}

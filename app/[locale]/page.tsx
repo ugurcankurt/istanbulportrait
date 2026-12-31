@@ -496,6 +496,7 @@ export default async function HomePage({
             ),
             url: `${baseUrl}/${locale}`,
             creatorName: settings.founder_name || "Uğur Cankurt",
+            locale,
             images: uniqueGalleryImages,
           })}
         />

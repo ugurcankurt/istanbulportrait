@@ -161,7 +161,10 @@ export async function AboutPageContent({
     <div>
       <SchemaInjector schema={aboutSchema} />
 
-      <BreadcrumbNav customLastLabel={dynamicTitle || undefined} />
+      <BreadcrumbNav
+        customLastLabel={dbPage?.content?.nav_title?.[locale] || undefined}
+        baseUrl={baseUrl}
+      />
       <div className="section-contain-auto">
         <PageHeroSection title={dynamicTitle} subtitle={dynamicSubtitle} />
       </div>

@@ -47,7 +47,10 @@ export async function PrivacyPageContent({
   return (
     <div>
       <SchemaInjector schema={webPageSchema} />
-      <BreadcrumbNav customLastLabel={dynamicTitle || undefined} />
+      <BreadcrumbNav
+        customLastLabel={dbPage?.content?.nav_title?.[locale] || undefined}
+        baseUrl={baseUrl}
+      />
       <div className="section-contain-auto">
         <PageHeroSection title={dynamicTitle} subtitle={dynamicSubtitle} />
       </div>

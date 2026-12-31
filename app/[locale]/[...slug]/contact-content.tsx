@@ -45,7 +45,10 @@ export async function ContactPageContent({
     <div>
       <SchemaInjector schema={contactSchema} />
 
-      <BreadcrumbNav customLastLabel={dynamicTitle || undefined} />
+      <BreadcrumbNav
+        customLastLabel={dbPage?.content?.nav_title?.[locale] || undefined}
+        baseUrl={baseUrl}
+      />
       <PageHeroSection title={dynamicTitle} subtitle={dynamicSubtitle} />
       <div className="section-contain-auto">
         <ContactSection settings={publicSettings} />
