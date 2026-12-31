@@ -99,6 +99,7 @@ interface ResendSyncResult {
 
 const CAMPAIGN_LABELS: Record<string, string> = {
   travel_welcome: "Travel Guide Welcome",
+  travel_nodate_3d: "3d Follow-up (Add Travel Date)",
   travel_14d: "14d Before Arrival",
   travel_3d: "3d Before Arrival",
   recovery_1h: "Recovery Step 1 (1h)",

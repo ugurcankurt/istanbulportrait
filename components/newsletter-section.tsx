@@ -1,23 +1,56 @@
 "use client";
 
-import {
-  ArrowRight,
-  Calendar,
-  CheckCircle2,
-  Loader2,
-  Mail,
-} from "lucide-react";
+import { ArrowRight, CheckCircle2, Loader2, Mail } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
+import { TravelDatePicker } from "@/components/travel-date-picker";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+
+const TRAVEL_DATE_COPY: Record<
+  string,
+  { placeholder: string; ariaLabel: string; clearLabel: string }
+> = {
+  en: {
+    placeholder: "Arrival date (optional)",
+    ariaLabel: "Planned Istanbul arrival date (optional)",
+    clearLabel: "Clear travel date",
+  },
+  ru: {
+    placeholder: "Дата прилёта (необязательно)",
+    ariaLabel: "Планируемая дата прилёта в Стамбул (необязательно)",
+    clearLabel: "Очистить дату",
+  },
+  de: {
+    placeholder: "Ankunftsdatum (optional)",
+    ariaLabel: "Geplantes Ankunftsdatum in Istanbul (optional)",
+    clearLabel: "Datum löschen",
+  },
+  fr: {
+    placeholder: "Date d'arrivée (optionnel)",
+    ariaLabel: "Date d'arrivée prévue à Istanbul (optionnel)",
+    clearLabel: "Effacer la date",
+  },
+  es: {
+    placeholder: "Fecha de llegada (opcional)",
+    ariaLabel: "Fecha prevista de llegada a Estambul (opcional)",
+    clearLabel: "Borrar fecha",
+  },
+  ro: {
+    placeholder: "Data sosirii (opțional)",
+    ariaLabel: "Data estimată de sosire în Istanbul (opțional)",
+    clearLabel: "Șterge data",
+  },
+};
 
 export function NewsletterSection() {
   const t = useTranslations("ui");
   const locale = useLocale();
-  // Some inline fallback translations just in case they are missing in the user's locales
+  const travelDateCopy = TRAVEL_DATE_COPY[locale] || TRAVEL_DATE_COPY.en;
+
   const getTrans = (key: string, fallback: string) => {
     try {
       return t(key);
@@ -33,8 +66,6 @@ export function NewsletterSection() {
   const [marketingConsent, setMarketingConsent] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
-
-  const todayIso = new Date().toISOString().slice(0, 10);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -64,7 +95,6 @@ export function NewsletterSection() {
         throw new Error(data.error || "Failed to subscribe");
       }
 
-      // Persist user data & track lead asynchronously without inflating initial JS bundle
       import("@/lib/analytics").then(
         ({ saveUserDataForAdvancedMatching, trackLead }) => {
           saveUserDataForAdvancedMatching({
@@ -151,7 +181,7 @@ export function NewsletterSection() {
                   toolname="subscribe_newsletter"
                   tooldescription="Subscribe to the Istanbul Portrait newsletter to receive an instant discount promo code and seasonal photoshoot updates."
                 >
-                  <div className="flex flex-col sm:flex-row gap-3.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <Input
                       type="text"
                       name="firstName"
@@ -161,7 +191,7 @@ export function NewsletterSection() {
                         "newsletter_first_name",
                         "First Name",
                       )}
-                      className="h-12 rounded-lg bg-background border-input text-base flex-1"
+                      className="h-12 rounded-lg bg-background border-input text-base"
                       value={firstName}
                       onChange={(e) => setFirstName(e.target.value)}
                       disabled={isLoading}
@@ -175,55 +205,46 @@ export function NewsletterSection() {
                         "newsletter_last_name",
                         "Last Name",
                       )}
-                      className="h-12 rounded-lg bg-background border-input text-base flex-1"
+                      className="h-12 rounded-lg bg-background border-input text-base"
                       value={lastName}
                       onChange={(e) => setLastName(e.target.value)}
                       disabled={isLoading}
                     />
                   </div>
-                  <div className="flex flex-col sm:flex-row gap-3.5">
-                    <div className="relative flex-1">
-                      <Input
-                        type="email"
-                        name="email"
-                        autoComplete="email"
-                        toolparamdescription="Subscriber's email address to receive the exclusive promo code"
-                        placeholder={getTrans(
-                          "newsletter_placeholder",
-                          "Enter your email address...",
-                        )}
-                        className="pl-11 h-12 rounded-lg bg-background border-input text-base"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        required
+
+                  <div className="relative">
+                    <Input
+                      type="email"
+                      name="email"
+                      autoComplete="email"
+                      toolparamdescription="Subscriber's email address to receive the exclusive promo code"
+                      placeholder={getTrans(
+                        "newsletter_placeholder",
+                        "Enter your email address...",
+                      )}
+                      className="pl-11 h-12 rounded-lg bg-background border-input text-base"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      required
+                      disabled={isLoading}
+                    />
+                    <Mail
+                      aria-hidden="true"
+                      className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none"
+                    />
+                  </div>
+
+                  <div className="flex flex-col sm:flex-row gap-3.5 items-stretch">
+                    <div className="flex-1">
+                      <TravelDatePicker
+                        value={travelDate}
+                        onChange={setTravelDate}
+                        placeholder={travelDateCopy.placeholder}
+                        ariaLabel={travelDateCopy.ariaLabel}
+                        clearLabel={travelDateCopy.clearLabel}
                         disabled={isLoading}
+                        className="h-12 text-base md:text-sm"
                       />
-                      <Mail
-                        aria-hidden="true"
-                        className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground"
-                      />
-                    </div>
-                    <div className="sm:w-52 space-y-1">
-                      <span className="block text-[11px] font-medium text-muted-foreground sm:sr-only">
-                        Istanbul arrival date (optional)
-                      </span>
-                      <div className="relative">
-                        <Input
-                          type="date"
-                          name="travelDate"
-                          min={todayIso}
-                          aria-label="Planned Istanbul arrival date (optional)"
-                          title="Planned Istanbul arrival date (optional)"
-                          className="pl-10 h-12 rounded-lg bg-background border-input text-sm"
-                          value={travelDate}
-                          onChange={(e) => setTravelDate(e.target.value)}
-                          disabled={isLoading}
-                        />
-                        <Calendar
-                          aria-hidden="true"
-                          className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none"
-                        />
-                      </div>
                     </div>
                     <Button
                       type="submit"
@@ -241,21 +262,26 @@ export function NewsletterSection() {
                       )}
                     </Button>
                   </div>
-                  <label className="flex items-start justify-center gap-2 text-xs text-muted-foreground cursor-pointer select-none pt-1">
-                    <input
-                      type="checkbox"
+
+                  <div className="flex items-start justify-center gap-2.5 pt-1">
+                    <Checkbox
+                      id="newsletter-consent"
                       checked={marketingConsent}
-                      onChange={(e) => setMarketingConsent(e.target.checked)}
-                      required
-                      className="mt-0.5 rounded border-input accent-primary"
+                      onCheckedChange={(checked) =>
+                        setMarketingConsent(Boolean(checked))
+                      }
+                      className="mt-0.5"
                     />
-                    <span>
+                    <label
+                      htmlFor="newsletter-consent"
+                      className="text-xs text-muted-foreground cursor-pointer select-none leading-relaxed text-left"
+                    >
                       {getTrans(
                         "newsletter_disclaimer",
                         "By subscribing, you agree to receive our free Istanbul photo guide & promo code emails. Unsubscribe in one click anytime.",
                       )}
-                    </span>
-                  </label>
+                    </label>
+                  </div>
                 </form>
               )}
             </div>

@@ -10,6 +10,7 @@ import type { SiteSettings } from "@/lib/settings-service";
 
 export type MarketingCampaignKey =
   | "travel_welcome"
+  | "travel_nodate_3d"
   | "travel_14d"
   | "travel_3d"
   | "recovery_1h"
@@ -60,6 +61,15 @@ interface MarketingCopy {
     intro: string;
     guideTitle: string;
     spots: string[];
+    cta: string;
+  };
+  travelNoDate3d: {
+    subject: string;
+    heading: string;
+    intro: string;
+    highlightTitle: string;
+    highlightBody: string;
+    replyHint: string;
     cta: string;
   };
   travel14d: {
@@ -126,6 +136,18 @@ const COPY: Record<string, MarketingCopy> = {
         "17:00 – Sunset · Ortaköy Mosque & Bosphorus Bridge — Iconic waterfront twilight glow.",
       ],
       cta: "View Photoshoot Packages",
+    },
+    travelNoDate3d: {
+      subject: "When are you visiting Istanbul? Let's plan your golden hour",
+      heading: "Quick question about your Istanbul trip, {name}",
+      intro:
+        "Hope our Istanbul Photo Spots Guide helped spark some ideas! We noticed you haven't added your planned arrival date yet. If you already have rough dates in mind — or want advice on the best season, outfits, or sunrise spots — just hit reply or add your date below.",
+      highlightTitle: "Why Share Your Travel Date?",
+      highlightBody:
+        "Once we know when you're arriving, we can send you the exact sunrise light window for your week, check live rooftop availability, and hold your preferred slot with €0 upfront deposit.",
+      replyHint:
+        "Not sure about exact dates yet? Simply reply to this email or message us on WhatsApp and tell us what you have in mind — we're real local photographers in Istanbul and love helping plan!",
+      cta: "Add My Istanbul Travel Date",
     },
     travel14d: {
       subject: "2 weeks until Istanbul — reserve your sunrise photo slot",
@@ -203,6 +225,18 @@ const COPY: Record<string, MarketingCopy> = {
       ],
       cta: "Выбрать пакет фотосессии",
     },
+    travelNoDate3d: {
+      subject: "Когда вы летите в Стамбул? Поможем спланировать съёмку",
+      heading: "Короткий вопрос о вашей поездке в Стамбул, {name}",
+      intro:
+        "Надеемся, наш гид по фотолокациям Стамбула уже вдохновил вас! Мы заметили, что вы ещё не указали дату прилёта. Если примерные даты уже известны или нужен совет по локациям и образам — просто ответьте на это письмо или добавьте дату по кнопке ниже.",
+      highlightTitle: "Зачем указывать дату поездки?",
+      highlightBody:
+        "Зная даты вашего визита, мы пришлём точное время золотого часа, проверим свободные слоты на крышах и сможем заранее забронировать удобный час без предоплаты.",
+      replyHint:
+        "Даты ещё не точные? Просто ответьте на это письмо или напишите нам в WhatsApp — мы местные фотографы в Стамбуле и с радостью поможем всё спланировать.",
+      cta: "Указать дату поездки в Стамбул",
+    },
     travel14d: {
       subject: "До Стамбула 2 недели — успейте забронировать рассвет",
       heading: "До вашей поездки в Стамбул осталось 2 недели, {name}!",
@@ -277,6 +311,18 @@ const COPY: Record<string, MarketingCopy> = {
         "17:00 – Sonnenuntergang · Ortaköy-Moschee & Bosporusbrücke — Magisches Abendlicht.",
       ],
       cta: "Fotoshooting-Pakete ansehen",
+    },
+    travelNoDate3d: {
+      subject: "Wann geht es nach Istanbul? Wir helfen Ihnen beim Planen",
+      heading: "Kurze Frage zu Ihrer Istanbul-Reise, {name}",
+      intro:
+        "Wir hoffen, unser Istanbul Foto-Guide hat Sie inspiriert! Uns ist aufgefallen, dass Sie noch kein geplantes Reisedatum hinterlegt haben. Wenn Sie schon grobe Daten haben — oder Tipps zu Licht, Outfits oder Locations möchten — antworten Sie einfach oder tragen Sie Ihr Datum unten ein.",
+      highlightTitle: "Warum lohnt sich die Angabe Ihres Reisedatums?",
+      highlightBody:
+        "Mit Ihrem Ankunftsdatum senden wir Ihnen die idealen Sonnenaufgangszeiten für Ihre Reisewoche, prüfen freie Dachterrassen-Termine und sichern Ihren Wunschtermin mit 0 € Anzahlung.",
+      replyHint:
+        "Noch unsicher beim genauen Datum? Antworten Sie einfach direkt auf diese E-Mail oder schreiben Sie uns auf WhatsApp — wir helfen Ihnen persönlich weiter!",
+      cta: "Mein Istanbul-Reisedatum eintragen",
     },
     travel14d: {
       subject: "Noch 2 Wochen bis Istanbul — jetzt Wunschtermin sichern",
@@ -353,6 +399,18 @@ const COPY: Record<string, MarketingCopy> = {
       ],
       cta: "Découvrir nos forfaits",
     },
+    travelNoDate3d: {
+      subject: "Quand venez-vous à Istanbul ? Planifions votre séance",
+      heading: "Une petite question sur votre voyage à Istanbul, {name}",
+      intro:
+        "Nous espérons que notre guide photo d'Istanbul vous a inspiré(e) ! Nous avons vu que vous n'avez pas encore indiqué votre date d'arrivée. Si vous avez déjà une idée de vos dates — ou des questions sur les lieux et tenues — répondez-nous simplement ou ajoutez votre date ci-dessous.",
+      highlightTitle: "Pourquoi partager votre date de voyage ?",
+      highlightBody:
+        "En connaissant votre semaine d'arrivée, nous vous partageons les meilleurs horaires de lever du soleil, vérifions les créneaux rooftop disponibles et bloquons votre date sans acompte.",
+      replyHint:
+        "Vos dates ne sont pas encore fixées ? Répondez directement à cet e-mail ou écrivez-nous sur WhatsApp — notre équipe de photographes locaux à Istanbul sera ravie de vous conseiller.",
+      cta: "Ajouter ma date de voyage",
+    },
     travel14d: {
       subject: "Istanbul dans 2 semaines — réservez votre créneau sunrise",
       heading: "Votre voyage à Istanbul approche, {name} !",
@@ -427,6 +485,18 @@ const COPY: Record<string, MarketingCopy> = {
         "17:00 – Atardecer · Mezquita de Ortaköy y Bósforo — Brillo mágico frente al mar.",
       ],
       cta: "Ver paquetes de fotos",
+    },
+    travelNoDate3d: {
+      subject: "¿Cuándo viajas a Estambul? Planeemos tu hora dorada",
+      heading: "Una pregunta rápida sobre tu viaje a Estambul, {name}",
+      intro:
+        "¡Esperamos que nuestra guía de fotos en Estambul te haya dado buenas ideas! Notamos que todavía no agregaste tu fecha estimada de llegada. Si ya tienes fechas aproximadas o quieres consejos sobre ubicaciones y vestuario, responde a este correo o añade tu fecha abajo.",
+      highlightTitle: "¿Por qué añadir tu fecha de viaje?",
+      highlightBody:
+        "Conociendo tu semana de llegada, te enviamos la mejor ventana de luz al amanecer, revisamos disponibilidad real en terrazas y apartamos tu horario sin depósito inicial.",
+      replyHint:
+        "¿Aún no tienes fecha exacta? Responde a este correo o escríbenos por WhatsApp — somos fotógrafos locales en Estambul y estaremos encantados de ayudarte.",
+      cta: "Añadir mi fecha de viaje",
     },
     travel14d: {
       subject: "Faltan 2 semanas para Estambul — asegura tu amanecer",
@@ -503,6 +573,18 @@ const COPY: Record<string, MarketingCopy> = {
       ],
       cta: "Vezi pachetele foto",
     },
+    travelNoDate3d: {
+      subject: "Când ajungi la Istanbul? Hai să planificăm ședința foto",
+      heading: "O scurtă întrebare despre călătoria ta la Istanbul, {name}",
+      intro:
+        "Sperăm că ghidul nostru foto pentru Istanbul ți-a oferit idei grozave! Am observat că nu ai adăugat încă data estimată de sosire. Dacă ai deja o perioadă în minte sau vrei recomandări despre locații și ținute, răspunde-ne direct sau adaugă data mai jos.",
+      highlightTitle: "De ce merită să adaugi data călătoriei?",
+      highlightBody:
+        "Cunoscând săptămâna în care vii, îți trimitem exact orele ideale de răsărit, verificăm disponibilitatea pe terase și putem rezerva slotul dorit fără avans.",
+      replyHint:
+        "Nu ai încă datele exacte? Răspunde pur și simplu la acest e-mail sau scrie-ne pe WhatsApp — echipa noastră locală din Istanbul te ajută cu drag.",
+      cta: "Adaugă data călătoriei mele",
+    },
     travel14d: {
       subject: "2 săptămâni până la Istanbul — rezervă ora de răsărit",
       heading: "Călătoria ta la Istanbul e peste 2 săptămâni, {name}!",
@@ -577,6 +659,18 @@ const COPY: Record<string, MarketingCopy> = {
         "17:00 – Gün Batımı · Ortaköy Camii & Boğaz Köprüsü — Büyülü gün batımı.",
       ],
       cta: "Çekim Paketlerini İncele",
+    },
+    travelNoDate3d: {
+      subject: "İstanbul seyahatiniz ne zaman? Birlikte planlayalım",
+      heading: "İstanbul planınız hakkında kısa bir soru, {name}",
+      intro:
+        "İstanbul Fotoğraf Rehberimizin size ilham verdiğini umuyoruz! Henüz seyahat tarihinizi sisteme eklemediğinizi fark ettik. Aklınızda yaklaşık tarihler varsa ya da lokasyon, kıyafet ve ışık saatleri hakkında danışmak isterseniz bu maile yanıt verebilir veya tarihinizi aşağıdan kolayca ekleyebilirsiniz.",
+      highlightTitle: "Seyahat Tarihinizi Neden Paylaşmalısınız?",
+      highlightBody:
+        "Geliş haftanızı bildiğimizde size o dönemin en ideal gün doğumu saatlerini paylaşabilir, teras müsaitliğini kontrol edebilir ve 0€ ön ödeme ile yerinizi önceden ayırabiliriz.",
+      replyHint:
+        "Tarihleriniz henüz kesinleşmedi mi? Hiç sorun değil — bu e-postayı yanıtlayın veya WhatsApp'tan bize yazın, İstanbul'daki fotoğrafçı ekibimizle birlikte planlayalım.",
+      cta: "Seyahat Tarihimi Ekle",
     },
     travel14d: {
       subject:
@@ -675,6 +769,14 @@ export async function sendMarketingDripEmail(
   const packagesUrl = getLocalizedPaths("/packages", baseUrl).canonical(
     urlLocale,
   );
+  const addDateParams = new URLSearchParams({
+    email: email.trim().toLowerCase(),
+    set_date: "1",
+  });
+  if (firstName?.trim()) {
+    addDateParams.set("name", firstName.trim());
+  }
+  const addDateUrl = `${baseUrl}/${urlLocale}/istanbul-photo-guide?${addDateParams.toString()}#guide-form`;
   const whatsappClean = (settings.whatsapp_number || "+905367093724").replace(
     /[^\d]/g,
     "",
@@ -709,6 +811,7 @@ export async function sendMarketingDripEmail(
   let subject = "";
   let bodyContent = "";
   let ctaLabel = copy.packagesCta;
+  let primaryCtaUrl = packagesUrl;
 
   if (campaignKey === "travel_welcome") {
     const c = copy.travelWelcome;
@@ -732,6 +835,20 @@ export async function sendMarketingDripEmail(
         <table width="100%" border="0" cellspacing="0" cellpadding="0">${rows}</table>
       </div>
       ${promoBlock}
+    `;
+  } else if (campaignKey === "travel_nodate_3d") {
+    const c = copy.travelNoDate3d;
+    subject = c.subject;
+    ctaLabel = c.cta;
+    primaryCtaUrl = addDateUrl;
+    bodyContent = `
+      <h2 style="color: ${colors.text}; margin-top: 0; font-size: 24px;">${interpolate(c.heading)}</h2>
+      <p style="font-size: 16px; line-height: 1.65; color: ${colors.textMuted};">${interpolate(c.intro)}</p>
+      <div style="background: ${colors.background}; padding: 20px 24px; border-radius: 12px; margin: 24px 0; border-left: 4px solid ${colors.primary};">
+        <h4 style="color: ${colors.primary}; margin: 0 0 6px 0; font-size: 16px;">${escapeHtml(c.highlightTitle)}</h4>
+        <p style="margin: 0; color: ${colors.textMuted}; font-size: 14px; line-height: 1.55;">${escapeHtml(c.highlightBody)}</p>
+      </div>
+      <p style="font-size: 14px; line-height: 1.6; color: ${colors.textMuted}; margin: 16px 0 0 0;">${escapeHtml(c.replyHint)}</p>
     `;
   } else if (campaignKey === "travel_14d") {
     const c = copy.travel14d;
@@ -811,7 +928,7 @@ export async function sendMarketingDripEmail(
   const fullContent = `
     ${bodyContent}
     <div style="text-align: center; margin: 32px 0;">
-      <a href="${packagesUrl}" style="display: inline-block; background-color: ${colors.primary}; color: #ffffff; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 15px; margin: 4px 6px;">
+      <a href="${primaryCtaUrl}" style="display: inline-block; background-color: ${colors.primary}; color: #ffffff; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 15px; margin: 4px 6px;">
         ${escapeHtml(ctaLabel)}
       </a>
       <a href="https://wa.me/${whatsappClean}" style="display: inline-block; background-color: ${detailsBg}; color: ${colors.text}; border: 1px solid ${colors.border}; padding: 13px 22px; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 15px; margin: 4px 6px;">

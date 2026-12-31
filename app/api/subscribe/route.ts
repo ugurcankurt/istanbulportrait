@@ -111,28 +111,47 @@ export async function POST(req: Request) {
 
     // 4. Upsert/save into public.leads with explicit GDPR/KVKK consent & travel_date
     let leadId: string | null = null;
+    let alreadyWelcomed = false;
     try {
       const { data: existingLead } = await supabaseAdmin
         .from("leads")
-        .select("id")
+        .select("id, first_name, last_name, drip_stage, last_drip_sent_at")
         .ilike("email", email)
-        .in("lead_source", ["travel_guide", "newsletter"])
+        .in("lead_source", ["travel_guide", "newsletter", "resend_audience"])
         .order("created_at", { ascending: false })
         .limit(1)
         .maybeSingle();
 
+      if (existingLead?.id) {
+        const { data: existingWelcome } = await supabaseAdmin
+          .from("marketing_email_logs")
+          .select("id")
+          .ilike("email", email)
+          .eq("campaign_key", "travel_welcome")
+          .eq("status", "sent")
+          .limit(1)
+          .maybeSingle();
+        alreadyWelcomed = Boolean(existingWelcome?.id);
+      }
+
+      const isDateUpdateOnly = Boolean(
+        existingLead?.id && alreadyWelcomed && normalizedTravelDate,
+      );
+
       const leadPayload = {
-        first_name: firstName,
-        last_name: lastName,
+        first_name: firstName || existingLead?.first_name || "",
+        last_name: lastName || existingLead?.last_name || "",
         email,
-        lead_source: leadSource,
+        lead_source: normalizedTravelDate ? "travel_guide" : leadSource,
         locale: locale || "en",
         travel_date: normalizedTravelDate,
         marketing_consent: true,
         consent_at: nowIso,
         unsubscribed_at: null,
-        drip_stage: 1,
-        last_drip_sent_at: nowIso,
+        drip_stage: isDateUpdateOnly ? existingLead?.drip_stage || 1 : 1,
+        last_drip_sent_at: isDateUpdateOnly
+          ? existingLead?.last_drip_sent_at || null
+          : nowIso,
         raw_data: {
           locale,
           travelDate: normalizedTravelDate,
@@ -155,6 +174,15 @@ export async function POST(req: Request) {
           .select("id")
           .single();
         leadId = insertedLead?.id || null;
+      }
+
+      if (isDateUpdateOnly) {
+        return NextResponse.json({
+          success: true,
+          dateUpdated: true,
+          message:
+            "Your Istanbul travel date has been saved! We will send you tailored sunrise tips before your trip.",
+        });
       }
     } catch (e) {
       console.error("Failed to save subscriber to leads table:", e);

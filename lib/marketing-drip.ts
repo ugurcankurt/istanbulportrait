@@ -258,36 +258,57 @@ export async function runMarketingDripCycle(params: {
       nextStage: number;
     } | null = null;
 
-    // ─── SYSTEM 1: Travel-Date Drip (travel_guide / newsletter / resend_audience with explicit consent & future travel_date)
+    // ─── SYSTEM 1: Travel-Date Drip (travel_guide / newsletter / resend_audience with explicit consent)
     if (
       settings.marketing_drip_enabled &&
       (lead.lead_source === "travel_guide" ||
         lead.lead_source === "newsletter" ||
         lead.lead_source === "resend_audience") &&
-      lead.marketing_consent &&
-      lead.travel_date
+      lead.marketing_consent
     ) {
-      const daysUntil = diffDaysFromToday(lead.travel_date, todayStr);
-      if (daysUntil >= 4 && daysUntil <= 14) {
-        if (
-          !sentEmailCampaigns.has(`${emailNorm}::travel_14d`) &&
-          !sentLeadCampaigns.has(`${lead.id}::travel_14d`)
-        ) {
-          selectedCampaign = {
-            type: "travel_guide",
-            key: "travel_14d",
-            nextStage: Math.max(lead.drip_stage, 2),
-          };
+      if (lead.travel_date) {
+        const daysUntil = diffDaysFromToday(lead.travel_date, todayStr);
+        if (daysUntil >= 4 && daysUntil <= 14) {
+          if (
+            !sentEmailCampaigns.has(`${emailNorm}::travel_14d`) &&
+            !sentLeadCampaigns.has(`${lead.id}::travel_14d`)
+          ) {
+            selectedCampaign = {
+              type: "travel_guide",
+              key: "travel_14d",
+              nextStage: Math.max(lead.drip_stage, 2),
+            };
+          }
+        } else if (daysUntil >= 0 && daysUntil <= 3) {
+          if (
+            !sentEmailCampaigns.has(`${emailNorm}::travel_3d`) &&
+            !sentLeadCampaigns.has(`${lead.id}::travel_3d`)
+          ) {
+            selectedCampaign = {
+              type: "travel_guide",
+              key: "travel_3d",
+              nextStage: Math.max(lead.drip_stage, 3),
+            };
+          }
         }
-      } else if (daysUntil >= 0 && daysUntil <= 3) {
+      } else if (
+        lead.lead_source === "travel_guide" ||
+        lead.lead_source === "newsletter"
+      ) {
+        // 3-day friendly follow-up for new subscribers who haven't entered a travel date yet
+        // (capped to leads created within the last 30 days to avoid unexpectedly emailing old dormant contacts)
+        const ageHours =
+          (Date.now() - new Date(lead.created_at).getTime()) / (60 * 60 * 1000);
         if (
-          !sentEmailCampaigns.has(`${emailNorm}::travel_3d`) &&
-          !sentLeadCampaigns.has(`${lead.id}::travel_3d`)
+          ageHours >= 72 &&
+          ageHours <= 30 * 24 &&
+          !sentEmailCampaigns.has(`${emailNorm}::travel_nodate_3d`) &&
+          !sentLeadCampaigns.has(`${lead.id}::travel_nodate_3d`)
         ) {
           selectedCampaign = {
             type: "travel_guide",
-            key: "travel_3d",
-            nextStage: Math.max(lead.drip_stage, 3),
+            key: "travel_nodate_3d",
+            nextStage: Math.max(lead.drip_stage, 2),
           };
         }
       }
