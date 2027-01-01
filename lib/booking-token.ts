@@ -114,3 +114,22 @@ export function verifyUnsubscribeToken(
   const normalized = email.trim().toLowerCase();
   return verifyPayload(`unsubscribe:${normalized}`, token);
 }
+
+/**
+ * Signed token for verified post-shoot package review submission links (valid for 180 days).
+ */
+export function signReviewToken(
+  bookingId: string,
+  ttlSeconds = 180 * 24 * 60 * 60,
+): string {
+  const exp = Math.floor(Date.now() / 1000) + ttlSeconds;
+  return signPayload(`review:${bookingId}`, exp);
+}
+
+export function verifyReviewToken(
+  bookingId: string,
+  token?: string | null,
+): boolean {
+  if (!bookingId) return false;
+  return verifyPayload(`review:${bookingId}`, token);
+}

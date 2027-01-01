@@ -17,6 +17,7 @@ import { PackagesSection } from "@/components/packages-section";
 import { SchemaInjector } from "@/components/schema-injector";
 import { addonsService } from "@/lib/addons-service";
 import { getLocationsData } from "@/lib/locations-service";
+import { getCachedPackageReviews } from "@/lib/package-reviews-service";
 import { packagesService } from "@/lib/packages-service";
 import {
   getCachedActiveDiscounts,
@@ -52,8 +53,9 @@ export async function PackageDetailPageContent({
     activeDiscounts,
     timeSurcharges,
     availableAddons,
-    aggregateRating,
-    reviewsResult,
+    firstPartyReviewsBundle,
+    studioAggregateRating,
+    studioReviewsResult,
     { settingsService },
     { pagesContentService },
     { resolveEntityLocalizedSlug },
@@ -64,6 +66,7 @@ export async function PackageDetailPageContent({
     getCachedActiveDiscounts(),
     getCachedTimeSurcharges(),
     addonsService.getActiveAddonsForPackage(pkg.id),
+    getCachedPackageReviews(pkg.slug, locale),
     reviewsService.getAggregateRating(),
     reviewsService.fetchGoogleReviews(locale),
     import("@/lib/settings-service"),
@@ -74,7 +77,13 @@ export async function PackageDetailPageContent({
     getTranslations({ locale, namespace: "packages" }),
   ]);
 
-  const { reviews } = reviewsResult;
+  const hasFirstPartyReviews = firstPartyReviewsBundle.isFirstParty;
+  const displayReviews = hasFirstPartyReviews
+    ? firstPartyReviewsBundle.reviews
+    : studioReviewsResult.reviews;
+  const displayAggregateRating = hasFirstPartyReviews
+    ? firstPartyReviewsBundle.aggregateRating
+    : studioAggregateRating;
   const [settings, packagesPage, dynamicNavData] = await Promise.all([
     settingsService.getSettings(),
     pagesContentService.getPageBySlug("packages"),
@@ -629,9 +638,14 @@ export async function PackageDetailPageContent({
         : settings.default_og_image_url || "",
     price: pkg.price,
     currency: "EUR",
-    aggregateRating: aggregateRating?.average,
-    reviewCount: aggregateRating?.count,
-    reviews,
+    // Only emit Product/Service AggregateRating + Review JSON-LD from verified first-party per-package reviews
+    aggregateRating: hasFirstPartyReviews
+      ? firstPartyReviewsBundle.aggregateRating.average
+      : undefined,
+    reviewCount: hasFirstPartyReviews
+      ? firstPartyReviewsBundle.aggregateRating.count
+      : undefined,
+    reviews: hasFirstPartyReviews ? firstPartyReviewsBundle.reviews : undefined,
     locale,
     providerName: settings.organization_name || settings.site_name,
     providerUrl: baseUrl,
@@ -1020,8 +1034,9 @@ export async function PackageDetailPageContent({
       />
       <PackageDetails
         packageData={slimPackage}
-        aggregateRating={aggregateRating}
-        reviews={reviews}
+        aggregateRating={displayAggregateRating}
+        reviews={displayReviews}
+        isFirstPartyReviews={hasFirstPartyReviews}
         activeDiscounts={activeDiscounts}
         timeSurcharges={timeSurcharges}
         availableAddons={slimAddons}
@@ -1235,7 +1250,7 @@ export async function PackageDetailPageContent({
           <PackagesSection
             dbPackages={relatedPackages}
             activeDiscounts={activeDiscounts}
-            aggregateRating={aggregateRating}
+            aggregateRating={studioAggregateRating}
             parentSlug={parentSegment}
             header={
               <div

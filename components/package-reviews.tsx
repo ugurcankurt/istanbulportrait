@@ -17,11 +17,22 @@ import type { AggregateRating, GoogleReview } from "@/types/reviews";
 interface PackageReviewsProps {
   reviews: GoogleReview[];
   aggregateRating: AggregateRating;
+  isFirstPartyReviews?: boolean;
 }
+
+const FIRST_PARTY_HEADER_COPY: Record<string, string> = {
+  en: "Verified reviews from guests who completed this package",
+  de: "Verifizierte Bewertungen von Gästen dieses Pakets",
+  fr: "Avis vérifiés de clients ayant réservé ce forfait",
+  es: "Reseñas verificadas de clientes que completaron este paquete",
+  ru: "Проверенные отзывы гостей, прошедших эту фотосессию",
+  ro: "Recenzii verificate de la clienții acestui pachet",
+};
 
 export function PackageReviews({
   reviews,
   aggregateRating,
+  isFirstPartyReviews = false,
 }: PackageReviewsProps) {
   const t = useTranslations("reviews");
   const locale = useLocale();
@@ -212,7 +223,10 @@ export function PackageReviews({
               <span>
                 {filterRating
                   ? t("filter_stars", { count: filterRating })
-                  : t("verified_visitors")}
+                  : isFirstPartyReviews
+                    ? FIRST_PARTY_HEADER_COPY[locale] ||
+                      FIRST_PARTY_HEADER_COPY.en
+                    : t("verified_visitors")}
               </span>
             </div>
           </div>

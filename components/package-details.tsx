@@ -45,6 +45,7 @@ export interface PackageDetailsProps {
   packageData: PackageDB;
   aggregateRating: AggregateRating;
   reviews: GoogleReview[];
+  isFirstPartyReviews?: boolean;
   activeDiscounts: DiscountDB[] | null;
   timeSurcharges: TimeSurcharge[];
   availableAddons?: AddonDB[];
@@ -55,6 +56,7 @@ export function PackageDetails({
   packageData,
   aggregateRating,
   reviews,
+  isFirstPartyReviews = false,
   activeDiscounts,
   timeSurcharges,
   availableAddons = [],
@@ -684,7 +686,11 @@ export function PackageDetails({
       </div>
 
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <PackageReviews reviews={reviews} aggregateRating={aggregateRating} />
+        <PackageReviews
+          reviews={reviews}
+          aggregateRating={aggregateRating}
+          isFirstPartyReviews={isFirstPartyReviews}
+        />
       </div>
     </div>
   );

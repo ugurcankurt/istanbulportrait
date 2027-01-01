@@ -1,11 +1,14 @@
 import {
   ArrowRight,
   Calendar,
+  CheckCircle2,
   Clock,
   Image as ImageIcon,
   Package,
   Sparkles,
+  Star,
 } from "lucide-react";
+import NextLink from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -52,7 +55,7 @@ export default async function CustomerDashboardPage() {
     orFilters.push(`user_email.ilike."${escapePostgrestValue(user.email)}"`);
   }
 
-  // Fetch non-draft bookings belonging to this customer alongside package titles
+  // Fetch non-draft bookings belonging to this customer alongside package titles and submitted reviews
   const [{ data: bookings }, { data: packages }] = await Promise.all([
     supabase
       .from("bookings")
@@ -62,6 +65,34 @@ export default async function CustomerDashboardPage() {
       .order("booking_date", { ascending: false }),
     supabase.from("packages").select("id, slug, title"),
   ]);
+
+  const bookingIds = (bookings || []).map((b: { id: string }) => b.id);
+  const { data: submittedReviews } =
+    bookingIds.length > 0
+      ? await supabase
+          .from("package_reviews")
+          .select("booking_id, rating")
+          .in("booking_id", bookingIds)
+      : { data: [] };
+
+  const reviewByBookingId = new Map<string, number>();
+  for (const r of (submittedReviews as Array<{
+    booking_id: string;
+    rating: number;
+  }> | null) || []) {
+    reviewByBookingId.set(r.booking_id, Number(r.rating));
+  }
+
+  const reviewCtaByLocale: Record<string, { leave: string; reviewed: string }> =
+    {
+      en: { leave: "Leave a Verified Review", reviewed: "Reviewed" },
+      de: { leave: "Bewertung schreiben", reviewed: "Bewertet" },
+      fr: { leave: "Laisser un avis vérifié", reviewed: "Avis envoyé" },
+      es: { leave: "Dejar reseña verificada", reviewed: "Reseñado" },
+      ru: { leave: "Оставить отзыв", reviewed: "Отзыв оставлен" },
+      ro: { leave: "Lasă o recenzie", reviewed: "Recenzat" },
+    };
+  const reviewCta = reviewCtaByLocale[locale] || reviewCtaByLocale.en;
 
   const packageTitleMap = new Map<string, string>();
   for (const pkg of (packages as Array<{
@@ -197,7 +228,7 @@ export default async function CustomerDashboardPage() {
                   </div>
                 </CardContent>
 
-                <div className="p-5 pt-0 mt-auto">
+                <div className="p-5 pt-0 mt-auto space-y-2">
                   {isCancelled ? (
                     <Button
                       className="w-full rounded-lg h-10 capitalize"
@@ -233,6 +264,25 @@ export default async function CustomerDashboardPage() {
                       {t("photosProcessing")}
                     </Button>
                   )}
+
+                  {status === "completed" &&
+                    (reviewByBookingId.has(booking.id) ? (
+                      <div className="flex items-center justify-center gap-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-400 py-1.5">
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        <span>
+                          {reviewCta.reviewed} (
+                          {reviewByBookingId.get(booking.id)}★)
+                        </span>
+                      </div>
+                    ) : (
+                      <NextLink
+                        href={`/${locale}/review/${encodeURIComponent(booking.id)}`}
+                        className="inline-flex items-center justify-center gap-1.5 w-full rounded-lg h-9 border border-primary/30 text-primary hover:bg-primary/10 text-xs font-medium transition-colors"
+                      >
+                        <Star className="w-3.5 h-3.5" />
+                        <span>{reviewCta.leave}</span>
+                      </NextLink>
+                    ))}
                 </div>
               </Card>
             );

@@ -14,6 +14,7 @@ import {
   Puzzle,
   SearchCheck,
   Settings,
+  Star,
   Ticket,
   TicketPercent,
   Users,
@@ -59,6 +60,7 @@ const navigationGroups = [
     title: "Operations",
     items: [
       { name: "Bookings", href: "/admin/dashboard/bookings", icon: Calendar },
+      { name: "Reviews", href: "/admin/dashboard/reviews", icon: Star },
       { name: "Inbox AI", href: "/admin/dashboard/inbox", icon: Mail },
       {
         name: "Marketing Drip",

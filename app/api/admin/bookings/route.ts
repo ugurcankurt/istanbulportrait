@@ -19,6 +19,7 @@ import {
   sendBookingCancellationEmail,
   sendBookingConfirmation,
   sendBookingRescheduledEmail,
+  sendPackageReviewInviteEmail,
 } from "@/lib/resend";
 import { settingsService } from "@/lib/settings-service";
 
@@ -754,6 +755,44 @@ export async function PATCH(request: NextRequest) {
             "Failed to process payment on completion:",
             paymentError,
           );
+        }
+
+        // Send a neutral verified review invitation email once when a completed booking has an email
+        if (
+          currentBooking.user_email?.includes("@") &&
+          !currentBooking.review_invite_sent_at
+        ) {
+          try {
+            const [settings, { data: packageData }] = await Promise.all([
+              settingsService.getSettings(),
+              supabase
+                .from("packages")
+                .select("title")
+                .eq("slug", currentBooking.package_id)
+                .maybeSingle(),
+            ]);
+            const localeKey = currentBooking.locale || "en";
+            const packageTitle =
+              packageData?.title?.[localeKey] ||
+              packageData?.title?.en ||
+              currentBooking.package_id.replace(/-/g, " ");
+
+            await sendPackageReviewInviteEmail({
+              booking: currentBooking,
+              packageTitle,
+              settings,
+            });
+
+            await supabase
+              .from("bookings")
+              .update({ review_invite_sent_at: new Date().toISOString() })
+              .eq("id", bookingId);
+          } catch (reviewInviteError) {
+            console.error(
+              "Failed to send automatic package review invite:",
+              reviewInviteError,
+            );
+          }
         }
       }
 

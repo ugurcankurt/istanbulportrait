@@ -438,6 +438,14 @@ export default async function proxy(request: NextRequest) {
     response.headers.set("Content-Language", localeSegment);
   }
 
+  // Prevent indexing of customer portal & private verified review submission links
+  if (
+    /^\/(?:en|ru|es|fr|de|ro)\/review(?:\/|$)/i.test(pathname) ||
+    /^\/review(?:\/|$)/i.test(pathname)
+  ) {
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  }
+
   // Refresh Supabase session cookies for customer portal routes (/[locale]/account/**)
   // so long-lived Server Component navigations don't unexpectedly log customers out.
   if (

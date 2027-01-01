@@ -1,5 +1,5 @@
 import { Resend } from "resend";
-import { signBookingToken } from "./booking-token";
+import { signBookingToken, signReviewToken } from "./booking-token";
 import {
   ABANDONED_TRANSLATIONS,
   CANCELLATION_TRANSLATIONS,
@@ -1437,4 +1437,157 @@ export const sendAdminInboundAlertEmail = async (params: {
   } catch (error) {
     console.error("Failed to send admin inbound email alert:", error);
   }
+};
+
+const REVIEW_INVITE_COPY: Record<
+  string,
+  {
+    subject: (pkg: string) => string;
+    heading: string;
+    intro: (name: string, pkg: string) => string;
+    body: string;
+    cta: string;
+    note: string;
+    signoff: string;
+  }
+> = {
+  en: {
+    subject: (pkg) => `How was your ${pkg} in Istanbul?`,
+    heading: "Thank You for Shooting With Us in Istanbul!",
+    intro: (name, pkg) =>
+      `Hi ${name}, thank you for choosing Istanbul Portrait for your <strong>${pkg}</strong>.`,
+    body: "We truly value your honest feedback — it takes less than a minute and helps future travelers choose the right photoshoot experience in Istanbul.",
+    cta: "Share Your Verified Review",
+    note: "This personal link is verified for your completed booking — no login required.",
+    signoff: "Warm regards from Istanbul,",
+  },
+  de: {
+    subject: (pkg) => `Wie hat Ihnen Ihr ${pkg} in Istanbul gefallen?`,
+    heading: "Vielen Dank für Ihr Fotoshooting in Istanbul!",
+    intro: (name, pkg) =>
+      `Hallo ${name}, vielen Dank, dass Sie Istanbul Portrait für Ihr <strong>${pkg}</strong> gewählt haben.`,
+    body: "Ihre ehrliche Bewertung bedeutet uns sehr viel — sie dauert weniger als eine Minute und hilft anderen Reisenden bei der Planung ihres Shootings.",
+    cta: "Verifizierte Bewertung schreiben",
+    note: "Dieser persönliche Link ist für Ihre abgeschlossene Buchung verifiziert — kein Login erforderlich.",
+    signoff: "Herzliche Grüße aus Istanbul,",
+  },
+  fr: {
+    subject: (pkg) => `Comment s'est passée votre séance ${pkg} à Istanbul ?`,
+    heading: "Merci pour votre séance photo à Istanbul !",
+    intro: (name, pkg) =>
+      `Bonjour ${name}, merci d'avoir choisi Istanbul Portrait pour votre <strong>${pkg}</strong>.`,
+    body: "Votre avis sincère est précieux — il ne prend qu'une minute et aide les futurs voyageurs à choisir leur séance photo à Istanbul.",
+    cta: "Laisser un avis vérifié",
+    note: "Ce lien personnel est vérifié pour votre réservation terminée — aucune connexion requise.",
+    signoff: "Chaleureusement depuis Istanbul,",
+  },
+  es: {
+    subject: (pkg) => `¿Qué tal fue tu ${pkg} en Estambul?`,
+    heading: "¡Gracias por tu sesión de fotos en Estambul!",
+    intro: (name, pkg) =>
+      `Hola ${name}, gracias por elegir Istanbul Portrait para tu <strong>${pkg}</strong>.`,
+    body: "Valoramos mucho tu opinión sincera — te tomará menos de un minuto y ayuda a otros viajeros a elegir su sesión de fotos en Estambul.",
+    cta: "Dejar tu reseña verificada",
+    note: "Este enlace personal está verificado para tu reserva completada — no necesitas iniciar sesión.",
+    signoff: "Un cordial saludo desde Estambul,",
+  },
+  ru: {
+    subject: (pkg) => `Как прошла ваша фотосессия «${pkg}» в Стамбуле?`,
+    heading: "Спасибо за фотосессию в Стамбуле!",
+    intro: (name, pkg) =>
+      `Здравствуйте, ${name}! Спасибо, что выбрали Istanbul Portrait для пакета <strong>${pkg}</strong>.`,
+    body: "Мы очень ценим ваш честный отзыв — это займёт меньше минуты и поможет другим путешественникам выбрать идеальную фотосессию в Стамбуле.",
+    cta: "Оставить проверенный отзыв",
+    note: "Эта персональная ссылка привязана к вашему завершённому бронированию — вход в аккаунт не требуется.",
+    signoff: "С тёплыми пожеланиями из Стамбула,",
+  },
+  ro: {
+    subject: (pkg) => `Cum a fost experiența ta ${pkg} în Istanbul?`,
+    heading: "Mulțumim că ai ales o ședință foto cu noi în Istanbul!",
+    intro: (name, pkg) =>
+      `Bună ${name}, îți mulțumim că ai ales Istanbul Portrait pentru <strong>${pkg}</strong>.`,
+    body: "Apreciem sincer părerea ta — durează mai puțin de un minut și îi ajută pe viitorii călători să aleagă ședința foto potrivită în Istanbul.",
+    cta: "Lasă o recenzie verificată",
+    note: "Acest link personal este verificat pentru rezervarea ta finalizată — nu este necesară autentificarea.",
+    signoff: "Cu drag din Istanbul,",
+  },
+};
+
+/**
+ * Sends a neutral, Google-policy-compliant verified review invitation email
+ * to a customer whose photoshoot booking has been completed.
+ */
+export const sendPackageReviewInviteEmail = async (params: {
+  booking: {
+    id: string;
+    user_name: string;
+    user_email: string;
+    package_id: string;
+    booking_date?: string | null;
+    locale?: string | null;
+  };
+  packageTitle: string;
+  settings: SiteSettings;
+}): Promise<{ emailId: string | null; reviewUrl: string }> => {
+  const { booking, packageTitle, settings } = params;
+  const locale =
+    booking.locale && REVIEW_INVITE_COPY[booking.locale]
+      ? booking.locale
+      : "en";
+  const copy = REVIEW_INVITE_COPY[locale] || REVIEW_INVITE_COPY.en;
+
+  const baseUrl = getEmailBaseUrl(settings);
+  const token = signReviewToken(booking.id);
+  const reviewUrl = `${baseUrl}/${locale}/review/${encodeURIComponent(booking.id)}?token=${encodeURIComponent(token)}`;
+
+  const apiKey = settings.resend_api_key || process.env.RESEND_API_KEY;
+  if (!apiKey || apiKey === "demo-resend-key") {
+    return { emailId: null, reviewUrl };
+  }
+
+  const resend = new Resend(apiKey);
+  const colors = getEmailColors(settings);
+  const firstName = (booking.user_name || "there").trim().split(/\s+/)[0];
+  const siteName = settings.site_name || "Istanbul Portrait";
+  const fromEmail = settings.contact_email || "info@istanbulportrait.com";
+
+  const content = `
+    <h2 style="color: ${colors.text}; margin-top: 0; font-size: 24px; line-height: 1.3;">${copy.heading}</h2>
+    <p style="font-size: 16px; line-height: 1.65; color: ${colors.text};">
+      ${copy.intro(escapeEmailHtml(firstName), escapeEmailHtml(packageTitle))}
+    </p>
+    <p style="font-size: 15px; line-height: 1.65; color: ${colors.textMuted};">
+      ${copy.body}
+    </p>
+    <div style="text-align: center; margin: 32px 0;">
+      <a href="${reviewUrl}" style="display: inline-block; background-color: ${colors.primary}; color: #ffffff; padding: 15px 32px; text-decoration: none; border-radius: 999px; font-weight: bold; font-size: 16px;">
+        ★ ${copy.cta}
+      </a>
+    </div>
+    <p style="font-size: 13px; line-height: 1.5; color: ${colors.textMuted}; text-align: center; margin-top: 12px;">
+      ${copy.note}
+    </p>
+    <p style="font-size: 14px; line-height: 1.6; color: ${colors.textMuted}; margin-top: 28px; padding-top: 18px; border-top: 1px solid ${colors.border};">
+      ${copy.signoff}<br/>
+      <strong style="color: ${colors.text};">${escapeEmailHtml(siteName)}</strong>
+    </p>
+  `;
+
+  const subject = copy.subject(packageTitle);
+  const result = await resend.emails.send({
+    from: `${siteName} <${fromEmail}>`,
+    to: [booking.user_email.trim()],
+    replyTo: fromEmail,
+    subject,
+    html: renderEmailLayout(content, subject, locale, settings),
+    headers: {
+      "X-IstanbulPortrait-Auto": "review-invite",
+    },
+  });
+
+  if (result.error) {
+    throw new Error(result.error.message || "Resend failed to send invite");
+  }
+
+  return { emailId: result.data?.id || null, reviewUrl };
 };

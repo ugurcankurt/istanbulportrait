@@ -970,10 +970,18 @@ export function buildServiceSchema({
   const orgName = providerName || "Istanbul Portrait";
   const orgId = `${baseUrl}/#organization`;
 
+  const hasVerifiedPackageReviews =
+    typeof aggregateRating === "number" &&
+    aggregateRating > 0 &&
+    typeof reviewCount === "number" &&
+    reviewCount > 0 &&
+    Array.isArray(reviews) &&
+    reviews.length > 0;
+
   const schema: any = {
     "@context": "https://schema.org",
-    "@type": "Service",
-    ...(sku ? { identifier: sku } : {}),
+    "@type": hasVerifiedPackageReviews ? ["Product", "Service"] : "Service",
+    ...(sku ? { sku, identifier: sku } : {}),
     serviceType,
     brand: {
       "@type": "Brand",
@@ -1037,11 +1045,48 @@ export function buildServiceSchema({
     schema.offers.priceSpecification = specs;
   }
 
-  // Note: Site-wide Google reviews are intentionally omitted from per-package Service schema
-  // to comply with Google's review snippet guidelines (avoiding duplicated site-wide reviews per offer).
-  void aggregateRating;
-  void reviewCount;
-  void reviews;
+  // Emit verified first-party per-package AggregateRating & Review markup for Google Product Rich Results.
+  // Callers must pass ONLY first-party reviews collected specifically for this package (never site-wide Google reviews).
+  if (hasVerifiedPackageReviews && reviews) {
+    schema.aggregateRating = {
+      "@type": "AggregateRating",
+      ratingValue: Number(aggregateRating.toFixed(1)),
+      reviewCount,
+      bestRating: 5,
+      worstRating: 1,
+    };
+
+    const validReviews = reviews
+      .filter((r) => r?.author?.name && Number(r?.rating) >= 1)
+      .slice(0, 10)
+      .map((r) => {
+        const cleanedBody = cleanReviewText(r.text, 500, locale);
+        const parsedDate = r.date ? new Date(r.date) : null;
+        const isoDate =
+          parsedDate && !Number.isNaN(parsedDate.getTime())
+            ? parsedDate.toISOString().split("T")[0]
+            : undefined;
+        return {
+          "@type": "Review",
+          author: {
+            "@type": "Person",
+            name: r.author.name,
+          },
+          ...(isoDate ? { datePublished: isoDate } : {}),
+          reviewRating: {
+            "@type": "Rating",
+            ratingValue: Math.min(5, Math.max(1, Math.round(Number(r.rating)))),
+            bestRating: 5,
+            worstRating: 1,
+          },
+          ...(cleanedBody ? { reviewBody: cleanedBody } : {}),
+        };
+      });
+
+    if (validReviews.length > 0) {
+      schema.review = validReviews;
+    }
+  }
 
   return schema;
 }
