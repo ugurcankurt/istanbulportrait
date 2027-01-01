@@ -3,7 +3,7 @@
     "message": "Sichere Zahlung"
   },
   "nav": {
-    "home": "Zuhause",
+    "home": "Startseite",
     "selectLanguage": "Wählen Sie Sprache aus",
     "selectLanguageDescription": "Wählen Sie Ihre bevorzugte Sprache, um Istanbul Portrait zu erkunden.",
     "packages": "Pakete",
@@ -389,7 +389,7 @@
     "unknown_error": "Unbekannter Fehler"
   },
   "breadcrumb": {
-    "home": "Zuhause",
+    "home": "Startseite",
     "privacy": "Datenschutzrichtlinie",
     "about": "Über",
     "packages": "Pakete",

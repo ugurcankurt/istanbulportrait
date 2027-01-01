@@ -138,9 +138,9 @@ export default async function AccountLayout({
         </aside>
 
         {/* Main Content */}
-        <main className="flex-1 overflow-auto">
+        <div className="flex-1 overflow-auto">
           <div className="p-4 md:p-8 lg:p-12 max-w-6xl mx-auto">{children}</div>
-        </main>
+        </div>
       </div>
     </div>
   );

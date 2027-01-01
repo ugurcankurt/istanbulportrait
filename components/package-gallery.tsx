@@ -519,6 +519,7 @@ export function PackageGallery({
                 }}
                 sizes="(max-width: 1024px) 50vw, (max-width: 1536px) 50vw, 800px"
                 preload
+                fetchPriority="high"
               />
             </button>
           )}

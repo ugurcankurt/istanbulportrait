@@ -83,6 +83,7 @@ export async function HeroSection({
             fill
             className="object-cover object-[center_58%] sm:object-[center_62%]"
             preload
+            fetchPriority="high"
             quality={60}
             sizes="100vw"
             placeholder="blur"

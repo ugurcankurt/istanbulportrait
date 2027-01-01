@@ -71,8 +71,12 @@ export async function GET() {
     lines.push(`## ${title}`);
     lines.push("");
     if (discounted.isDiscounted) {
+      const displayDiscountPct =
+        discounted.discountPercentage <= 1
+          ? Math.round(discounted.discountPercentage * 100)
+          : Math.round(discounted.discountPercentage);
       lines.push(
-        `- Price: €${effectivePrice} ${unit} (regular €${pkg.price}, ${discounted.discountPercentage}% off)`,
+        `- Price: €${effectivePrice} ${unit} (regular €${pkg.price}, ${displayDiscountPct}% off)`,
       );
     } else {
       lines.push(`- Price: €${pkg.price} ${unit}`);

@@ -189,10 +189,13 @@ const GUIDE_COPY: Record<
 export function TravelGuideLeadMagnet({
   contextSlug,
   className = "",
+  headingLevel = "h3",
 }: {
   contextSlug?: string;
   className?: string;
+  headingLevel?: "h2" | "h3";
 }) {
+  const HeadingTag = headingLevel;
   const locale = useLocale();
   const copy = GUIDE_COPY[locale] || GUIDE_COPY.en;
 
@@ -284,9 +287,9 @@ export function TravelGuideLeadMagnet({
             <div className="w-12 h-12 rounded-full bg-primary/15 flex items-center justify-center">
               <CheckCircle2 className="w-6 h-6 text-primary" />
             </div>
-            <h3 className="text-xl font-serif font-normal text-foreground">
+            <HeadingTag className="text-xl font-serif font-normal text-foreground">
               {wasDateUpdated ? copy.dateUpdatedTitle : copy.successTitle}
-            </h3>
+            </HeadingTag>
             <p className="text-sm text-muted-foreground max-w-md">
               {wasDateUpdated ? copy.dateUpdatedDesc : copy.successDesc}
             </p>
@@ -302,9 +305,9 @@ export function TravelGuideLeadMagnet({
                 )}
                 <span>{copy.badge}</span>
               </p>
-              <h3 className="text-2xl font-serif font-normal text-foreground tracking-tight">
+              <HeadingTag className="text-2xl font-serif font-normal text-foreground tracking-tight">
                 {isSetDateMode ? copy.setDateTitle : copy.title}
-              </h3>
+              </HeadingTag>
               <p className="text-sm sm:text-base text-muted-foreground leading-relaxed max-w-2xl">
                 {isSetDateMode ? copy.setDateSubtitle : copy.subtitle}
               </p>

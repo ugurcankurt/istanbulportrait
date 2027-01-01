@@ -36,7 +36,7 @@ export function FAQSection({ header, dynamicFaqs }: FAQSectionProps) {
                   <span className="flex items-baseline gap-3 text-left">
                     <span
                       aria-hidden="true"
-                      className="text-xs font-medium text-muted-foreground/70 tabular-nums shrink-0"
+                      className="text-xs font-medium text-muted-foreground tabular-nums shrink-0"
                     >
                       {String(idx + 1).padStart(2, "0")}
                     </span>

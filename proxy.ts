@@ -408,7 +408,8 @@ export default async function proxy(request: NextRequest) {
         subPath === "/about" ||
         subPath === "/contact" ||
         subPath === "/privacy" ||
-        subPath === "/checkout"
+        subPath === "/checkout" ||
+        subPath === "/istanbul-photo-guide"
       ) {
         return `/en${normalizedPath}`;
       }

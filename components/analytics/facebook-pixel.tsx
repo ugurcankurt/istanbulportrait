@@ -179,7 +179,7 @@ function FacebookPixelInner({ pixelId }: { pixelId?: string | null }) {
     <Script
       id="facebook-pixel"
       src="https://connect.facebook.net/en_US/fbevents.js"
-      strategy="afterInteractive"
+      strategy="lazyOnload"
       onReady={() => {
         syncConsent();
         if (pixelId && ensureFbqStub() && !window._fbqInitialized) {

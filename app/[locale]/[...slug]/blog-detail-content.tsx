@@ -8,13 +8,13 @@ import rehypeRaw from "rehype-raw";
 import rehypeSlug from "rehype-slug";
 import remarkGfm from "remark-gfm";
 import { BlogAuthor } from "@/components/blog-author";
-import { TravelGuideLeadMagnet } from "@/components/travel-guide-lead-magnet";
 import { BlogCard } from "@/components/blog-card";
 import { BlogSummary } from "@/components/blog-summary";
 import { BreadcrumbNav } from "@/components/breadcrumb-nav";
 import { PackagesSection } from "@/components/packages-section";
 import { SchemaInjector } from "@/components/schema-injector";
 import { TableOfContents } from "@/components/table-of-contents";
+import { TravelGuideLeadMagnet } from "@/components/travel-guide-lead-magnet";
 import {
   getBlogPostBySlug,
   getPublishedBlogPosts,
@@ -36,6 +36,7 @@ import {
   buildArticleSchema,
   generateSeoDescription,
   getBaseUrl,
+  isIndexableBlogTranslation,
   normalizeSchemaUrl,
   normalizeSocialUrl,
   toStorageProxyPath,
@@ -86,7 +87,7 @@ export async function BlogDetailPageContent({
   ] = await Promise.all([
     getPublishedBlogPosts({
       page: 1,
-      limit: 4,
+      limit: 10,
       locale: locale as Locale,
       sort_by: "published_at",
       sort_order: "desc",
@@ -98,7 +99,11 @@ export async function BlogDetailPageContent({
     getTranslations({ locale, namespace: "packages" }),
   ]);
   const relatedPosts = allRecentPosts
-    .filter((p) => p.id !== post.id)
+    .filter(
+      (p) =>
+        p.id !== post.id &&
+        isIndexableBlogTranslation(locale, p.translation?.content),
+    )
     .slice(0, 3);
   const packagesParentSegment =
     pagesContentService.getCorePageSegment(
@@ -182,12 +187,7 @@ export async function BlogDetailPageContent({
 
       <BreadcrumbNav
         customLastLabel={post.translation.title}
-        customParentLabel={
-          blogPage?.content?.nav_title?.[locale] ||
-          blogPage?.title?.[locale] ||
-          blogPage?.title?.en ||
-          undefined
-        }
+        customParentLabel={blogPage?.content?.nav_title?.[locale] || undefined}
         customParentHref={`/${locale}/${canonicalParentSlug}`}
         baseUrl={baseUrl}
       />
@@ -235,6 +235,7 @@ export async function BlogDetailPageContent({
                   alt={post.translation.title}
                   fill
                   preload
+                  fetchPriority="high"
                   className="object-cover object-[center_28%]"
                   sizes="(max-width: 1280px) 100vw, 1280px"
                 />

@@ -6,7 +6,10 @@
 import { unstable_cache } from "next/cache";
 import { cache } from "react";
 import { routing } from "@/i18n/routing";
-import { toStorageProxyPath } from "@/lib/seo-utils";
+import {
+  isIndexableBlogTranslation,
+  toStorageProxyPath,
+} from "@/lib/seo-utils";
 import { generateSlugFromTitle } from "@/lib/slug-generator";
 import { supabaseAdmin } from "@/lib/supabase";
 import type {
@@ -641,7 +644,9 @@ export const getPublishedBlogPostCountsByLocale = cache(
 
         let query = supabaseAdmin
           .from("blog_post_translations")
-          .select("locale, post:blog_posts!inner(status, published_at)")
+          .select(
+            "locale, content, post:blog_posts!inner(status, published_at)",
+          )
           .eq("post.status", "published")
           .not("post.published_at", "is", null)
           .limit(5000);
@@ -654,8 +659,15 @@ export const getPublishedBlogPostCountsByLocale = cache(
         if (error || !data) return counts;
 
         const activeLocales = new Set<string>(routing.locales);
-        for (const row of data as Array<{ locale?: string }>) {
-          if (row.locale && activeLocales.has(row.locale)) {
+        for (const row of data as Array<{
+          locale?: string;
+          content?: string | null;
+        }>) {
+          if (
+            row.locale &&
+            activeLocales.has(row.locale) &&
+            isIndexableBlogTranslation(row.locale, row.content)
+          ) {
             counts[row.locale] = (counts[row.locale] || 0) + 1;
           }
         }

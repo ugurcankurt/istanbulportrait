@@ -9,13 +9,25 @@ import {
 import type { Metadata } from "next";
 import NextLink from "next/link";
 import { setRequestLocale } from "next-intl/server";
+import { BreadcrumbNav } from "@/components/breadcrumb-nav";
+import { SchemaInjector } from "@/components/schema-injector";
 import { TravelGuideLeadMagnet } from "@/components/travel-guide-lead-magnet";
 import { routing } from "@/i18n/routing";
 import { CORE_PAGE_LOCALIZED_SLUGS } from "@/lib/core-page-slugs";
-import { getEmailBaseUrl } from "@/lib/resend";
+import { pagesContentService } from "@/lib/pages-content-service";
+import { reviewsService } from "@/lib/reviews-service";
+import {
+  buildWebPageSchema,
+  constructOpenGraph,
+  getBaseUrl,
+  optimizeSeoImage,
+} from "@/lib/seo-utils";
 import { settingsService } from "@/lib/settings-service";
 
 export const revalidate = 3600;
+
+const IS_INDEXABLE_ENV =
+  !process.env.VERCEL_ENV || process.env.VERCEL_ENV === "production";
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -38,15 +50,15 @@ interface GuidePageCopy {
 
 const PAGE_COPY: Record<string, GuidePageCopy> = {
   en: {
-    metaTitle: "Free Istanbul Photo Spots & Sunrise Guide | Istanbul Portrait",
+    metaTitle: "Free Istanbul Sunrise & Photo Guide | Istanbul Portrait",
     metaDesc:
-      "Planning a trip to Istanbul? Get our local photographers' Top 5 crowd-free sunrise spots, golden-hour timing schedule, and an exclusive photoshoot discount code.",
+      "Planning an Istanbul trip? Get our local photographers' Top 5 crowd-free sunrise spots, golden-hour times, and an exclusive photoshoot discount code.",
     eyebrow: "Local Istanbul Photographers' Insider Guide",
     h1: "The Crowd-Free Istanbul Sunrise & Photo Spots Guide",
     subtitle:
       "Enter your email and planned arrival date to unlock our photographers' exact timing windows for Sultanahmet, Rooftop Terraces, Galata, Balat, and Ortaköy — plus an exclusive discount code.",
     trustItems: [
-      "5.0★ Rated Local Istanbul Photographers",
+      "Top-Rated Local Istanbul Photographers",
       "Exact Sunrise & Golden-Hour Light Windows",
       "Instant Exclusive Photoshoot Promo Code",
     ],
@@ -94,7 +106,7 @@ const PAGE_COPY: Record<string, GuidePageCopy> = {
     subtitle:
       "Укажите e-mail и дату прилёта, чтобы мгновенно получить точное расписание света для Султанахмета, крыш, Галаты, Балата и Ортакёй — плюс эксклюзивный промокод.",
     trustItems: [
-      "Рейтинг 5.0★ от путешественников",
+      "Высокий рейтинг в Google от путешественников",
       "Точные часы рассвета и золотого часа",
       "Мгновенный промокод на фотосессию",
     ],
@@ -133,7 +145,7 @@ const PAGE_COPY: Record<string, GuidePageCopy> = {
     bookNowCta: "Смотреть пакеты фотосессии",
   },
   de: {
-    metaTitle: "Kostenloser Istanbul Fotospot- & Sonnenaufgangs-Guide",
+    metaTitle: "Istanbul Fotospot- & Sunrise-Guide | Istanbul Portrait",
     metaDesc:
       "Reise nach Istanbul geplant? Sichern Sie sich unseren Top-5-Fotospot-Guide ohne Menschenmassen plus exklusiven Rabattcode für Ihr Shooting.",
     eyebrow: "Insider-Guide lokaler Istanbul-Fotografen",
@@ -141,7 +153,7 @@ const PAGE_COPY: Record<string, GuidePageCopy> = {
     subtitle:
       "Tragen Sie Ihre E-Mail und Ihr Ankunftsdatum ein und erhalten Sie unsere besten Lichtzeiten für Sultanahmet, Dachterrassen, Galata, Balat & Ortaköy — inkl. Rabattcode.",
     trustItems: [
-      "5,0★ bewertete Fotografen vor Ort",
+      "Top-bewertete Fotografen vor Ort",
       "Perfekte Sonnenaufgangs- & Golden-Hour-Zeiten",
       "Sofortiger Rabattcode für Ihr Shooting",
     ],
@@ -188,7 +200,7 @@ const PAGE_COPY: Record<string, GuidePageCopy> = {
     subtitle:
       "Indiquez votre e-mail et votre date d'arrivée pour recevoir nos horaires exacts de lumière dorée à Sultanahmet, sur les rooftops, à Galata, Balat et Ortaköy — avec un code promo.",
     trustItems: [
-      "Photographes locaux notés 5,0★",
+      "Photographes locaux très bien notés sur Google",
       "Horaires exacts du lever et coucher du soleil",
       "Code promo exclusif envoyé immédiatement",
     ],
@@ -236,7 +248,7 @@ const PAGE_COPY: Record<string, GuidePageCopy> = {
     subtitle:
       "Introduce tu correo y fecha de llegada para recibir los horarios exactos de luz dorada en Sultanahmet, terrazas, Gálata, Balat y Ortaköy — más un descuento exclusivo.",
     trustItems: [
-      "Fotógrafos locales valorados con 5.0★",
+      "Fotógrafos locales mejor valorados en Google",
       "Horarios exactos de amanecer y atardecer",
       "Código de descuento exclusivo al instante",
     ],
@@ -283,7 +295,7 @@ const PAGE_COPY: Record<string, GuidePageCopy> = {
     subtitle:
       "Introdu e-mailul și data estimată a sosirii pentru a primi orele exacte de lumină aurie pentru Sultanahmet, terase, Galata, Balat și Ortaköy — plus un cod de reducere.",
     trustItems: [
-      "Fotografi locali evaluați cu 5.0★",
+      "Fotografi locali de top pe Google",
       "Intervale exacte de răsărit și golden hour",
       "Cod promoțional exclusiv livrat instant",
     ],
@@ -330,8 +342,14 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const copy = PAGE_COPY[locale] || PAGE_COPY.en;
-  const settings = await settingsService.getSettings();
-  const baseUrl = getEmailBaseUrl(settings);
+  const [settings, heroPage] = await Promise.all([
+    settingsService.getSettings(),
+    pagesContentService.getPageBySlug("home-hero"),
+  ]);
+  const baseUrl = getBaseUrl(settings.app_base_url);
+  const siteName = settings.site_name || "Istanbul Portrait";
+  const canonicalUrl = `${baseUrl}/${locale}/istanbul-photo-guide`;
+  const ogImage = heroPage?.cover_image || settings.default_og_image_url || "";
 
   const languages: Record<string, string> = {};
   for (const loc of routing.locales) {
@@ -340,17 +358,37 @@ export async function generateMetadata({
   languages["x-default"] = `${baseUrl}/en/istanbul-photo-guide`;
 
   return {
-    title: copy.metaTitle,
+    title: { absolute: copy.metaTitle },
     description: copy.metaDesc,
+    robots: IS_INDEXABLE_ENV
+      ? {
+          index: true,
+          follow: true,
+          "max-video-preview": -1,
+          "max-image-preview": "large",
+          "max-snippet": -1,
+        }
+      : {
+          index: false,
+          follow: false,
+        },
     alternates: {
-      canonical: `${baseUrl}/${locale}/istanbul-photo-guide`,
+      canonical: canonicalUrl,
       languages,
     },
-    openGraph: {
+    openGraph: constructOpenGraph(
+      copy.metaTitle,
+      copy.metaDesc,
+      ogImage,
+      siteName,
+      locale,
+      { url: canonicalUrl },
+    ),
+    twitter: {
+      card: "summary_large_image",
       title: copy.metaTitle,
       description: copy.metaDesc,
-      url: `${baseUrl}/${locale}/istanbul-photo-guide`,
-      type: "website",
+      ...(ogImage ? { images: [optimizeSeoImage(ogImage, 1200)] } : {}),
     },
   };
 }
@@ -363,11 +401,30 @@ export default async function IstanbulPhotoGuidePage({
   const { locale } = await params;
   setRequestLocale(locale);
 
+  const [settings, aggregateRating] = await Promise.all([
+    settingsService.getSettings(),
+    reviewsService.getAggregateRating(),
+  ]);
+  const baseUrl = getBaseUrl(settings.app_base_url);
   const copy = PAGE_COPY[locale] || PAGE_COPY.en;
   const pkgSegment = CORE_PAGE_LOCALIZED_SLUGS.packages?.[locale] || "packages";
+  const ratingLabel =
+    aggregateRating && aggregateRating.count > 0
+      ? `${aggregateRating.average.toFixed(1)}★ (${aggregateRating.count} Google Reviews)`
+      : copy.trustItems[0];
+
+  const webPageSchema = buildWebPageSchema({
+    name: copy.h1,
+    description: copy.metaDesc,
+    url: `${baseUrl}/${locale}/istanbul-photo-guide`,
+    inLanguage: locale,
+  });
 
   return (
-    <main className="min-h-[80dvh] bg-background">
+    <div className="min-h-[80dvh] bg-background">
+      <SchemaInjector schema={webPageSchema} />
+      <BreadcrumbNav customLastLabel={copy.h1} baseUrl={baseUrl} />
+
       {/* Above-the-Fold Ad Conversion Hero */}
       <section className="relative py-14 sm:py-20 border-b border-border/50 bg-gradient-to-b from-primary/5 via-background to-background">
         <div className="container mx-auto px-4 sm:px-6 max-w-4xl space-y-8">
@@ -386,7 +443,7 @@ export default async function IstanbulPhotoGuidePage({
             <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 pt-2 text-xs sm:text-sm text-muted-foreground">
               <span className="inline-flex items-center gap-1.5">
                 <Star className="w-4 h-4 text-primary" aria-hidden="true" />
-                {copy.trustItems[0]}
+                {ratingLabel}
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <Clock className="w-4 h-4 text-primary" aria-hidden="true" />
@@ -403,7 +460,10 @@ export default async function IstanbulPhotoGuidePage({
           </div>
 
           {/* Primary Lead Capture Form (feeds System 1 Travel-Date Drip) */}
-          <TravelGuideLeadMagnet contextSlug={`ad-landing:${locale}`} />
+          <TravelGuideLeadMagnet
+            contextSlug={`ad-landing:${locale}`}
+            headingLevel="h2"
+          />
         </div>
       </section>
 
@@ -463,6 +523,6 @@ export default async function IstanbulPhotoGuidePage({
           </div>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

@@ -221,28 +221,21 @@ export function BreadcrumbNav(props: BreadcrumbNavProps) {
         // First try to find translation key from path mapping
         const translationKey = pathToKeyMapping[segment];
 
-        if (translationKey) {
-          // Use the mapped translation key (format it)
-          try {
-            label = t(translationKey as any);
-          } catch {
-            label = formatSegment(translationKey);
-          }
+        if (isLast && props.customLastLabel) {
+          label = props.customLastLabel;
+        } else if (isParent && props.customParentLabel) {
+          label = props.customParentLabel;
+        } else if (translationKey && t.has(translationKey as any)) {
+          label = t(translationKey as any);
+        } else if (translationKey) {
+          label = formatSegment(translationKey);
         } else {
           // Fallback to formatted segment
           label = formatSegment(segment);
         }
 
-        if (isParent && props.customParentLabel) {
-          label = props.customParentLabel;
-        }
         if (isParent && props.customParentHref) {
           itemHref = props.customParentHref;
-        }
-
-        // If this is the last segment and a custom label is provided, overwrite it
-        if (isLast && props.customLastLabel) {
-          label = props.customLastLabel;
         }
 
         items.push({

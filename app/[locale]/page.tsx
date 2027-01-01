@@ -43,6 +43,7 @@ import {
 } from "@/lib/public-cache";
 import { reviewsService } from "@/lib/reviews-service";
 import {
+  buildFAQSchema,
   buildImageGallerySchema,
   buildLocalBusinessSchema,
   constructOpenGraph,
@@ -50,6 +51,7 @@ import {
   formatPageTitle,
   generateSeoDescription,
   getBaseUrl,
+  isIndexableBlogTranslation,
   optimizeSeoImage,
   resolveSchemaImage,
   toHreflangCode,
@@ -175,7 +177,7 @@ export default async function HomePage({
     getLocationsData(),
     getPublishedBlogPosts({
       page: 1,
-      limit: 3,
+      limit: 10,
       locale: locale as Locale,
       sort_by: "published_at",
       sort_order: "desc",
@@ -185,7 +187,9 @@ export default async function HomePage({
     pagesContentService.getAllPages(),
   ]);
 
-  const recentBlogPosts = recentBlogResult?.posts || [];
+  const recentBlogPosts = (recentBlogResult?.posts || [])
+    .filter((p) => isIndexableBlogTranslation(locale, p.translation?.content))
+    .slice(0, 3);
 
   const pageMap = new Map(allPages.map((p) => [p.slug, p]));
 
@@ -343,11 +347,16 @@ export default async function HomePage({
 
   const dynamicFaqs = getDynamicFaqs();
 
-  // Compute active discount percentage once for consistent LocalBusiness priceRange & OfferCatalog pricing
+  // Keep homepage packages 100% semantically focused on Istanbul (non-Istanbul destinations like Cappadocia remain on /packages)
+  const istanbulPackages = (activePackages || []).filter(
+    (pkg) => !pkg.slug.toLowerCase().includes("cappadocia"),
+  );
+
+  // Compute active discount percentage and priceRange from Istanbul packages so LocalBusiness priceRange matches hasOfferCatalog
   let activeDiscountPct = 0;
   let priceRangeStr: string | undefined;
-  if (activePackages && activePackages.length > 0) {
-    const discountedResults = activePackages.map((p) =>
+  if (istanbulPackages.length > 0) {
+    const discountedResults = istanbulPackages.map((p) =>
       calculateDiscountedPrice(p.price, activeDiscounts),
     );
     activeDiscountPct = discountedResults.reduce(
@@ -355,7 +364,7 @@ export default async function HomePage({
       0,
     );
     const prices = discountedResults
-      .map((r, idx) => r?.price || activePackages[idx].price)
+      .map((r, idx) => Math.round(r?.price || istanbulPackages[idx].price))
       .filter((p) => !Number.isNaN(p) && p > 0);
     if (prices.length > 0) {
       const minPrice = Math.min(...prices);
@@ -363,11 +372,6 @@ export default async function HomePage({
       priceRangeStr = `€${minPrice} - €${maxPrice}`;
     }
   }
-
-  // Keep homepage packages 100% semantically focused on Istanbul (non-Istanbul destinations like Cappadocia remain on /packages)
-  const istanbulPackages = (activePackages || []).filter(
-    (pkg) => !pkg.slug.toLowerCase().includes("cappadocia"),
-  );
 
   // Slim package props passed to Client Component (keep only current locale + en fallback, drop heavy gallery_images/description/metadata)
   const slimPackages = istanbulPackages.map((pkg) => ({
@@ -448,8 +452,12 @@ export default async function HomePage({
   const latestModifiedIso =
     homePage?.updated_at || homePage?.created_at || "2026-01-01T00:00:00.000Z";
 
+  const homeFaqSchema =
+    dynamicFaqs && dynamicFaqs.length > 0 ? buildFAQSchema(dynamicFaqs) : null;
+
   return (
     <>
+      {homeFaqSchema && <SchemaInjector schema={homeFaqSchema} />}
       <SchemaInjector
         schema={{
           "@context": "https://schema.org",

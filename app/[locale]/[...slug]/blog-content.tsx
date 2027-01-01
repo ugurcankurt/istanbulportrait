@@ -14,6 +14,7 @@ import {
   enrichSeoDescription,
   generateSeoDescription,
   getBaseUrl,
+  isIndexableBlogTranslation,
   normalizeSchemaUrl,
 } from "@/lib/seo-utils";
 import { settingsService } from "@/lib/settings-service";
@@ -41,13 +42,18 @@ export async function BlogPageContent({
   const baseUrl = getBaseUrl(settings.app_base_url);
   const canonicalPath = `/${locale}/${parentSegment}`;
 
-  const { posts, pagination } = await getPublishedBlogPosts({
+  const { posts: rawPosts, pagination } = await getPublishedBlogPosts({
     page,
     limit: 100,
     locale,
     sort_by: "published_at",
     sort_order: "desc",
   });
+
+  // Only list indexable translations so non-EN blog hubs do not pass internal link equity to noindex thin stubs
+  const posts = rawPosts.filter((post) =>
+    isIndexableBlogTranslation(locale, post.translation?.content),
+  );
 
   if (page > 1 && page > Math.max(1, pagination.totalPages)) {
     notFound();

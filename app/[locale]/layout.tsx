@@ -391,7 +391,16 @@ export default async function LocaleLayout({
                       href="#main-content"
                       className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-primary-foreground focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-ring"
                     >
-                      Skip to main content
+                      {(
+                        {
+                          en: "Skip to main content",
+                          de: "Zum Hauptinhalt springen",
+                          fr: "Aller au contenu principal",
+                          es: "Saltar al contenido principal",
+                          ru: "Перейти к основному содержанию",
+                          ro: "Sari la conținutul principal",
+                        } as Record<string, string>
+                      )[locale] || "Skip to main content"}
                     </a>
                     {/* Critical Analytics — mounted before <main> so their useEffect hooks (cookies, PageView) execute before child page effects (ViewContent, Purchase) */}
                     <GclidTracker />

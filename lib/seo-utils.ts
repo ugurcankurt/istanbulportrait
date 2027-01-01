@@ -294,7 +294,7 @@ export function formatPageTitle(
  */
 export function generateSeoDescription(
   content: string | null | undefined,
-  maxLength = 155,
+  maxLength = 160,
   _locale?: string,
 ): string | null {
   if (!content) return null;
@@ -327,6 +327,11 @@ export function generateSeoDescription(
 
   while ((match = sentenceTerminators.exec(truncated)) !== null) {
     if (match.index >= minSentencePos) {
+      // Avoid breaking on common abbreviations like "vs." or "e.g."
+      const before = truncated.slice(Math.max(0, match.index - 4), match.index);
+      if (match[0] === "." && /(?:^|\s)(?:vs|eg|ie|etc|st|dr)$/i.test(before)) {
+        continue;
+      }
       lastSentenceEnd = match.index + 1;
     }
   }
@@ -355,7 +360,7 @@ export function enrichSeoDescription(
   _siteName: string = "Istanbul Portrait",
 ): string {
   // Cyrillic characters render slightly wider in Google SERP (~920px cap)
-  const maxChars = locale === "ru" ? 145 : 155;
+  const maxChars = locale === "ru" ? 145 : 160;
   const cleaned = generateSeoDescription(rawDesc, maxChars, locale);
 
   if (cleaned && cleaned.length >= 75) {
@@ -784,7 +789,7 @@ export function buildLocalBusinessSchema(
             : 0;
         const effectivePrice =
           discountFraction > 0 && typeof pkg.price === "number"
-            ? Number((pkg.price * (1 - discountFraction)).toFixed(2))
+            ? Math.round(pkg.price * (1 - discountFraction))
             : pkg.price;
 
         return {
@@ -806,18 +811,7 @@ export function buildLocalBusinessSchema(
               "@id": orgId,
               name: orgName,
             },
-            ...(pkgImageUrl
-              ? {
-                  image: buildImageObjectSchema({
-                    url: pkgImageUrl,
-                    caption: pkgTitle,
-                    locale: locale || "en",
-                    baseUrl,
-                    creditText: orgName,
-                    creatorName: settings.founder_name || "Uğur Cankurt",
-                  }),
-                }
-              : {}),
+            ...(pkgImageUrl ? { image: pkgImageUrl } : {}),
           },
         };
       }),
@@ -965,9 +959,7 @@ export function buildServiceSchema({
   const discountFraction =
     rawDiscountPct > 1 ? rawDiscountPct / 100 : rawDiscountPct;
   const finalPrice =
-    discountFraction > 0
-      ? Number((price * (1 - discountFraction)).toFixed(2))
-      : price;
+    discountFraction > 0 ? Math.round(price * (1 - discountFraction)) : price;
 
   const rawImages = Array.isArray(image) ? image : [image];
   const schemaImages = Array.from(

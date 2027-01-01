@@ -266,6 +266,7 @@ export function NewsletterSection() {
                   <div className="flex items-start justify-center gap-2.5 pt-1">
                     <Checkbox
                       id="newsletter-consent"
+                      name="marketingConsent"
                       checked={marketingConsent}
                       onCheckedChange={(checked) =>
                         setMarketingConsent(Boolean(checked))

@@ -159,7 +159,7 @@ export async function PackageDetailPageContent({
               question:
                 "Do I need to bring my own flying dress, and what sizes fit?",
               answer:
-                "No—your satin flying dress is included at our private Süleymaniye studio with multiple jewel-tone colors (crimson, royal blue, emerald, gold, black, and white). Our convertible wrap-waist designs comfortably fit XS through XXL, and an assistant handles every dress toss for wind-blown movement.",
+                "No—your satin flying dress is included at our private Süleymaniye studio with multiple jewel-tone colors (crimson, royal blue, emerald, gold, black, and white). Our convertible wrap-waist designs comfortably fit XS through 3XL, and an assistant handles every dress toss for wind-blown movement.",
             },
             {
               question:

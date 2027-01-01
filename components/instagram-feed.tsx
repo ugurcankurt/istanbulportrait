@@ -165,7 +165,7 @@ export function InstagramFeed({ header, instagramUrl }: InstagramFeedProps) {
                       muted
                       loop
                       playsInline
-                      preload="auto"
+                      preload="metadata"
                       onCanPlay={(e) => {
                         const v = e.currentTarget;
                         v.muted = true;

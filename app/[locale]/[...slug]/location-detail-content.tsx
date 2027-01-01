@@ -13,8 +13,8 @@ import { getTranslations } from "next-intl/server";
 import { BreadcrumbNav } from "@/components/breadcrumb-nav";
 import { LocationCard } from "@/components/location-card";
 import { PackagesSection } from "@/components/packages-section";
-import { TravelGuideLeadMagnet } from "@/components/travel-guide-lead-magnet";
 import { SchemaInjector } from "@/components/schema-injector";
+import { TravelGuideLeadMagnet } from "@/components/travel-guide-lead-magnet";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -399,7 +399,20 @@ export async function LocationDetailPageContent({
         ...locationSpecificFaqsEn,
         {
           question: `How much time should we spend shooting at ${dynamicTitle}?`,
-          answer: `Plan 30 to 45 minutes at ${dynamicTitle} for varied perspectives, or combine it with a neighboring district in a 1.5-hour route. ${photographyTips.length > 0 ? `Key highlights we cover include ${photographyTips.slice(0, 3).join(", ").toLowerCase()}.` : ""}`,
+          answer: `Plan 30 to 45 minutes at ${dynamicTitle} for varied perspectives, or combine it with a neighboring district in a 1.5-hour route.${
+            photographyTips.length > 0
+              ? ` Key highlights we cover include ${photographyTips
+                  .slice(0, 3)
+                  .map((tip) =>
+                    tip
+                      .split(":")[0]
+                      .replace(/[.!?]+$/, "")
+                      .trim(),
+                  )
+                  .filter(Boolean)
+                  .join(", ")}.`
+              : ""
+          }`,
         },
         {
           question: `How quickly do we get our edited photos from ${dynamicTitle}?`,
@@ -529,10 +542,7 @@ export async function LocationDetailPageContent({
       <BreadcrumbNav
         customLastLabel={dynamicTitle}
         customParentLabel={
-          locationsPage?.content?.nav_title?.[locale] ||
-          locationsPage?.title?.[locale] ||
-          locationsPage?.title?.en ||
-          undefined
+          locationsPage?.content?.nav_title?.[locale] || undefined
         }
         customParentHref={`/${locale}/${parentSegment}`}
         baseUrl={baseUrl}
@@ -546,6 +556,7 @@ export async function LocationDetailPageContent({
             alt={`${dynamicTitle} — ${heroAltSuffix}`}
             fill
             preload
+            fetchPriority="high"
             className="object-cover object-center"
             sizes="100vw"
           />

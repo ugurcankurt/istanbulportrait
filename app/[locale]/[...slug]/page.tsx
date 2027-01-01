@@ -199,7 +199,7 @@ export async function generateMetadata(props: {
       const currentLocaleTotal = blogCountsByLocale[params.locale] || 0;
       const totalPagesForLocale = Math.max(
         1,
-        Math.ceil(currentLocaleTotal / 24),
+        Math.ceil(currentLocaleTotal / 100),
       );
       if (isPaginatedBlog && pageNum > totalPagesForLocale) {
         notFound();
@@ -264,7 +264,7 @@ export async function generateMetadata(props: {
             ...getAlternates((loc) => {
               if (blogCountsByLocale) {
                 const locCount = blogCountsByLocale[loc] || 0;
-                if (locCount === 0 || Math.ceil(locCount / 24) < pageNum) {
+                if (locCount === 0 || Math.ceil(locCount / 100) < pageNum) {
                   return null;
                 }
               }
@@ -359,7 +359,7 @@ export async function generateMetadata(props: {
     const { getPublishedBlogPosts } = await import("@/lib/blog/blog-service");
     const { pagination } = await getPublishedBlogPosts({
       page: pageNum,
-      limit: 24,
+      limit: 100,
       // biome-ignore lint/suspicious/noExplicitAny: Dynamic data
       locale: params.locale as any,
       category_id: categoryId,
@@ -373,15 +373,20 @@ export async function generateMetadata(props: {
       return {};
     }
 
-    // Empty category pages have zero articles and must be excluded from indexing to avoid Soft-404s
-    if (type === "category" && pagination.total === 0) {
-      isNoIndex = true;
-    }
-
     const categoryCountsByLocale =
-      type === "category" && categoryId && !isNoIndex
+      type === "category" && categoryId
         ? await getPublishedBlogPostCountsByLocale(categoryId)
         : null;
+
+    // Category pages with zero indexable articles in this locale must be excluded to avoid Soft-404s
+    if (
+      type === "category" &&
+      (pagination.total === 0 ||
+        (categoryCountsByLocale &&
+          (categoryCountsByLocale[params.locale] || 0) === 0))
+    ) {
+      isNoIndex = true;
+    }
 
     const title = formatPageTitle(
       pageNum > 1 && dynamicTitle
@@ -423,7 +428,7 @@ export async function generateMetadata(props: {
             ...getAlternates((loc) => {
               if (categoryCountsByLocale) {
                 const locCount = categoryCountsByLocale[loc] || 0;
-                if (locCount === 0 || Math.ceil(locCount / 24) < pageNum) {
+                if (locCount === 0 || Math.ceil(locCount / 100) < pageNum) {
                   return null;
                 }
               }
@@ -523,12 +528,12 @@ export async function generateMetadata(props: {
         locTitleLower.includes("foto") ||
         locTitleLower.includes("фото");
       const locSeoSuffixByLocale: Record<string, string> = {
-        en: "Photoshoot Guide & Times",
-        de: "Fotoshooting Guide & Zeiten",
-        fr: "Guide Photo & Horaires",
-        es: "Guía de Fotos y Horarios",
+        en: "Photoshoot Guide",
+        de: "Fotoshooting Guide",
+        fr: "Guide Photo",
+        es: "Guía de Fotos",
         ru: "Гид по фотосессии",
-        ro: "Ghid Foto & Ore Ideale",
+        ro: "Ghid Foto",
       };
       dynamicTitle =
         rawLocTitle && !hasPhotoIntent

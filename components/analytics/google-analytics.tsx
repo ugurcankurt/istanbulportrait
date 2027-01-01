@@ -91,7 +91,7 @@ export function GoogleAnalytics({
     <Script
       id="_next-ga"
       src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(primaryTagId)}`}
-      strategy="afterInteractive"
+      strategy="lazyOnload"
       onReady={() => {
         if (!isLoading) {
           GoogleAnalyticsConsentUpdate(consent === "accepted_all");

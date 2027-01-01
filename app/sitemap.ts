@@ -155,6 +155,16 @@ export default async function sitemap({
         });
       });
     }
+
+    // 4. Istanbul Photo Guide Landing Pages (All Locales)
+    locales.forEach((locale) => {
+      sitemapData.push({
+        url: encodeURI(`${baseUrl}/${locale}/istanbul-photo-guide`),
+        lastModified: homeLastMod,
+        alternates: getAlternates(() => "/istanbul-photo-guide"),
+        ...(homeImage ? { images: [homeImage] } : {}),
+      });
+    });
   }
 
   if (resolvedId === "packages") {
@@ -374,11 +384,11 @@ export default async function sitemap({
       const corePages = await pagesContentService.getAllPages();
       const blogParent = corePages.find((p) => p.slug === "blog");
 
-      // Blog Categories (only emit locales with at least 1 published post to avoid noindex URLs in sitemap)
+      // Blog Categories (only emit locales with at least 1 indexable published post to avoid noindex URLs in sitemap)
       const { data: blogCategories } = await supabaseAdmin
         .from("blog_categories")
         .select(
-          "id, slug, updated_at, created_at, translations:blog_category_translations(locale, name), post_links:blog_post_categories(post:blog_posts(status, published_at, translations:blog_post_translations(locale)))",
+          "id, slug, updated_at, created_at, translations:blog_category_translations(locale, name), post_links:blog_post_categories(post:blog_posts(status, published_at, translations:blog_post_translations(locale, content)))",
         );
       if (blogCategories && blogCategories.length > 0) {
         const activeLocaleSet = new Set<string>(locales);
@@ -396,7 +406,11 @@ export default async function sitemap({
               linkedPost?.published_at
             ) {
               for (const tr of linkedPost.translations || []) {
-                if (tr?.locale && activeLocaleSet.has(tr.locale)) {
+                if (
+                  tr?.locale &&
+                  activeLocaleSet.has(tr.locale) &&
+                  isIndexableBlogTranslation(tr.locale, tr.content)
+                ) {
                   publishedPostLocales.add(tr.locale);
                 }
               }

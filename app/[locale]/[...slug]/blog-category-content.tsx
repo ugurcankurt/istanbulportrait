@@ -21,6 +21,7 @@ import {
   enrichSeoDescription,
   generateSeoDescription,
   getBaseUrl,
+  isIndexableBlogTranslation,
   normalizeSchemaUrl,
 } from "@/lib/seo-utils";
 import { settingsService } from "@/lib/settings-service";
@@ -77,7 +78,7 @@ export async function BlogCategoryContent({
 
   const canonicalTaxSegment = getBlogTaxonomySegment(type, locale);
 
-  const { posts, pagination } = await getPublishedBlogPosts({
+  const { posts: rawPosts, pagination } = await getPublishedBlogPosts({
     page,
     limit: 100,
     locale,
@@ -86,6 +87,10 @@ export async function BlogCategoryContent({
     sort_by: "published_at",
     sort_order: "desc",
   });
+
+  const posts = rawPosts.filter((post) =>
+    isIndexableBlogTranslation(locale, post.translation?.content),
+  );
 
   if (page > 1 && page > Math.max(1, pagination.totalPages)) {
     notFound();
