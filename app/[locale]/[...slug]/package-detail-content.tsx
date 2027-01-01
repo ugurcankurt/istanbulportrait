@@ -17,7 +17,10 @@ import { PackagesSection } from "@/components/packages-section";
 import { SchemaInjector } from "@/components/schema-injector";
 import { addonsService } from "@/lib/addons-service";
 import { getLocationsData } from "@/lib/locations-service";
-import { getCachedPackageReviews } from "@/lib/package-reviews-service";
+import {
+  getCachedPackageReviewStatsMap,
+  getCachedPackageReviews,
+} from "@/lib/package-reviews-service";
 import { packagesService } from "@/lib/packages-service";
 import {
   getCachedActiveDiscounts,
@@ -54,8 +57,8 @@ export async function PackageDetailPageContent({
     timeSurcharges,
     availableAddons,
     firstPartyReviewsBundle,
+    packageReviewStatsMap,
     studioAggregateRating,
-    studioReviewsResult,
     { settingsService },
     { pagesContentService },
     { resolveEntityLocalizedSlug },
@@ -67,8 +70,8 @@ export async function PackageDetailPageContent({
     getCachedTimeSurcharges(),
     addonsService.getActiveAddonsForPackage(pkg.id),
     getCachedPackageReviews(pkg.slug, locale),
+    getCachedPackageReviewStatsMap(),
     reviewsService.getAggregateRating(),
-    reviewsService.fetchGoogleReviews(locale),
     import("@/lib/settings-service"),
     import("@/lib/pages-content-service"),
     import("@/lib/slug-generator"),
@@ -78,12 +81,8 @@ export async function PackageDetailPageContent({
   ]);
 
   const hasFirstPartyReviews = firstPartyReviewsBundle.isFirstParty;
-  const displayReviews = hasFirstPartyReviews
-    ? firstPartyReviewsBundle.reviews
-    : studioReviewsResult.reviews;
-  const displayAggregateRating = hasFirstPartyReviews
-    ? firstPartyReviewsBundle.aggregateRating
-    : studioAggregateRating;
+  const displayReviews = firstPartyReviewsBundle.reviews;
+  const displayAggregateRating = firstPartyReviewsBundle.aggregateRating;
   const [settings, packagesPage, dynamicNavData] = await Promise.all([
     settingsService.getSettings(),
     pagesContentService.getPageBySlug("packages"),
@@ -1035,6 +1034,7 @@ export async function PackageDetailPageContent({
       <PackageDetails
         packageData={slimPackage}
         aggregateRating={displayAggregateRating}
+        studioGoogleRating={studioAggregateRating}
         reviews={displayReviews}
         isFirstPartyReviews={hasFirstPartyReviews}
         activeDiscounts={activeDiscounts}
@@ -1250,7 +1250,7 @@ export async function PackageDetailPageContent({
           <PackagesSection
             dbPackages={relatedPackages}
             activeDiscounts={activeDiscounts}
-            aggregateRating={studioAggregateRating}
+            packageRatings={packageReviewStatsMap}
             parentSlug={parentSegment}
             header={
               <div

@@ -44,6 +44,7 @@ import type { AggregateRating, GoogleReview } from "@/types/reviews";
 export interface PackageDetailsProps {
   packageData: PackageDB;
   aggregateRating: AggregateRating;
+  studioGoogleRating?: AggregateRating;
   reviews: GoogleReview[];
   isFirstPartyReviews?: boolean;
   activeDiscounts: DiscountDB[] | null;
@@ -55,6 +56,7 @@ export interface PackageDetailsProps {
 export function PackageDetails({
   packageData,
   aggregateRating,
+  studioGoogleRating,
   reviews,
   isFirstPartyReviews = false,
   activeDiscounts,
@@ -324,27 +326,33 @@ export function PackageDetails({
                   </span>
                 </>
               )}
-              <button
-                type="button"
-                onClick={() =>
-                  document
-                    .getElementById("reviews")
-                    ?.scrollIntoView({ behavior: "smooth" })
-                }
-                className="inline-flex items-center gap-1.5 text-foreground hover:text-primary transition-colors rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-              >
-                <Star
-                  aria-hidden="true"
-                  className="h-4 w-4 fill-primary text-primary"
-                />
-                <span className="font-semibold">{aggregateRating.average}</span>
-                <span className="text-muted-foreground underline underline-offset-4">
-                  ({aggregateRating.count} {tReviews("total_reviews")})
-                </span>
-              </button>
-              <span aria-hidden="true" className="text-border">
-                ·
-              </span>
+              {isFirstPartyReviews && aggregateRating.count > 0 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      document
+                        .getElementById("reviews")
+                        ?.scrollIntoView({ behavior: "smooth" })
+                    }
+                    className="inline-flex items-center gap-1.5 text-foreground hover:text-primary transition-colors rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                  >
+                    <Star
+                      aria-hidden="true"
+                      className="h-4 w-4 fill-primary text-primary"
+                    />
+                    <span className="font-semibold">
+                      {aggregateRating.average.toFixed(1)}
+                    </span>
+                    <span className="text-muted-foreground underline underline-offset-4">
+                      ({aggregateRating.count} {tReviews("total_reviews")})
+                    </span>
+                  </button>
+                  <span aria-hidden="true" className="text-border">
+                    ·
+                  </span>
+                </>
+              )}
               <span className="inline-flex items-center gap-1.5">
                 <Clock aria-hidden="true" className="h-4 w-4 text-primary/80" />
                 <span>{packageDur}</span>
@@ -399,24 +407,26 @@ export function PackageDetails({
                   )}
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() =>
-                    document
-                      .getElementById("reviews")
-                      ?.scrollIntoView({ behavior: "smooth" })
-                  }
-                  className="inline-flex items-center gap-1 min-h-11 px-1 -me-1 text-sm font-medium text-foreground hover:text-primary shrink-0 touch-manipulation"
-                >
-                  <Star
-                    aria-hidden="true"
-                    className="h-3.5 w-3.5 fill-primary text-primary"
-                  />
-                  <span>{aggregateRating.average}</span>
-                  <span className="text-xs text-muted-foreground underline underline-offset-4">
-                    ({aggregateRating.count})
-                  </span>
-                </button>
+                {isFirstPartyReviews && aggregateRating.count > 0 && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      document
+                        .getElementById("reviews")
+                        ?.scrollIntoView({ behavior: "smooth" })
+                    }
+                    className="inline-flex items-center gap-1 min-h-11 px-1 -me-1 text-sm font-medium text-foreground hover:text-primary shrink-0 touch-manipulation"
+                  >
+                    <Star
+                      aria-hidden="true"
+                      className="h-3.5 w-3.5 fill-primary text-primary"
+                    />
+                    <span>{aggregateRating.average.toFixed(1)}</span>
+                    <span className="text-xs text-muted-foreground underline underline-offset-4">
+                      ({aggregateRating.count})
+                    </span>
+                  </button>
+                )}
               </div>
 
               {/* Unified 3-Column Hairline Spec Strip (Mobile) */}
@@ -689,6 +699,7 @@ export function PackageDetails({
         <PackageReviews
           reviews={reviews}
           aggregateRating={aggregateRating}
+          studioGoogleRating={studioGoogleRating}
           isFirstPartyReviews={isFirstPartyReviews}
         />
       </div>

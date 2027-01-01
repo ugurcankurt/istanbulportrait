@@ -35,6 +35,7 @@ import type { Metadata } from "next";
 import { SchemaInjector } from "@/components/schema-injector";
 import { getPublishedBlogPosts } from "@/lib/blog/blog-service";
 import { getLocationsData } from "@/lib/locations-service";
+import { getCachedPackageReviewStatsMap } from "@/lib/package-reviews-service";
 import { pagesContentService } from "@/lib/pages-content-service";
 import { calculateDiscountedPrice } from "@/lib/pricing";
 import {
@@ -157,6 +158,7 @@ export default async function HomePage({
     tFaq,
     tHomeSeo,
     aggregateRating,
+    packageReviewStatsMap,
     reviews,
     activePackages,
     activeLocations,
@@ -172,6 +174,7 @@ export default async function HomePage({
     getTranslations({ locale, namespace: "faq" }),
     getTranslations({ locale, namespace: "home_seo" }),
     reviewsService.getAggregateRating(),
+    getCachedPackageReviewStatsMap(),
     reviewsService.fetchGoogleReviews(locale),
     getCachedActivePackages(),
     getLocationsData(),
@@ -530,7 +533,7 @@ export default async function HomePage({
         />
 
         <PackagesSection
-          aggregateRating={aggregateRating}
+          packageRatings={packageReviewStatsMap}
           dbPackages={slimPackages}
           activeDiscounts={activeDiscounts}
           parentSlug={packagesParentSlug}

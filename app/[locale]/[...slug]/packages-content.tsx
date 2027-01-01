@@ -12,13 +12,13 @@ const PackagesSection = dynamic(() =>
 
 import { SchemaInjector } from "@/components/schema-injector";
 import { extractPhotosCount } from "@/lib/features-parser";
+import { getCachedPackageReviewStatsMap } from "@/lib/package-reviews-service";
 import { pagesContentService } from "@/lib/pages-content-service";
 import { calculateDiscountedPrice } from "@/lib/pricing";
 import {
   getCachedActiveDiscounts,
   getCachedActivePackages,
 } from "@/lib/public-cache";
-import { reviewsService } from "@/lib/reviews-service";
 import {
   buildCollectionPageSchema,
   buildFAQSchema,
@@ -39,7 +39,7 @@ export async function PackagesPageContent({
 
   const [
     dbPage,
-    aggregateRating,
+    packageReviewStatsMap,
     dbPackages,
     activeDiscounts,
     settings,
@@ -47,7 +47,7 @@ export async function PackagesPageContent({
     tHub,
   ] = await Promise.all([
     pagesContentService.getPageBySlug("packages"),
-    reviewsService.getAggregateRating(),
+    getCachedPackageReviewStatsMap(),
     getCachedActivePackages(),
     getCachedActiveDiscounts(),
     settingsService.getSettings(),
@@ -523,7 +523,7 @@ export async function PackagesPageContent({
       <div className="section-contain-auto">
         {/* Primary Istanbul Photoshoot Packages grid — 100% semantically focused on Istanbul */}
         <PackagesSection
-          aggregateRating={aggregateRating}
+          packageRatings={packageReviewStatsMap}
           dbPackages={slimIstanbulPackages}
           parentSlug={parentSegment}
           activeDiscounts={activeDiscounts}
@@ -533,7 +533,7 @@ export async function PackagesPageContent({
       {slimCappadociaPackages.length > 0 && (
         <div className="section-contain-auto border-t border-border/60 bg-muted/10">
           <PackagesSection
-            aggregateRating={aggregateRating}
+            packageRatings={packageReviewStatsMap}
             dbPackages={slimCappadociaPackages}
             parentSlug={parentSegment}
             activeDiscounts={activeDiscounts}

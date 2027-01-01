@@ -20,11 +20,11 @@ import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Link } from "@/i18n/routing";
 import { getLocationsData, locationsService } from "@/lib/locations-service";
+import { getCachedPackageReviewStatsMap } from "@/lib/package-reviews-service";
 import {
   getCachedActiveDiscounts,
   getCachedActivePackages,
 } from "@/lib/public-cache";
-import { reviewsService } from "@/lib/reviews-service";
 import {
   buildFAQSchema,
   buildTouristAttractionSchema,
@@ -77,13 +77,13 @@ export async function LocationDetailPageContent({
     packagesPage,
     activePackages,
     activeDiscounts,
-    aggregateRating,
+    packageReviewStatsMap,
   ] = await Promise.all([
     pagesContentService.getPageBySlug("locations"),
     pagesContentService.getPageBySlug("packages"),
     getCachedActivePackages(),
     getCachedActiveDiscounts(),
-    reviewsService.getAggregateRating(),
+    getCachedPackageReviewStatsMap(),
   ]);
   const parentSegment =
     pagesContentService.getCorePageSegment(
@@ -901,7 +901,7 @@ export async function LocationDetailPageContent({
           <PackagesSection
             dbPackages={scoredPackages}
             activeDiscounts={activeDiscounts}
-            aggregateRating={aggregateRating}
+            packageRatings={packageReviewStatsMap}
             parentSlug={packagesSegment}
             header={
               <div className="text-left mb-6 sm:mb-8 space-y-2">

@@ -227,6 +227,60 @@ export const getCachedPackageReviews = cache(
   },
 );
 
+export type PackageRatingSummaryMap = Record<
+  string,
+  { average: number; count: number }
+>;
+
+async function fetchPackageReviewStatsMapDirect(): Promise<PackageRatingSummaryMap> {
+  if (!supabaseAdmin) return {};
+
+  const { data, error } = await supabaseAdmin
+    .from("package_reviews")
+    .select("package_slug, rating")
+    .eq("status", "published")
+    .limit(5000);
+
+  if (error || !data || data.length === 0) return {};
+
+  const grouped = new Map<string, { sum: number; count: number }>();
+  for (const row of data as Array<{ package_slug: string; rating: number }>) {
+    if (!row.package_slug) continue;
+    const prev = grouped.get(row.package_slug) || { sum: 0, count: 0 };
+    prev.sum += Number(row.rating) || 0;
+    prev.count += 1;
+    grouped.set(row.package_slug, prev);
+  }
+
+  const result: PackageRatingSummaryMap = {};
+  for (const [slug, stats] of grouped.entries()) {
+    if (stats.count > 0) {
+      result[slug] = {
+        average: Math.round((stats.sum / stats.count) * 10) / 10,
+        count: stats.count,
+      };
+    }
+  }
+  return result;
+}
+
+/**
+ * Cached map of verified first-party rating summaries keyed by package slug
+ * for rendering authentic per-package ratings on package cards.
+ */
+export const getCachedPackageReviewStatsMap = cache(
+  async (): Promise<PackageRatingSummaryMap> => {
+    return unstable_cache(
+      () => fetchPackageReviewStatsMapDirect(),
+      ["package-review-stats-map-v1"],
+      {
+        revalidate: 3600,
+        tags: ["package-reviews"],
+      },
+    )();
+  },
+);
+
 /**
  * Revalidates ISR caches and pings IndexNow for all 6 localized URLs of a package
  * whenever a verified review is submitted, published, hidden, or deleted.

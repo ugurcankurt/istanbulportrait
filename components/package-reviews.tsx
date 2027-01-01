@@ -17,6 +17,7 @@ import type { AggregateRating, GoogleReview } from "@/types/reviews";
 interface PackageReviewsProps {
   reviews: GoogleReview[];
   aggregateRating: AggregateRating;
+  studioGoogleRating?: AggregateRating;
   isFirstPartyReviews?: boolean;
 }
 
@@ -29,9 +30,77 @@ const FIRST_PARTY_HEADER_COPY: Record<string, string> = {
   ro: "Recenzii verificate de la clienții acestui pachet",
 };
 
+const EMPTY_PACKAGE_REVIEWS_COPY: Record<
+  string,
+  {
+    eyebrow: string;
+    heading: string;
+    body: string;
+    studioLabel: string;
+    studioSummary: (avg: string, count: number) => string;
+    viewGoogleCta: string;
+  }
+> = {
+  en: {
+    eyebrow: "Verified Package Reviews",
+    heading: "Real Reviews From Completed Bookings",
+    body: "We only publish verified reviews submitted by guests who completed this specific photoshoot package. Completed clients receive a personal review link right after their session.",
+    studioLabel: "Istanbul Portrait Studio — Google Reviews",
+    studioSummary: (avg, count) =>
+      `Rated ${avg} / 5 across ${count} verified Google reviews for our Istanbul studio.`,
+    viewGoogleCta: "Read Studio Reviews on Google Maps",
+  },
+  de: {
+    eyebrow: "Verifizierte Paketbewertungen",
+    heading: "Echte Bewertungen abgeschlossener Buchungen",
+    body: "Wir veröffentlichen ausschließlich verifizierte Bewertungen von Gästen, die genau dieses Fotoshooting-Paket abgeschlossen haben. Nach dem Shooting erhalten unsere Gäste einen persönlichen Bewertungslink.",
+    studioLabel: "Istanbul Portrait Studio — Google-Bewertungen",
+    studioSummary: (avg, count) =>
+      `${avg} / 5 aus ${count} verifizierten Google-Bewertungen für unser Studio in Istanbul.`,
+    viewGoogleCta: "Studio-Bewertungen auf Google Maps ansehen",
+  },
+  fr: {
+    eyebrow: "Avis Vérifiés du Forfait",
+    heading: "Avis Réels de Réservations Terminées",
+    body: "Nous publions uniquement des avis vérifiés laissés par des clients ayant réellement réalisé ce forfait photo. Chaque client reçoit un lien d'évaluation personnel après sa séance.",
+    studioLabel: "Studio Istanbul Portrait — Avis Google",
+    studioSummary: (avg, count) =>
+      `Noté ${avg} / 5 sur ${count} avis Google vérifiés pour notre studio à Istanbul.`,
+    viewGoogleCta: "Voir les avis du studio sur Google Maps",
+  },
+  es: {
+    eyebrow: "Reseñas Verificadas del Paquete",
+    heading: "Opiniones Reales de Reservas Completadas",
+    body: "Solo publicamos reseñas verificadas enviadas por clientes que completaron este paquete específico. Cada cliente recibe su enlace personal de reseña al finalizar la sesión.",
+    studioLabel: "Estudio Istanbul Portrait — Reseñas en Google",
+    studioSummary: (avg, count) =>
+      `Valoración de ${avg} / 5 en ${count} reseñas verificadas en Google para nuestro estudio en Estambul.`,
+    viewGoogleCta: "Ver reseñas del estudio en Google Maps",
+  },
+  ru: {
+    eyebrow: "Проверенные отзывы о пакете",
+    heading: "Реальные отзывы после завершённых съёмок",
+    body: "Мы публикуем только подтверждённые отзывы гостей, которые прошли именно эту фотосессию. После съёмки каждый клиент получает персональную ссылку для отзыва.",
+    studioLabel: "Студия Istanbul Portrait — Отзывы в Google",
+    studioSummary: (avg, count) =>
+      `Рейтинг ${avg} / 5 на основе ${count} проверенных отзывов в Google о нашей студии в Стамбуле.`,
+    viewGoogleCta: "Читать отзывы о студии в Google Maps",
+  },
+  ro: {
+    eyebrow: "Recenzii Verificate ale Pachetului",
+    heading: "Recenzii Reale de la Rezervări Finalizate",
+    body: "Publicăm exclusiv recenzii verificate de la clienții care au finalizat acest pachet foto. După ședință, fiecare client primește un link personal de evaluare.",
+    studioLabel: "Studioul Istanbul Portrait — Recenzii Google",
+    studioSummary: (avg, count) =>
+      `Evaluare ${avg} / 5 din ${count} recenzii verificate pe Google pentru studioul nostru din Istanbul.`,
+    viewGoogleCta: "Vezi recenziile studioului pe Google Maps",
+  },
+};
+
 export function PackageReviews({
   reviews,
   aggregateRating,
+  studioGoogleRating,
   isFirstPartyReviews = false,
 }: PackageReviewsProps) {
   const t = useTranslations("reviews");
@@ -100,6 +169,70 @@ export function PackageReviews({
   const handleShowMore = () => {
     setVisibleCount((prev) => prev + 10);
   };
+
+  // Option A (Google-compliant): When this specific package has 0 verified first-party reviews yet,
+  // avoid duplicating 80 studio-wide Google review texts across every package page.
+  // Instead, render a transparent, clearly labeled studio Google rating card + verified review policy note.
+  if (!isFirstPartyReviews || reviews.length === 0) {
+    const emptyCopy =
+      EMPTY_PACKAGE_REVIEWS_COPY[locale] || EMPTY_PACKAGE_REVIEWS_COPY.en;
+    const hasStudioRating = Boolean(
+      studioGoogleRating && studioGoogleRating.count > 0,
+    );
+
+    return (
+      <section
+        id="reviews"
+        className="py-14 sm:py-20 border-t border-border/60 scroll-mt-24"
+      >
+        <div className="rounded-2xl border border-border/75 bg-card p-6 sm:p-8 lg:p-10 shadow-[var(--shadow-sm)] flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+          <div className="space-y-2.5 max-w-2xl">
+            <p className="text-[11px] font-medium uppercase tracking-widest text-primary">
+              {emptyCopy.eyebrow}
+            </p>
+            <h2 className="text-2xl sm:text-3xl font-serif font-normal text-foreground tracking-tight">
+              {emptyCopy.heading}
+            </h2>
+            <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
+              {emptyCopy.body}
+            </p>
+          </div>
+
+          {hasStudioRating && studioGoogleRating && (
+            <div className="rounded-2xl border border-border/70 bg-muted/25 p-5 sm:p-6 shrink-0 lg:w-80 space-y-3">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                {emptyCopy.studioLabel}
+              </p>
+              <div className="flex items-center gap-3 tabular-nums">
+                <span className="text-3xl font-serif font-semibold text-foreground leading-none">
+                  {Number(studioGoogleRating.average).toFixed(1)}
+                </span>
+                {renderStars(Math.round(studioGoogleRating.average), "sm")}
+                <span className="text-xs text-muted-foreground">
+                  ({studioGoogleRating.count})
+                </span>
+              </div>
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                {emptyCopy.studioSummary(
+                  Number(studioGoogleRating.average).toFixed(1),
+                  studioGoogleRating.count,
+                )}
+              </p>
+              <a
+                href={GOOGLE_BUSINESS_PROFILE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline underline-offset-4 pt-1"
+              >
+                <span>{emptyCopy.viewGoogleCta}</span>
+                <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+              </a>
+            </div>
+          )}
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section

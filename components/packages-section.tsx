@@ -20,6 +20,7 @@ interface PackagesSectionProps {
   header?: React.ReactNode;
   customCtaHeader?: React.ReactNode;
   aggregateRating?: AggregateRating;
+  packageRatings?: Record<string, { average: number; count: number }>;
   dbPackages?: PackageDB[];
   parentSlug?: string;
   activeDiscounts?: DiscountDB[] | null;
@@ -50,10 +51,20 @@ const PHOTOS_LABEL_BY_LOCALE: Record<string, string> = {
   ro: "fotografii",
 };
 
+const CARD_TRUST_LABEL_BY_LOCALE: Record<string, string> = {
+  en: "€0 deposit",
+  de: "0 € Anzahlung",
+  fr: "0 € d'acompte",
+  es: "0 € anticipo",
+  ru: "Без предоплаты",
+  ro: "Fără avans",
+};
+
 export function PackagesSection({
   header,
   customCtaHeader: _customCtaHeader,
-  aggregateRating,
+  aggregateRating: _aggregateRating,
+  packageRatings,
   dbPackages = [],
   parentSlug,
   activeDiscounts = null,
@@ -256,31 +267,27 @@ export function PackagesSection({
 
               {/* Unified Bottom Hairline Editorial Rail */}
               <div className="flex flex-row items-end justify-between pt-2.5 border-t border-white/20 group-hover:border-white/35 transition-colors duration-200">
-                {/* Left: Review Rating */}
+                {/* Left: Verified Per-Package Rating (only when this package has real reviews) or neutral trust signal */}
                 <div className="flex items-center tabular-nums">
-                  {aggregateRating ? (
+                  {packageRatings?.[pkg.dbSlug] &&
+                  packageRatings[pkg.dbSlug].count > 0 ? (
                     <div className="flex items-center gap-1.5">
                       <Star
                         aria-hidden="true"
                         className="h-3.5 w-3.5 fill-white text-white drop-shadow-sm"
                       />
                       <span className="text-sm font-medium text-white drop-shadow-sm">
-                        {aggregateRating.average}
+                        {packageRatings[pkg.dbSlug].average.toFixed(1)}
                       </span>
                       <span className="text-xs text-white/75">
-                        ({aggregateRating.count})
+                        ({packageRatings[pkg.dbSlug].count})
                       </span>
                     </div>
                   ) : (
-                    <div className="flex items-center gap-1.5">
-                      <Star
-                        aria-hidden="true"
-                        className="h-3.5 w-3.5 fill-white text-white drop-shadow-sm"
-                      />
-                      <span className="text-sm font-medium text-white drop-shadow-sm">
-                        5.0
-                      </span>
-                    </div>
+                    <span className="text-xs font-medium text-white/80 drop-shadow-sm">
+                      {CARD_TRUST_LABEL_BY_LOCALE[locale] ||
+                        CARD_TRUST_LABEL_BY_LOCALE.en}
+                    </span>
                   )}
                 </div>
 

@@ -26,12 +26,12 @@ import {
   getLocalizedTagSlug,
 } from "@/lib/blog/blog-utils";
 import { getBlogTaxonomySegment } from "@/lib/core-page-slugs";
+import { getCachedPackageReviewStatsMap } from "@/lib/package-reviews-service";
 import { pagesContentService } from "@/lib/pages-content-service";
 import {
   getCachedActiveDiscounts,
   getCachedActivePackages,
 } from "@/lib/public-cache";
-import { reviewsService } from "@/lib/reviews-service";
 import {
   buildArticleSchema,
   generateSeoDescription,
@@ -82,7 +82,7 @@ export async function BlogDetailPageContent({
     packagesPage,
     activePackages,
     activeDiscounts,
-    aggregateRating,
+    packageReviewStatsMap,
     tPackages,
   ] = await Promise.all([
     getPublishedBlogPosts({
@@ -95,7 +95,7 @@ export async function BlogDetailPageContent({
     pagesContentService.getPageBySlug("packages"),
     getCachedActivePackages(),
     getCachedActiveDiscounts(),
-    reviewsService.getAggregateRating(),
+    getCachedPackageReviewStatsMap(),
     getTranslations({ locale, namespace: "packages" }),
   ]);
   const relatedPosts = allRecentPosts
@@ -436,7 +436,7 @@ export async function BlogDetailPageContent({
           <PackagesSection
             dbPackages={recommendedPackages}
             activeDiscounts={activeDiscounts}
-            aggregateRating={aggregateRating}
+            packageRatings={packageReviewStatsMap}
             parentSlug={packagesParentSegment}
             header={
               <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-6 mb-8 sm:mb-10 border-b border-border/60">
